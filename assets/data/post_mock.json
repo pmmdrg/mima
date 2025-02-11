@@ -1,0 +1,103 @@
+[
+  {
+    "postId": 1,
+    "account": {
+      "accountId": 1,
+      "displayName": "Anh Quân",
+      "username": "anhquan0708"
+    },
+    "content": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque id consectetur nisl, sed congue ante.",
+    "imageUrl": "https://images2.thanhnien.vn/528068263637045248/2024/1/25/428059e47aeafb68640f168d615371dc-65a11b038315c880-1706156293087602824781.jpg"
+  },
+  {
+    "postId": 2,
+    "account": {
+      "accountId": 2,
+      "displayName": "Manax.IT",
+      "username": "manax.it"
+    },
+    "content": "Nam consectetur mi ligula, eu tristique risus aliquet eu. Duis posuere ullamcorper libero, hendrerit congue lorem vestibulum non.",
+    "imageUrl": "https://images2.thanhnien.vn/528068263637045248/2024/1/25/428059e47aeafb68640f168d615371dc-65a11b038315c880-1706156293087602824781.jpg"
+  },
+  {
+    "postId": 3,
+    "account": {
+      "accountId": 3,
+      "displayName": "Sơn Quỳnh",
+      "username": "sw.rc"
+    },
+    "content": "Curabitur dictum felis nec orci fermentum congue. Maecenas quis gravida lorem, quis tincidunt justo. Etiam ornare vehicula.",
+    "imageUrl": "https://images2.thanhnien.vn/528068263637045248/2024/1/25/428059e47aeafb68640f168d615371dc-65a11b038315c880-1706156293087602824781.jpg"
+  },
+  {
+    "postId": 4,
+    "account": {
+      "accountId": 4,
+      "displayName": "Hải Nam",
+      "username": "hainam.dev"
+    },
+    "content": "Suspendisse potenti. Nullam at odio at mauris pharetra fringilla non eget velit.",
+    "imageUrl": "https://source.unsplash.com/random/400x300"
+  },
+  {
+    "postId": 5,
+    "account": {
+      "accountId": 5,
+      "displayName": "Trần Minh",
+      "username": "tranminhcoder"
+    },
+    "content": "Vivamus ac risus non urna tincidunt gravida sed eu quam. Fusce lacinia diam ut velit pharetra volutpat.",
+    "imageUrl": "https://source.unsplash.com/random/400x301"
+  },
+  {
+    "postId": 6,
+    "account": {
+      "accountId": 6,
+      "displayName": "Linh Nguyễn",
+      "username": "linhnguyen"
+    },
+    "content": "Proin ut sapien sit amet ligula feugiat congue. Quisque ut nibh eu ligula molestie tempus non vel ex.",
+    "imageUrl": "https://source.unsplash.com/random/400x302"
+  },
+  {
+    "postId": 7,
+    "account": {
+      "accountId": 7,
+      "displayName": "Phong Vũ",
+      "username": "phongvu"
+    },
+    "content": "Pellentesque cursus nulla id purus scelerisque, ut luctus nisi vestibulum.",
+    "imageUrl": "https://source.unsplash.com/random/400x303"
+  },
+  {
+    "postId": 8,
+    "account": {
+      "accountId": 8,
+      "displayName": "Mai Hương",
+      "username": "maihuong"
+    },
+    "content": "Ut sed purus nec nisl malesuada convallis sit amet a sapien.",
+    "imageUrl": "https://source.unsplash.com/random/400x304"
+  },
+  {
+    "postId": 9,
+    "account": {
+      "accountId": 9,
+      "displayName": "Bảo An",
+      "username": "baoan"
+    },
+    "content": "Nunc varius lectus at arcu luctus, eget convallis odio gravida.",
+    "imageUrl": "https://source.unsplash.com/random/400x305"
+  },
+  {
+    "postId": 10,
+    "account": {
+      "accountId": 10,
+      "displayName": "Ngọc Anh",
+      "username": "ngocanh"
+    },
+    "content": "Aenean sit amet mauris et dui fringilla pharetra ac sed erat.",
+    "imageUrl": "https://source.unsplash.com/random/400x306"
+  }
+]
+
