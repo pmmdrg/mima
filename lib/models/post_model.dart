@@ -1,4 +1,5 @@
 import 'package:mima_flutter/models/account_model.dart';
+import 'package:mima_flutter/widgets/mima_post/post_card.dart';
 
 class PostModel {
   PostModel({
@@ -7,8 +8,11 @@ class PostModel {
     this.content,
     this.imageUrl,
     this.likeCount,
+    this.listLike,
     this.commentCount,
+    this.listComment,
     this.repostCount,
+    this.listRepost,
   });
 
   int? postId;
@@ -16,8 +20,11 @@ class PostModel {
   String? content;
   String? imageUrl;
   int? likeCount;
+  List<User>? listLike;
   int? commentCount;
+  List<User>? listComment;
   int? repostCount;
+  List<User>? listRepost;
 
   factory PostModel.fromJson(Map<String, dynamic> json) => PostModel(
         postId: json['postId'],
@@ -25,8 +32,11 @@ class PostModel {
         content: json['content'],
         imageUrl: json['imageUrl'],
         likeCount: json['likeCount'],
+        listLike: json['listLike'],
         commentCount: json['commentCount'],
+        listComment: json['listComment'],
         repostCount: json['repostCount'],
+        listRepost: json['listRepost'],
       );
 
   Map<String, dynamic> toJson() => {
@@ -35,7 +45,10 @@ class PostModel {
         'content': content,
         'imageUrl': imageUrl,
         'likeCount': likeCount,
+        'listLike': listLike?.map((user) => user.toJson()).toList(),
         'commentCount': commentCount,
+        'listComment': listComment?.map((user) => user.toJson()).toList(),
         'repostCount': repostCount,
+        'listRepost': listRepost?.map((user) => user.toJson()).toList(),
       };
 }

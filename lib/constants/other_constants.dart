@@ -8,6 +8,9 @@ class AppConstants {
   static const Duration appBarAnimationDuration = Duration(
     milliseconds: 300,
   );
+  static const Duration loadingAnimationDuration = Duration(
+    seconds: 1,
+  );
 
   // Curves
   static const Curve mainAppAnimationCurve = Curves.ease;

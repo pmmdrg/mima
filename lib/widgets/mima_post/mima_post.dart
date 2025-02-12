@@ -25,6 +25,7 @@ class MimaPost extends StatefulWidget {
 class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
   late AnimationController _flipAnimationController;
   late AnimationController _loadingAnimationController;
+  late Animation<double> _loadingAnimation;
   late int _currentPostIndex;
   double _dragVerticalDelta = 0.0;
   double _dragHorizontalDelta = 0.0;
@@ -41,12 +42,23 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
     )..drive(CurveTween(
         curve: Curves.easeOut,
       ));
+
     _loadingAnimationController = AnimationController(
-      duration: AppConstants.mainAppAnimationDuration,
+      duration: AppConstants.loadingAnimationDuration,
       vsync: this,
-    )..drive(CurveTween(
-        curve: AppConstants.mainAppAnimationCurve,
-      ));
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.dismissed) {
+          _loadingAnimationController.forward();
+        } else if (status == AnimationStatus.completed) {
+          _loadingAnimationController.reverse();
+        }
+      });
+
+    _loadingAnimation =
+        Tween(begin: 28.0, end: 36.0).animate(_loadingAnimationController);
+
+    _loadingAnimationController.forward();
+
     _currentPostIndex = widget.currPostIndex;
   }
 
@@ -177,22 +189,28 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
               matrix4;
           }
 
-          if (widget.listPost.isEmpty) {
+          if (widget.listPost.isNotEmpty) {
             childWidget = AnimatedBuilder(
-              animation: _loadingAnimationController,
-              builder: (context, child) {
-                return MimaIcon(
-                  svgIcon: AppIcons.loadingIcon,
-                  size: _loadingAnimationController.value,
+              animation: CurvedAnimation(
+                parent: _loadingAnimationController,
+                curve: AppConstants.mainAppAnimationCurve,
+              ),
+              builder: (_, child) {
+                return SizedBox(
+                  height: _loadingAnimation.value,
+                  width: _loadingAnimation.value,
+                  child: child,
                 );
               },
+              child: const MimaIcon(
+                svgIcon: AppIcons.loadingIcon,
+              ),
             );
 
-            _loadingAnimationController.repeat();
-          } else {
-            childWidget =
-                PostCard(postInfo: widget.listPost[_currentPostIndex]);
+            return childWidget;
           }
+
+          childWidget = PostCard(postInfo: widget.listPost[_currentPostIndex]);
 
           return Transform(
             transform: matrix4,

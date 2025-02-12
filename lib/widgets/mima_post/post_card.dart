@@ -25,10 +25,11 @@ class _PostCardState extends State<PostCard> {
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.sizeOf(context).width;
+    double screenHeight = MediaQuery.sizeOf(context).height;
 
     return Container(
-      constraints: const BoxConstraints(
-        maxHeight: 680.0,
+      constraints: BoxConstraints(
+        maxHeight: screenHeight - 280.0,
       ),
       width: screenWidth - 24.0,
       padding: const EdgeInsets.all(12.0),
