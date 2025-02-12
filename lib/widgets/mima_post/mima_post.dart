@@ -27,7 +27,6 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
   late AnimationController _loadingAnimationController;
   late Animation<double> _loadingAnimation;
   late int _currentPostIndex;
-  double _dragVerticalDelta = 0.0;
   double _dragHorizontalDelta = 0.0;
   DragDirection _dragDirection = DragDirection.none;
   final double normalizationFactor = 80;
@@ -120,65 +119,17 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
         _dragHorizontalDelta = _flipAnimationController.value;
         _dragDirection = DragDirection.none;
       },
-      onVerticalDragDown: (verticalDragDetails) {
-        _dragVerticalDelta = 0.0;
-      },
-      onVerticalDragUpdate: (verticalDragDetails) {
-        _dragVerticalDelta +=
-            verticalDragDetails.primaryDelta! / normalizationFactor;
-        if (_dragVerticalDelta < 0) {
-          _dragDirection = DragDirection.up;
-        } else if (_dragVerticalDelta > 0) {
-          _dragDirection = DragDirection.down;
-        }
-        _flipAnimationController.value =
-            _dragVerticalDelta.abs().clamp(0.0, 1.0);
-      },
-      onVerticalDragCancel: () {
-        if (_flipAnimationController.value < 0.5) {
-          _flipAnimationController.reverse();
-        } else {
-          _flipAnimationController.forward();
-        }
-      },
-      onVerticalDragEnd: (verticalDragDetails) {
-        if (_dragDirection == DragDirection.up &&
-            _flipAnimationController.value >= 0.5 &&
-            _currentPostIndex < widget.listPost.length - 1) {
-          setState(() {
-            _currentPostIndex++;
-          });
-        } else if (_dragDirection == DragDirection.down &&
-            _flipAnimationController.value >= 0.5 &&
-            _currentPostIndex > 0) {
-          setState(() {
-            _currentPostIndex--;
-          });
-        }
-
-        if (_flipAnimationController.value < 0.5) {
-          _flipAnimationController.reverse();
-        } else {
-          _flipAnimationController.forward();
-        }
-
-        _dragVerticalDelta = _flipAnimationController.value;
-        _dragDirection = DragDirection.none;
-      },
+      onVerticalDragDown: (verticalDragDetails) {},
+      onVerticalDragUpdate: (verticalDragDetails) {},
+      onVerticalDragCancel: () {},
+      onVerticalDragEnd: (verticalDragDetails) {},
       child: AnimatedBuilder(
         animation: _flipAnimationController,
-        builder: (context, child) {
+        builder: (_, __) {
           double angle = _flipAnimationController.value * pi;
-          Widget childWidget;
           Matrix4 matrix4 = Matrix4.identity()..setEntry(3, 2, 0.001);
 
           switch (_dragDirection) {
-            case DragDirection.down:
-              matrix4.rotateX(angle);
-              break;
-            case DragDirection.up:
-              matrix4.rotateX(-angle);
-              break;
             case DragDirection.right:
               matrix4.rotateY(-angle);
               break;
@@ -189,8 +140,8 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
               matrix4;
           }
 
-          if (widget.listPost.isNotEmpty) {
-            childWidget = AnimatedBuilder(
+          if (widget.listPost.isEmpty) {
+            return AnimatedBuilder(
               animation: CurvedAnimation(
                 parent: _loadingAnimationController,
                 curve: AppConstants.mainAppAnimationCurve,
@@ -206,16 +157,37 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
                 svgIcon: AppIcons.loadingIcon,
               ),
             );
-
-            return childWidget;
           }
-
-          childWidget = PostCard(postInfo: widget.listPost[_currentPostIndex]);
 
           return Transform(
             transform: matrix4,
             alignment: Alignment.center,
-            child: childWidget,
+            child: Stack(
+              children: [
+                Visibility(
+                  visible: angle <= pi / 2,
+                  child: PostCard(
+                    postInfo: widget.listPost[_currentPostIndex],
+                  ),
+                ),
+                Visibility(
+                  visible: angle > pi / 2,
+                  child: Transform(
+                    transform: Matrix4.rotationY(pi),
+                    alignment: Alignment.center,
+                    child: PostCard(
+                      postInfo: _dragDirection == DragDirection.right &&
+                              _currentPostIndex > 0
+                          ? widget.listPost[_currentPostIndex - 1]
+                          : _dragDirection == DragDirection.left &&
+                                  _currentPostIndex < widget.listPost.length
+                              ? widget.listPost[_currentPostIndex + 1]
+                              : widget.listPost[_currentPostIndex],
+                    ),
+                  ),
+                )
+              ],
+            ),
           );
         },
       ),
