@@ -27,9 +27,10 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
   late AnimationController _loadingAnimationController;
   late Animation<double> _loadingAnimation;
   late int _currentPostIndex;
+  bool _isFlipCompleted = false;
   double _dragHorizontalDelta = 0.0;
   DragDirection _dragDirection = DragDirection.none;
-  final double normalizationFactor = 80;
+  final double _normalizationFactor = 80;
 
   @override
   void initState() {
@@ -65,6 +66,7 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
   void dispose() {
     _flipAnimationController.dispose();
     _loadingAnimationController.dispose();
+
     super.dispose();
   }
 
@@ -78,13 +80,17 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
         _dragHorizontalDelta = 0.0;
       },
       onHorizontalDragUpdate: (horizontalDragDetails) {
+        _isFlipCompleted = false;
+
         _dragHorizontalDelta +=
-            horizontalDragDetails.primaryDelta! / normalizationFactor;
+            horizontalDragDetails.primaryDelta! / _normalizationFactor;
+
         if (_dragHorizontalDelta < 0) {
           _dragDirection = DragDirection.left;
         } else if (_dragHorizontalDelta > 0) {
           _dragDirection = DragDirection.right;
         }
+
         _flipAnimationController.value =
             _dragHorizontalDelta.abs().clamp(0.0, 1.0);
       },
@@ -92,6 +98,7 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
         if (_flipAnimationController.value < 0.5) {
           _flipAnimationController.reverse();
         } else {
+          _isFlipCompleted = true;
           _flipAnimationController.forward();
         }
       },
@@ -113,6 +120,7 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
         if (_flipAnimationController.value < 0.5) {
           _flipAnimationController.reverse();
         } else {
+          _isFlipCompleted = true;
           _flipAnimationController.forward();
         }
 
@@ -173,7 +181,9 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
                 Visibility(
                   visible: angle > pi / 2,
                   child: Transform(
-                    transform: Matrix4.rotationY(pi),
+                    transform: _isFlipCompleted
+                        ? Matrix4.identity()
+                        : Matrix4.rotationY(pi),
                     alignment: Alignment.center,
                     child: PostCard(
                       postInfo: _dragDirection == DragDirection.right &&
