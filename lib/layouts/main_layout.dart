@@ -164,7 +164,10 @@ class _MainLayoutState extends State<MainLayout> {
                 ),
                 MimaIconButton(
                   onPressed: () {
-                    context.push(ProfileScreen.pathName);
+                    context.push(
+                      ProfileScreen.pathName,
+                      extra: AppConstants.currentUserId,
+                    );
                   },
                   icon: MimaIcon(
                     svgIcon: AppIcons.userIcon,

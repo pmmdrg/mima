@@ -22,6 +22,15 @@ class PostCard extends StatefulWidget {
 }
 
 class _PostCardState extends State<PostCard> {
+  late PostModel _postInfo;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _postInfo = widget.postInfo;
+  }
+
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.sizeOf(context).width;
@@ -46,14 +55,48 @@ class _PostCardState extends State<PostCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              InkWell(
-                onTap: () {
-                  context.push(ProfileScreen.pathName);
-                },
-                child: MimaText(
-                  text: widget.postInfo.account?.displayName ?? 'Unknown User',
-                  style: AppTheme.appTextTheme.titleMedium,
-                ),
+              Row(
+                spacing: 10.0,
+                children: [
+                  Container(
+                    height: 40.0,
+                    width: 40.0,
+                    padding: EdgeInsets.all(
+                      _postInfo.account?.avatarUrl != null ? 2.0 : 5.0,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20.0),
+                      border: Border.all(color: AppColor.black),
+                    ),
+                    child: ClipOval(
+                      child: _postInfo.account?.avatarUrl != null
+                          ? Image.network(
+                              _postInfo.account!.avatarUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) {
+                                return const MimaIcon(
+                                  svgIcon: AppIcons.userIcon,
+                                );
+                              },
+                            )
+                          : const MimaIcon(
+                              svgIcon: AppIcons.userIcon,
+                            ),
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      context.push(
+                        ProfileScreen.pathName,
+                        extra: _postInfo.account?.accountId,
+                      );
+                    },
+                    child: MimaText(
+                      text: _postInfo.account?.displayName ?? 'Unknown User',
+                      style: AppTheme.appTextTheme.titleMedium,
+                    ),
+                  ),
+                ],
               ),
               MimaIconButton(
                 onPressed: () {},

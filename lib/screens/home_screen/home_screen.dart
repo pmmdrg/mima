@@ -22,10 +22,10 @@ class _HomeScreenState extends State<HomeScreen> {
         SystemNavigator.pop();
       },
       child: BlocProvider(
-        create: (_) => AllPostCubit(),
-        child: BlocBuilder<AllPostCubit, List<PostModel>>(
+        create: (_) => MultiPostCubit(),
+        child: BlocBuilder<MultiPostCubit, List<PostModel>>(
           builder: (context, state) {
-            context.read<AllPostCubit>().getAllPost();
+            context.read<MultiPostCubit>().getAllPost();
 
             return Center(
               child: MimaPost(

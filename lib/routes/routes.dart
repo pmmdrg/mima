@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mima_flutter/constants/other_constants.dart';
 import 'package:mima_flutter/layouts/main_layout.dart';
 import 'package:mima_flutter/screens/add_post_screen/add_post_screen.dart';
 import 'package:mima_flutter/screens/home_screen/home_screen.dart';
@@ -44,8 +45,12 @@ class Routes {
             ),
             GoRoute(
               path: ProfileScreen.pathName,
-              builder: (_, __) {
-                return const ProfileScreen();
+              builder: (_, state) {
+                int? userId = int.tryParse(state.extra.toString());
+
+                return ProfileScreen(
+                  userId: userId ?? AppConstants.currentUserId,
+                );
               },
             ),
             GoRoute(

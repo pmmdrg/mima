@@ -14,6 +14,9 @@ class AppConstants {
 
   // Curves
   static const Curve mainAppAnimationCurve = Curves.ease;
+
+  // User Id
+  static const int currentUserId = 2;
 }
 
 enum DragDirection { none, up, down, left, right }
