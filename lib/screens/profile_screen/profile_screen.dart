@@ -27,9 +27,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      onPopInvokedWithResult: (_, __) {
-        context.go(HomeScreen.pathName);
-      },
+      onPopInvokedWithResult: (_, __) => context.go(HomeScreen.pathName),
       child: MultiBlocProvider(
         providers: [
           BlocProvider(create: (_) => MultiPostCubit()),
@@ -48,9 +46,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       .getAccountByUserId(widget.userId);
 
                   return Container(
-                    margin: const EdgeInsets.all(
-                      10.0,
-                    ),
+                    margin: const EdgeInsets.all(10.0),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 15.0,
                       vertical: 30.0,
@@ -75,19 +71,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     style: AppTheme.appTextTheme.titleMedium),
                                 MimaText(
                                   text: '@${state.username ?? 'unknown.user'}',
-                                  style: const TextStyle(
-                                    color: AppColor.grey,
-                                  ),
+                                  style: const TextStyle(color: AppColor.grey),
                                 ),
-                                MimaText(
-                                  text: state.biography ?? '',
-                                ),
+                                MimaText(text: state.biography ?? ''),
                               ],
                             ),
-                            MimaAvatar(
-                              avatarUrl: state.avatarUrl,
-                              size: 70.0,
-                            ),
+                            MimaAvatar(avatarUrl: state.avatarUrl, size: 70.0),
                           ],
                         ),
                         Row(
@@ -97,26 +86,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ? MimaButton(
                                     variant: MimaButtonVariant.outlined,
                                     onPressed: () {},
-                                    child: const MimaText(
-                                      text: 'Edit Profile',
-                                    ),
+                                    child: const MimaText(text: 'Edit Profile'),
                                   )
                                 : MimaButton(
                                     variant: MimaButtonVariant.filled,
                                     onPressed: () {},
                                     child: const MimaText(
                                       text: 'Follow',
-                                      style: TextStyle(
-                                        color: AppColor.white,
-                                      ),
+                                      style: TextStyle(color: AppColor.white),
                                     ),
                                   ),
                             MimaButton(
                               variant: MimaButtonVariant.outlined,
                               onPressed: () {},
-                              child: const MimaText(
-                                text: 'Share Profile',
-                              ),
+                              child: const MimaText(text: 'Liked Posts'),
                             ),
                           ],
                         ),

@@ -31,10 +31,6 @@ class MimaIcon extends StatelessWidget {
               BlendMode.srcIn,
             ),
           )
-        : Icon(
-            icon,
-            size: size,
-            color: color ?? AppColor.black,
-          );
+        : Icon(icon, size: size, color: color ?? AppColor.black);
   }
 }

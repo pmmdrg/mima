@@ -31,19 +31,14 @@ class MimaButton extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 8.0,
-          vertical: 2.0,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
         height: height,
         width: width,
         decoration: BoxDecoration(
           color: variant == MimaButtonVariant.filled
               ? backgroundColor ?? AppColor.black
               : AppColor.transparent,
-          border: Border.all(
-            color: borderColor ?? AppColor.black,
-          ),
+          border: Border.all(color: borderColor ?? AppColor.black),
           borderRadius: borderRadius ?? BorderRadius.circular(5.0),
         ),
         child: child,

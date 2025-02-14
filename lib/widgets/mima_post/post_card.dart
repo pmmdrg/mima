@@ -37,15 +37,11 @@ class _PostCardState extends State<PostCard> {
     double screenHeight = MediaQuery.sizeOf(context).height;
 
     return Container(
-      constraints: BoxConstraints(
-        maxHeight: screenHeight - 280.0,
-      ),
+      constraints: BoxConstraints(maxHeight: screenHeight - 280.0),
       width: screenWidth - 24.0,
       padding: const EdgeInsets.all(12.0),
       decoration: BoxDecoration(
-        border: Border.all(
-          color: AppColor.black,
-        ),
+        border: Border.all(color: AppColor.black),
         borderRadius: BorderRadius.circular(12.0),
       ),
       child: Column(
@@ -73,24 +69,18 @@ class _PostCardState extends State<PostCard> {
                           ? Image.network(
                               _postInfo.account!.avatarUrl!,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) {
-                                return const MimaIcon(
-                                  svgIcon: AppIcons.userIcon,
-                                );
-                              },
+                              errorBuilder: (_, __, ___) => const MimaIcon(
+                                svgIcon: AppIcons.userIcon,
+                              ),
                             )
-                          : const MimaIcon(
-                              svgIcon: AppIcons.userIcon,
-                            ),
+                          : const MimaIcon(svgIcon: AppIcons.userIcon),
                     ),
                   ),
                   InkWell(
-                    onTap: () {
-                      context.push(
-                        ProfileScreen.pathName,
-                        extra: _postInfo.account?.accountId,
-                      );
-                    },
+                    onTap: () => context.push(
+                      ProfileScreen.pathName,
+                      extra: _postInfo.account?.accountId,
+                    ),
                     child: MimaText(
                       text: _postInfo.account?.displayName ?? 'Unknown User',
                       style: AppTheme.appTextTheme.titleMedium,
@@ -100,9 +90,7 @@ class _PostCardState extends State<PostCard> {
               ),
               MimaIconButton(
                 onPressed: () {},
-                icon: const MimaIcon(
-                  svgIcon: AppIcons.optionIcon,
-                ),
+                icon: const MimaIcon(svgIcon: AppIcons.optionIcon),
               ),
             ],
           ),
@@ -114,10 +102,10 @@ class _PostCardState extends State<PostCard> {
           const SizedBox(height: 8.0),
           widget.postInfo.imageUrl != null
               ? GestureDetector(
-                  onTap: () {
-                    context.push(ViewFullImageScreen.pathName,
-                        extra: widget.postInfo.imageUrl);
-                  },
+                  onTap: () => context.push(
+                    ViewFullImageScreen.pathName,
+                    extra: widget.postInfo.imageUrl,
+                  ),
                   child: Hero(
                     tag: HeroTags.fullImage,
                     child: Container(
@@ -128,9 +116,7 @@ class _PostCardState extends State<PostCard> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12.0),
                         image: DecorationImage(
-                          image: NetworkImage(
-                            widget.postInfo.imageUrl!,
-                          ),
+                          image: NetworkImage(widget.postInfo.imageUrl!),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -144,53 +130,43 @@ class _PostCardState extends State<PostCard> {
             children: [
               MimaIconButton(
                 onPressed: () {},
-                icon: const MimaIcon(
-                  svgIcon: AppIcons.saveIcon,
-                ),
+                icon: const MimaIcon(svgIcon: AppIcons.saveIcon),
               ),
               Row(
                 children: [
                   MimaIconButton(
                     onPressed: () {},
-                    icon: const MimaIcon(
-                      svgIcon: AppIcons.repostIcon,
-                    ),
+                    icon: const MimaIcon(svgIcon: AppIcons.repostIcon),
                   ),
                   MimaIconButton(
-                    onPressed: () {
-                      _showModalBottomSheet(
-                        Routes().context,
-                        [
-                          User(
-                            userId: '1',
-                            username: 'thaylock',
-                            displayName: 'Tom Haylock',
-                            avatarUrl: 'https://example.com',
-                          ),
-                          User(
-                            userId: '2',
-                            username: 'docturf',
-                            displayName: 'Docturf',
-                            avatarUrl: 'https://example.com',
-                          ),
-                          User(
-                            userId: '3',
-                            username: 'Racing',
-                            displayName: 'Racing.com',
-                            avatarUrl: 'https://example.com',
-                          ),
-                        ],
-                      );
-                    },
-                    icon: const MimaIcon(
-                      svgIcon: AppIcons.commentIcon,
+                    onPressed: () => _showModalBottomSheet(
+                      Routes().context,
+                      [
+                        User(
+                          userId: '1',
+                          username: 'thaylock',
+                          displayName: 'Tom Haylock',
+                          avatarUrl: 'https://example.com',
+                        ),
+                        User(
+                          userId: '2',
+                          username: 'docturf',
+                          displayName: 'Docturf',
+                          avatarUrl: 'https://example.com',
+                        ),
+                        User(
+                          userId: '3',
+                          username: 'Racing',
+                          displayName: 'Racing.com',
+                          avatarUrl: 'https://example.com',
+                        ),
+                      ],
                     ),
+                    icon: const MimaIcon(svgIcon: AppIcons.commentIcon),
                   ),
                   MimaIconButton(
                     onPressed: () {},
-                    icon: const MimaIcon(
-                      svgIcon: AppIcons.heartIcon,
-                    ),
+                    icon: const MimaIcon(svgIcon: AppIcons.heartIcon),
                   ),
                 ],
               ),
@@ -213,11 +189,7 @@ class _PostCardState extends State<PostCard> {
       context: context,
       builder: (context) {
         return Container(
-          padding: const EdgeInsets.only(
-            top: 16.0,
-            left: 16.0,
-            right: 16.0,
-          ),
+          padding: const EdgeInsets.only(top: 16.0, left: 16.0, right: 16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -236,16 +208,10 @@ class _PostCardState extends State<PostCard> {
                           maxWidth: 24.0,
                         ),
                         padding: EdgeInsets.zero,
-                        onPressed: () {
-                          context.pop();
-                        },
-                        icon: const MimaIcon(
-                          svgIcon: AppIcons.cancelIcon,
-                        ),
+                        onPressed: () => context.pop(),
+                        icon: const MimaIcon(svgIcon: AppIcons.cancelIcon),
                       ),
-                      const SizedBox(
-                        width: 12.0,
-                      ),
+                      const SizedBox(width: 12.0),
                       const Text(
                         'Replying to',
                         style: TextStyle(
@@ -258,10 +224,12 @@ class _PostCardState extends State<PostCard> {
                   ),
                   ElevatedButton(
                     onPressed: () {
-                      selectedUserIds.addAll(selectedUsersMap.entries
-                          .where((entry) => entry.value == true)
-                          .map((entry) => entry.key)
-                          .toList());
+                      selectedUserIds.addAll(
+                        selectedUsersMap.entries
+                            .where((entry) => entry.value == true)
+                            .map((entry) => entry.key)
+                            .toList(),
+                      );
 
                       // Call API or something here when finished selecting users
 
@@ -293,31 +261,22 @@ class _PostCardState extends State<PostCard> {
                 disable: true,
               ),
               const Divider(),
-              const SizedBox(
-                height: 12.0,
-              ),
+              const SizedBox(height: 12.0),
               const Text(
                 'Others in this conversation',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               ListView.builder(
                 shrinkWrap: true,
                 itemCount: otherUsers.length,
-                itemBuilder: (context, index) {
-                  return ReplyUserItem(
-                    user: otherUsers[index],
-                    isChecked:
-                        selectedUsersMap[otherUsers[index].userId ?? ''] ??
-                            true,
-                    onCheckedChange: (checked) {
+                itemBuilder: (_, index) => ReplyUserItem(
+                  user: otherUsers[index],
+                  isChecked:
+                      selectedUsersMap[otherUsers[index].userId ?? ''] ?? true,
+                  onCheckedChange: (checked) =>
                       selectedUsersMap[otherUsers[index].userId ?? ''] =
-                          checked ?? true;
-                    },
-                  );
-                },
+                          checked ?? true,
+                ),
               ),
             ],
           ),
@@ -389,29 +348,20 @@ class _ReplyUserItemState extends State<ReplyUserItem> {
                         ),
                         height: 40,
                         width: 40,
-                        child: const Icon(
-                          Icons.person,
-                          color: Colors.white,
-                        ),
+                        child: const Icon(Icons.person, color: Colors.white),
                       ),
               ),
-              const SizedBox(
-                width: 8.0,
-              ),
+              const SizedBox(width: 8.0),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     widget.user.displayName ?? 'Unknown User',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Text(
                     '@${widget.user.username}',
-                    style: const TextStyle(
-                      color: Colors.grey,
-                    ),
+                    style: const TextStyle(color: Colors.grey),
                   ),
                 ],
               ),
@@ -459,9 +409,7 @@ class _CustomCheckBoxState extends State<CustomCheckBox> {
     return GestureDetector(
       onTap: widget.disable ?? false
           ? null
-          : () {
-              widget.onChanged(!widget.value);
-            },
+          : () => widget.onChanged(!widget.value),
       child: Container(
         height: widget.size,
         width: widget.size,
@@ -471,20 +419,14 @@ class _CustomCheckBoxState extends State<CustomCheckBox> {
               : Border.all(color: Colors.lightBlue),
           borderRadius: BorderRadius.circular(5.0),
           color: widget.value && (widget.disable ?? false)
-              ? Colors.lightBlue.withValues(
-                  alpha: 0.3,
-                )
+              ? Colors.lightBlue.withValues(alpha: 0.3)
               : widget.value
                   ? Colors.lightBlue
                   : Colors.white,
         ),
         child: Center(
           child: widget.value
-              ? const Icon(
-                  Icons.check,
-                  color: Colors.white,
-                  size: 18.0,
-                )
+              ? const Icon(Icons.check, color: Colors.white, size: 18.0)
               : null,
         ),
       ),

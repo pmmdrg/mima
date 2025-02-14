@@ -45,9 +45,7 @@ class _MainLayoutState extends State<MainLayout> {
           height: _appbarHeight,
           decoration: const BoxDecoration(
             border: Border(
-              bottom: BorderSide(
-                color: AppColor.black,
-              ),
+              bottom: BorderSide(color: AppColor.black),
             ),
           ),
           child: Stack(
@@ -86,12 +84,8 @@ class _MainLayoutState extends State<MainLayout> {
                       IgnorePointer(
                         ignoring: isProfileRoute,
                         child: MimaIconButton(
-                          onPressed: () {
-                            context.push(SearchScreen.pathName);
-                          },
-                          icon: const MimaIcon(
-                            svgIcon: AppIcons.searchIcon,
-                          ),
+                          onPressed: () => context.push(SearchScreen.pathName),
+                          icon: const MimaIcon(svgIcon: AppIcons.searchIcon),
                         ),
                       ),
                       IgnorePointer(
@@ -113,10 +107,7 @@ class _MainLayoutState extends State<MainLayout> {
           ),
         ),
       ),
-      body: Container(
-        // margin: const EdgeInsets.all(12.0),
-        child: widget.child,
-      ),
+      body: Container(child: widget.child),
       bottomNavigationBar: Stack(
         children: [
           CustomPaint(
@@ -133,30 +124,22 @@ class _MainLayoutState extends State<MainLayout> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 MimaIconButton(
-                  onPressed: () {
-                    context.push(HomeScreen.pathName);
-                  },
+                  onPressed: () => context.push(HomeScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.homeIcon,
                     color: isHomeRoute ? AppColor.black : AppColor.grey,
                   ),
                 ),
                 MimaIconButton(
-                  onPressed: () {
-                    context.push(SavedPostScreen.pathName);
-                  },
+                  onPressed: () => context.push(SavedPostScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.savedPostIcon,
                     color: isSavedPostRoute ? AppColor.black : AppColor.grey,
                   ),
                 ),
-                const SizedBox(
-                  width: 48,
-                ),
+                const SizedBox(width: 48),
                 MimaIconButton(
-                  onPressed: () {
-                    context.push(NotificationScreen.pathName);
-                  },
+                  onPressed: () => context.push(NotificationScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.notificationIcon,
                     color: isNotificationRoute ? AppColor.black : AppColor.grey,
@@ -182,17 +165,10 @@ class _MainLayoutState extends State<MainLayout> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColor.white,
         shape: const CircleBorder(
-          side: BorderSide(
-            color: AppColor.black,
-            width: 1,
-          ),
+          side: BorderSide(color: AppColor.black, width: 1),
         ),
-        onPressed: () {
-          context.push(AddPostScreen.pathName);
-        },
-        child: const MimaIcon(
-          svgIcon: AppIcons.addIcon,
-        ),
+        onPressed: () => context.push(AddPostScreen.pathName),
+        child: const MimaIcon(svgIcon: AppIcons.addIcon),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );

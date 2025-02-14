@@ -39,9 +39,7 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
     _flipAnimationController = AnimationController(
       duration: AppConstants.mainAppAnimationDuration,
       vsync: this,
-    )..drive(CurveTween(
-        curve: Curves.easeOut,
-      ));
+    )..drive(CurveTween(curve: Curves.easeOut));
 
     _loadingAnimationController = AnimationController(
       duration: AppConstants.loadingAnimationDuration,
@@ -54,8 +52,10 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
         }
       });
 
-    _loadingAnimation =
-        Tween(begin: 28.0, end: 36.0).animate(_loadingAnimationController);
+    _loadingAnimation = Tween(
+      begin: 28.0,
+      end: 36.0,
+    ).animate(_loadingAnimationController);
 
     _loadingAnimationController.forward();
 
@@ -76,9 +76,7 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
       onTap: () {
         // context.push(NotificationScreen.pathName);
       },
-      onHorizontalDragDown: (horizontalDragDetails) {
-        _dragHorizontalDelta = 0.0;
-      },
+      onHorizontalDragDown: (_) => _dragHorizontalDelta = 0.0,
       onHorizontalDragUpdate: (horizontalDragDetails) {
         _isFlipCompleted = false;
 
@@ -102,19 +100,15 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
           _flipAnimationController.forward();
         }
       },
-      onHorizontalDragEnd: (horizontalDragDetails) {
+      onHorizontalDragEnd: (_) {
         if (_dragDirection == DragDirection.left &&
             _flipAnimationController.value >= 0.5 &&
             _currentPostIndex < widget.listPost.length - 1) {
-          setState(() {
-            _currentPostIndex++;
-          });
+          _currentPostIndex++;
         } else if (_dragDirection == DragDirection.right &&
             _flipAnimationController.value >= 0.5 &&
             _currentPostIndex > 0) {
-          setState(() {
-            _currentPostIndex--;
-          });
+          _currentPostIndex--;
         }
 
         if (_flipAnimationController.value < 0.5) {
@@ -154,16 +148,12 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
                 parent: _loadingAnimationController,
                 curve: AppConstants.mainAppAnimationCurve,
               ),
-              builder: (_, child) {
-                return SizedBox(
-                  height: _loadingAnimation.value,
-                  width: _loadingAnimation.value,
-                  child: child,
-                );
-              },
-              child: const MimaIcon(
-                svgIcon: AppIcons.loadingIcon,
+              builder: (_, child) => SizedBox(
+                height: _loadingAnimation.value,
+                width: _loadingAnimation.value,
+                child: child,
               ),
+              child: const MimaIcon(svgIcon: AppIcons.loadingIcon),
             );
           }
 
@@ -174,9 +164,7 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
               children: [
                 Visibility(
                   visible: angle <= pi / 2,
-                  child: PostCard(
-                    postInfo: widget.listPost[_currentPostIndex],
-                  ),
+                  child: PostCard(postInfo: widget.listPost[_currentPostIndex]),
                 ),
                 Visibility(
                   visible: angle > pi / 2,
@@ -195,7 +183,7 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
                               : widget.listPost[_currentPostIndex],
                     ),
                   ),
-                )
+                ),
               ],
             ),
           );

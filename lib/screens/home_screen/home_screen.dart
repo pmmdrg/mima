@@ -18,9 +18,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      onPopInvokedWithResult: (_, __) {
-        SystemNavigator.pop();
-      },
+      onPopInvokedWithResult: (_, __) => SystemNavigator.pop(),
       child: BlocProvider(
         create: (_) => MultiPostCubit(),
         child: BlocBuilder<MultiPostCubit, List<PostModel>>(
@@ -28,10 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
             context.read<MultiPostCubit>().getAllPost();
 
             return Center(
-              child: MimaPost(
-                listPost: state,
-                currPostIndex: 0,
-              ),
+              child: MimaPost(listPost: state, currPostIndex: 0),
             );
           },
         ),

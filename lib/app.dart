@@ -14,10 +14,7 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      theme: ThemeData(
-        fontFamily: 'Inter',
-        useMaterial3: true,
-      ),
+      theme: ThemeData(fontFamily: 'Inter', useMaterial3: true),
       debugShowCheckedModeBanner: false,
       routerConfig: _routes.router,
     );

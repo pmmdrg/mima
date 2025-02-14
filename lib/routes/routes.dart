@@ -27,21 +27,15 @@ class Routes {
       errorBuilder: (_, __) => const Scaffold(),
       routes: <RouteBase>[
         ShellRoute(
-          builder: (_, __, child) {
-            return MainLayout(child: child);
-          },
+          builder: (_, __, child) => MainLayout(child: child),
           routes: <RouteBase>[
             GoRoute(
               path: HomeScreen.pathName,
-              builder: (_, __) {
-                return const HomeScreen();
-              },
+              builder: (_, __) => const HomeScreen(),
             ),
             GoRoute(
               path: NotificationScreen.pathName,
-              builder: (_, __) {
-                return const NotificationScreen();
-              },
+              builder: (_, __) => const NotificationScreen(),
             ),
             GoRoute(
               path: ProfileScreen.pathName,
@@ -55,41 +49,27 @@ class Routes {
             ),
             GoRoute(
               path: SavedPostScreen.pathName,
-              builder: (_, __) {
-                return const SavedPostScreen();
-              },
+              builder: (_, __) => const SavedPostScreen(),
             ),
           ],
         ),
         GoRoute(
           path: InstantMessageScreen.pathName,
-          builder: (_, __) {
-            return const InstantMessageScreen();
-          },
+          builder: (_, __) => const InstantMessageScreen(),
         ),
         GoRoute(
           path: SearchScreen.pathName,
-          builder: (_, __) {
-            return const SearchScreen();
-          },
+          builder: (_, __) => const SearchScreen(),
         ),
         GoRoute(
           path: AddPostScreen.pathName,
-          builder: (_, __) {
-            return const AddPostScreen();
-          },
+          builder: (_, __) => const AddPostScreen(),
         ),
         GoRoute(
           path: ViewFullImageScreen.pathName,
-          builder: (_, state) {
-            if (state.extra is String) {
-              return ViewFullImageScreen(imageUrl: state.extra as String);
-            }
-
-            return const ViewFullImageScreen(
-              imageUrl: '',
-            );
-          },
+          builder: (_, state) => ViewFullImageScreen(
+            imageUrl: state.extra != null ? state.extra.toString() : '',
+          ),
         ),
       ],
     );

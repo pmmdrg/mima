@@ -18,9 +18,7 @@ class MimaAvatar extends StatelessWidget {
     return Container(
       height: size ?? 40.0,
       width: size ?? 40.0,
-      padding: EdgeInsets.all(
-        avatarUrl != null ? 2.0 : 5.0,
-      ),
+      padding: EdgeInsets.all(avatarUrl != null ? 2.0 : 5.0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size != null ? size! / 2 : 20.0),
         border: Border.all(color: AppColor.black),
@@ -30,15 +28,11 @@ class MimaAvatar extends StatelessWidget {
             ? Image.network(
                 avatarUrl!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) {
-                  return const MimaIcon(
-                    svgIcon: AppIcons.userIcon,
-                  );
-                },
+                errorBuilder: (_, __, ___) => const MimaIcon(
+                  svgIcon: AppIcons.userIcon,
+                ),
               )
-            : const MimaIcon(
-                svgIcon: AppIcons.userIcon,
-              ),
+            : const MimaIcon(svgIcon: AppIcons.userIcon),
       ),
     );
   }

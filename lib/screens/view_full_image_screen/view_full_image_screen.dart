@@ -16,18 +16,14 @@ class ViewFullImageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColor.black.withValues(
-        alpha: 0.7,
-      ),
+      color: AppColor.black.withValues(alpha: 0.7),
       child: Stack(
         children: [
           Center(
             child: Hero(
               tag: HeroTags.fullImage,
               child: PhotoView(
-                imageProvider: NetworkImage(
-                  imageUrl,
-                ),
+                imageProvider: NetworkImage(imageUrl),
                 minScale: PhotoViewComputedScale.contained,
                 maxScale: PhotoViewComputedScale.covered * 3,
               ),
@@ -37,9 +33,7 @@ class ViewFullImageScreen extends StatelessWidget {
             top: 70.0,
             left: 12.0,
             child: MimaIconButton(
-              onPressed: () {
-                context.pop();
-              },
+              onPressed: () => context.pop(),
               icon: const MimaIcon(
                 svgIcon: AppIcons.cancelIcon,
                 color: AppColor.white,
@@ -56,7 +50,7 @@ class ViewFullImageScreen extends StatelessWidget {
                 color: AppColor.white,
               ),
             ),
-          )
+          ),
         ],
       ),
     );

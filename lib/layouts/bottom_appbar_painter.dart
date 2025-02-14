@@ -20,12 +20,7 @@ class BottomAppBarPainter extends CustomPainter {
 
     path.addPath(
       notchedShape.getOuterPath(
-        Rect.fromLTWH(
-          0,
-          0,
-          size.width,
-          size.height,
-        ),
+        Rect.fromLTWH(0, 0, size.width, size.height),
         notchBounds,
       ),
       Offset.zero,
