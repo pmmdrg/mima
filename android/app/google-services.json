@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "261545313312",
+    "project_id": "mima-flutter",
+    "storage_bucket": "mima-flutter.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:261545313312:android:d6cf7658e432733998e845",
+        "android_client_info": {
+          "package_name": "com.mima"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAX9QT0wNSQpfGqJZslBqnuFNqfeJC2J4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

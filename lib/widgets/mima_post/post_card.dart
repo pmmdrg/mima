@@ -45,6 +45,7 @@ class _PostCardState extends State<PostCard> {
         borderRadius: BorderRadius.circular(12.0),
       ),
       child: Column(
+        spacing: 8.0,
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -99,7 +100,6 @@ class _PostCardState extends State<PostCard> {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 8.0),
           widget.postInfo.imageUrl != null
               ? GestureDetector(
                   onTap: () => context.push(
@@ -109,8 +109,8 @@ class _PostCardState extends State<PostCard> {
                   child: Hero(
                     tag: HeroTags.fullImage,
                     child: Container(
-                      constraints: const BoxConstraints(
-                        maxHeight: 420,
+                      constraints: BoxConstraints(
+                        maxHeight: screenHeight / 2.4,
                         maxWidth: double.infinity,
                       ),
                       decoration: BoxDecoration(
@@ -124,7 +124,6 @@ class _PostCardState extends State<PostCard> {
                   ),
                 )
               : const SizedBox(),
-          const SizedBox(height: 8.0),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
