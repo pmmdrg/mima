@@ -2,6 +2,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mima_flutter/models/post_model.dart';
 import 'package:mima_flutter/repositories/post_repo.dart';
 
+class SinglePostCubit extends Cubit<PostModel> {
+  SinglePostCubit() : super(PostModel());
+
+  PostRepo postRepo = PostRepo();
+
+  Future<void> getPostByPostId(int postId) async {}
+}
+
 class MultiPostCubit extends Cubit<List<PostModel>> {
   MultiPostCubit() : super([]);
 

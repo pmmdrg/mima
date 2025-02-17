@@ -163,12 +163,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                 ),
                 itemCount: 50,
               ),
-              ListView.builder(
-                itemBuilder: (context, index) => Container(
-                  height: 40,
-                ),
-                itemCount: 50,
-              ),
             ],
           ),
         ),

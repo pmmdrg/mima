@@ -11,3 +11,11 @@ class SingleAccountCubit extends Cubit<AccountModel> {
     emit(await accountRepo.getAccountByUserId(userId));
   }
 }
+
+class MultiAccountCubit extends Cubit<List<AccountModel>> {
+  MultiAccountCubit() : super([]);
+
+  AccountRepo accountRepo = AccountRepo();
+
+  Future<void> getAllAccount() async {}
+}
