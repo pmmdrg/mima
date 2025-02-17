@@ -37,7 +37,7 @@ class _PostCardState extends State<PostCard> {
     double screenHeight = MediaQuery.sizeOf(context).height;
 
     return Container(
-      constraints: BoxConstraints(maxHeight: screenHeight - 280.0),
+      constraints: BoxConstraints(maxHeight: screenHeight / 1.2),
       width: screenWidth - 24.0,
       padding: const EdgeInsets.all(12.0),
       decoration: BoxDecoration(
