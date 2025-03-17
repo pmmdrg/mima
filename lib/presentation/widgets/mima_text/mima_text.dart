@@ -1,0 +1,27 @@
+import 'package:flutter/material.dart';
+import 'package:mima_flutter/core/configs/themes.dart';
+
+class MimaText extends StatelessWidget {
+  const MimaText({
+    super.key,
+    required this.text,
+    this.maxLines,
+    this.overflow,
+    this.style,
+  });
+
+  final String text;
+  final TextStyle? style;
+  final int? maxLines;
+  final TextOverflow? overflow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      maxLines: maxLines,
+      overflow: overflow,
+      style: style ?? AppTheme.appTextTheme.bodyMedium,
+    );
+  }
+}

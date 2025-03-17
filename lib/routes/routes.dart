@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mima_flutter/constants/other_constants.dart';
-import 'package:mima_flutter/layouts/main_layout.dart';
-import 'package:mima_flutter/screens/add_post_screen/add_post_screen.dart';
-import 'package:mima_flutter/screens/home_screen/home_screen.dart';
-import 'package:mima_flutter/screens/instant_message_screen/instant_message_screen.dart';
-import 'package:mima_flutter/screens/notification_screen/notification_screen.dart';
-import 'package:mima_flutter/screens/profile_screen/profile_screen.dart';
-import 'package:mima_flutter/screens/saved_post_screen/saved_post_screen.dart';
-import 'package:mima_flutter/screens/search_screen/search_screen.dart';
-import 'package:mima_flutter/screens/view_full_image_screen/view_full_image_screen.dart';
+import 'package:mima_flutter/presentation/layouts/main_layout.dart';
+import 'package:mima_flutter/presentation/screens/chat/instant_message_screen/instant_message_screen.dart';
+import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
+import 'package:mima_flutter/presentation/screens/home/search_screen/search_screen.dart';
+import 'package:mima_flutter/presentation/screens/media/view_full_image_screen/view_full_image_screen.dart';
+import 'package:mima_flutter/presentation/screens/notification/notification_screen/notification_screen.dart';
+import 'package:mima_flutter/presentation/screens/post/add_post_screen/add_post_screen.dart';
+import 'package:mima_flutter/presentation/screens/post/saved_post_screen/saved_post_screen.dart';
+import 'package:mima_flutter/presentation/screens/profile/profile_screen/profile_screen.dart';
 
 class Routes {
   static final GlobalKey<NavigatorState> _rootNavigatorKey =
@@ -40,10 +39,10 @@ class Routes {
             GoRoute(
               path: ProfileScreen.pathName,
               builder: (_, state) {
-                int? userId = int.tryParse(state.extra.toString());
+                String userId = state.extra.toString();
 
                 return ProfileScreen(
-                  userId: userId ?? AppConstants.currentUserId,
+                  userId: userId,
                 );
               },
             ),
