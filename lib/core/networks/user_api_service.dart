@@ -3,15 +3,44 @@ import 'package:mima_flutter/core/networks/base_api_service.dart';
 import 'package:mima_flutter/data/models/user_model.dart';
 
 class UserApiService extends BaseApiService {
-  Future<UserModel?> getUserById(String uid) async {
+  Future<List<UserModel>?> getAllUser() async {
     return await get(
-        '${ApiEndpoint.user}/$uid', (json) => UserModel.fromJson(json));
+      endpoint: ApiEndpoint.user,
+      fromJson: (json) {
+        return (json as List)
+            .map((element) => UserModel.fromJson(element))
+            .toList();
+      },
+    );
   }
 
-  Future<UserModel?> createUser(String email, String dateOfBirth) async {
+  Future<UserModel?> getUserById(String uid) async {
+    return await get(
+      endpoint: '${ApiEndpoint.user}/$uid',
+      fromJson: (json) => UserModel.fromJson(json),
+    );
+  }
+
+  Future<UserModel?> createUser(UserModel data) async {
     return await post(
-        ApiEndpoint.user,
-        {'email': email, 'dateOfBirth': dateOfBirth},
-        (json) => UserModel.fromJson(json));
+      endpoint: ApiEndpoint.user,
+      body: data.toJson(),
+      fromJson: (json) => UserModel.fromJson(json),
+    );
+  }
+
+  Future<UserModel?> editUser(String uid, UserModel data) async {
+    return await update(
+      endpoint: '${ApiEndpoint.user}/$uid',
+      body: data.toJson(),
+      fromJson: (json) => UserModel.fromJson(json),
+    );
+  }
+
+  Future<UserModel?> deleteUser(String uid) async {
+    return await delete(
+      endpoint: '${ApiEndpoint.user}/$uid',
+      fromJson: (json) => UserModel.fromJson(json),
+    );
   }
 }

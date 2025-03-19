@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mima_flutter/data/models/post_model.dart';
-import 'package:mima_flutter/presentation/cubit/post_bloc_cubit/post_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
 import 'package:mima_flutter/presentation/widgets/mima_post/mima_post.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -20,13 +20,15 @@ class _HomeScreenState extends State<HomeScreen> {
     return PopScope(
       onPopInvokedWithResult: (_, __) => SystemNavigator.pop(),
       child: BlocProvider(
-        create: (_) => MultiPostCubit(),
-        child: BlocBuilder<MultiPostCubit, List<PostModel>>(
+        create: (_) => ListPostCubit(),
+        child: BlocBuilder<ListPostCubit, List<PostModel>?>(
           builder: (context, state) {
-            context.read<MultiPostCubit>().getAllPost();
+            context.read<ListPostCubit>().getAllPost();
 
             return Center(
-              child: MimaPost(listPost: state, currPostIndex: 0),
+              child: state?.isNotEmpty == true
+                  ? MimaPost(listPost: state!, currPostIndex: 0)
+                  : const SizedBox(),
             );
           },
         ),

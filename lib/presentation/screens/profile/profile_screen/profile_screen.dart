@@ -5,8 +5,8 @@ import 'package:mima_flutter/core/configs/themes.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/data/models/account_model.dart';
-import 'package:mima_flutter/presentation/cubit/account_bloc_cubit/account_cubit.dart';
-import 'package:mima_flutter/presentation/cubit/post_bloc_cubit/post_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
 import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_avatar/mima_avatar.dart';
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_button/mima_button.dart';
@@ -14,11 +14,11 @@ import 'package:mima_flutter/presentation/widgets/mima_card/mima_card.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, required this.userId});
+  const ProfileScreen({super.key, required this.accountId});
 
   static const String pathName = '/profile';
 
-  final String userId;
+  final String accountId;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -48,8 +48,8 @@ class _ProfileScreenState extends State<ProfileScreen>
       onPopInvokedWithResult: (_, __) => context.go(HomeScreen.pathName),
       child: MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) => MultiPostCubit()),
-          BlocProvider(create: (_) => SingleAccountCubit()),
+          BlocProvider(create: (_) => ListPostCubit()),
+          BlocProvider(create: (_) => AccountCubit()),
         ],
         child: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
@@ -57,11 +57,11 @@ class _ProfileScreenState extends State<ProfileScreen>
               automaticallyImplyLeading: false,
               collapsedHeight: 200.0,
               expandedHeight: 200.0,
-              flexibleSpace: BlocBuilder<SingleAccountCubit, AccountModel>(
+              flexibleSpace: BlocBuilder<AccountCubit, AccountModel?>(
                 builder: (context, state) {
                   context
-                      .read<SingleAccountCubit>()
-                      .getAccountByUserId(widget.userId);
+                      .read<AccountCubit>()
+                      .getAccountByAccountId(widget.accountId);
 
                   return MimaCard(
                     height: 200.0,
@@ -83,22 +83,22 @@ class _ProfileScreenState extends State<ProfileScreen>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 MimaText(
-                                    text: state.displayName ?? 'Unknown User',
+                                    text: state?.displayName ?? 'Unknown User',
                                     style: AppTheme.appTextTheme.titleMedium),
                                 MimaText(
-                                  text: '@${state.username ?? 'unknown.user'}',
+                                  text: '@${state?.username ?? 'unknown.user'}',
                                   style: const TextStyle(color: AppColor.grey),
                                 ),
-                                MimaText(text: state.biography ?? ''),
+                                MimaText(text: state?.biography ?? '-'),
                               ],
                             ),
-                            MimaAvatar(avatarUrl: state.avatarUrl, size: 70.0),
+                            MimaAvatar(avatarUrl: state?.avatarUrl, size: 70.0),
                           ],
                         ),
                         Row(
                           spacing: 10.0,
                           children: [
-                            state.accountId == AppConstants.currentUserId
+                            state?.accountId == AppConstants.currentAccountId
                                 ? MimaButton(
                                     width: 120.0,
                                     variant: MimaButtonVariant.outlined,

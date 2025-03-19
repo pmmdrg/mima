@@ -20,7 +20,10 @@ class BaseApiService {
     }));
   }
 
-  Future<T?> get<T>(String endpoint, T Function(dynamic json) fromJson) async {
+  Future<T?> get<T>({
+    required String endpoint,
+    required T Function(dynamic json) fromJson,
+  }) async {
     try {
       final response = await _dio.get(endpoint);
       return _handleResponse(response, fromJson);
@@ -29,13 +32,41 @@ class BaseApiService {
     }
   }
 
-  Future<T?> post<T>(String endpoint, Map<String, dynamic> body,
-      T Function(dynamic json) fromJson) async {
+  Future<T?> post<T>({
+    required String endpoint,
+    Map<String, dynamic>? body,
+    required T Function(dynamic json) fromJson,
+  }) async {
     try {
       final response = await _dio.post(endpoint, data: body);
       return _handleResponse(response, fromJson);
     } catch (error) {
       throw Exception('${ApiError.createError} $error');
+    }
+  }
+
+  Future<T?> update<T>({
+    required String endpoint,
+    Map<String, dynamic>? body,
+    required T Function(dynamic json) fromJson,
+  }) async {
+    try {
+      final response = await _dio.put(endpoint, data: body);
+      return _handleResponse(response, fromJson);
+    } catch (error) {
+      throw Exception('${ApiError.editError} $error');
+    }
+  }
+
+  Future<T?> delete<T>({
+    required String endpoint,
+    required T Function(dynamic json) fromJson,
+  }) async {
+    try {
+      final response = await _dio.delete(endpoint);
+      return _handleResponse(response, fromJson);
+    } catch (error) {
+      throw Exception('${ApiError.deleteError} $error');
     }
   }
 

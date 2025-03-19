@@ -1,12 +1,17 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:mima_flutter/core/networks/account_api_service.dart';
 import 'package:mima_flutter/data/models/account_model.dart';
 import 'package:mima_flutter/data/repositories/base_repo.dart';
 
 class AccountRepo extends BaseRepo<AccountModel> {
+  AccountRepo(this._accountApiService);
+
+  final AccountApiService _accountApiService;
+
   @override
-  Future<AccountModel> getById(String id) async {
+  Future<AccountModel?> getById(String id) async {
     try {
       String jsonString =
           await rootBundle.loadString('assets/data/account_mock.json');
@@ -22,26 +27,22 @@ class AccountRepo extends BaseRepo<AccountModel> {
   }
 
   @override
-  Future<void> create(AccountModel entity) {
-    // TODO: implement create
-    throw UnimplementedError();
+  Future<AccountModel?> create(AccountModel entity) async {
+    return await _accountApiService.createAccount(entity);
   }
 
   @override
-  Future<void> delete(String id) {
-    // TODO: implement delete
-    throw UnimplementedError();
+  Future<AccountModel?> delete(String aid) async {
+    return await _accountApiService.deleteAccount(aid);
   }
 
   @override
-  Future<List<AccountModel>> getAll() {
-    // TODO: implement getAll
-    throw UnimplementedError();
+  Future<List<AccountModel>?> getAll() async {
+    return await _accountApiService.getAllAccount();
   }
 
   @override
-  Future<void> update(AccountModel entity, String id) {
-    // TODO: implement update
-    throw UnimplementedError();
+  Future<AccountModel?> update(AccountModel entity, String aid) async {
+    return await _accountApiService.editAccount(aid, entity);
   }
 }

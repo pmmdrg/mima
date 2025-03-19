@@ -39,10 +39,10 @@ class Routes {
             GoRoute(
               path: ProfileScreen.pathName,
               builder: (_, state) {
-                String userId = state.extra.toString();
+                String accountId = state.extra.toString();
 
                 return ProfileScreen(
-                  userId: userId,
+                  accountId: accountId,
                 );
               },
             ),

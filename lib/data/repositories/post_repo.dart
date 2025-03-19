@@ -1,24 +1,16 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:mima_flutter/core/networks/post_api_service.dart';
 import 'package:mima_flutter/data/models/post_model.dart';
 import 'package:mima_flutter/data/repositories/base_repo.dart';
 
 class PostRepo extends BaseRepo<PostModel> {
-  Future<List<PostModel>> getAllPost() async {
-    try {
-      String jsonString =
-          await rootBundle.loadString('assets/data/post_mock.json');
+  PostRepo(this._postApiService);
 
-      List<dynamic> data = json.decode(jsonString);
+  final PostApiService _postApiService;
 
-      return data.map((post) => PostModel.fromJson(post)).toList();
-    } catch (error) {
-      throw Exception('Failed to load posts');
-    }
-  }
-
-  Future<List<PostModel>> getPostByUserId(int userId) async {
+  Future<List<PostModel>> getPostByUserId(String userId) async {
     try {
       String jsonString =
           await rootBundle.loadString('assets/data/post_mock.json');
@@ -35,32 +27,27 @@ class PostRepo extends BaseRepo<PostModel> {
   }
 
   @override
-  Future<void> create(PostModel entity) {
-    // TODO: implement create
-    throw UnimplementedError();
+  Future<PostModel?> create(PostModel entity) async {
+    return await _postApiService.createPost(entity);
   }
 
   @override
-  Future<void> delete(String id) {
-    // TODO: implement delete
-    throw UnimplementedError();
+  Future<PostModel?> delete(String pid) async {
+    return await _postApiService.deletePost(pid);
   }
 
   @override
-  Future<List<PostModel>> getAll() {
-    // TODO: implement getAll
-    throw UnimplementedError();
+  Future<List<PostModel>?> getAll() async {
+    return await _postApiService.getAllPost();
   }
 
   @override
-  Future<PostModel> getById(String id) {
-    // TODO: implement getById
-    throw UnimplementedError();
+  Future<PostModel?> getById(String pid) async {
+    return await _postApiService.getPostById(pid);
   }
 
   @override
-  Future<void> update(PostModel entity, String id) {
-    // TODO: implement update
-    throw UnimplementedError();
+  Future<PostModel?> update(PostModel entity, String pid) async {
+    return await _postApiService.editPost(pid, entity);
   }
 }

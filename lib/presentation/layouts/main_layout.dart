@@ -149,7 +149,7 @@ class _MainLayoutState extends State<MainLayout> {
                   onPressed: () {
                     context.push(
                       ProfileScreen.pathName,
-                      extra: AppConstants.currentUserId,
+                      extra: AppConstants.currentAccountId,
                     );
                   },
                   icon: MimaIcon(

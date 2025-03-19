@@ -10,7 +10,7 @@ class AppConstants {
   static const Curve mainAppAnimationCurve = Curves.ease;
 
   // User Id
-  static const String currentUserId = '2';
+  static const String currentAccountId = '2';
 }
 
 enum DragDirection { none, up, down, left, right }

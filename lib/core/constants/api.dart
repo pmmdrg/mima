@@ -10,4 +10,5 @@ class ApiConstant {
 class ApiEndpoint {
   static const String user = '/users';
   static const String post = '/posts';
+  static const String account = '/accounts';
 }
