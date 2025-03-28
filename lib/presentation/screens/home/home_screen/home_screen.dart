@@ -14,17 +14,25 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  void initState() {
+    super.initState();
+
+    context.read<ListPostCubit>().getAllPost();
+  }
+
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+
     return PopScope(
       onPopInvokedWithResult: (_, __) => SystemNavigator.pop(),
       child: BlocProvider(
         create: (_) => ListPostCubit(),
         child: BlocBuilder<ListPostCubit, List<Post>?>(
-          builder: (context, state) {
-            context.read<ListPostCubit>().getAllPost();
-
+          builder: (_, state) {
             return Center(
               child: state?.isNotEmpty == true
                   ? MimaPost(listPost: state!, currPostIndex: 0)
@@ -35,4 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  @override
+  bool get wantKeepAlive => true;
 }
