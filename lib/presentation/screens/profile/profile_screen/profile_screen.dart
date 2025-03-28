@@ -52,7 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           BlocProvider(create: (_) => AccountCubit()),
         ],
         child: NestedScrollView(
-          headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          headerSliverBuilder: (context, _) => [
             SliverAppBar(
               automaticallyImplyLeading: false,
               collapsedHeight: 200.0,
@@ -158,7 +158,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             controller: _tabController,
             children: [
               ListView.builder(
-                itemBuilder: (context, index) => Container(
+                itemBuilder: (_, __) => Container(
                   height: 40,
                 ),
                 itemCount: 50,

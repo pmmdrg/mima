@@ -1,4 +1,4 @@
-import 'package:mima_flutter/core/networks/account_api_service.dart';
+import 'package:mima_flutter/core/networks/services/account_api_service.dart';
 import 'package:mima_flutter/data/models/account_model.dart';
 import 'package:mima_flutter/data/repositories/account_repo.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';

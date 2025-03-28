@@ -1,0 +1,88 @@
+import 'package:dio/dio.dart';
+import 'package:mima_flutter/core/constants/api.dart';
+import 'package:mima_flutter/core/errors/api_error.dart';
+import 'package:mima_flutter/core/networks/interceptors/base_interceptor.dart';
+
+class BaseApiService {
+  final Dio _dio = Dio(BaseOptions(
+    baseUrl: ApiConstant.baseUrl,
+    connectTimeout: ApiConstant.connectTimeout,
+    receiveTimeout: ApiConstant.receiveTimeout,
+    headers: ApiConstant.baseHeader,
+  ));
+
+  BaseApiService() {
+    _dio.interceptors.addAll([
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          return handler.next(options);
+        },
+        onResponse: (response, handler) {
+          return handler.next(response);
+        },
+        onError: (error, handler) {
+          return handler.next(error);
+        },
+      ),
+      BaseInterceptor(),
+    ]);
+  }
+
+  Future<T?> get<T>({
+    required String endpoint,
+    required T Function(dynamic json) fromJson,
+  }) async {
+    try {
+      final response = await _dio.get(endpoint);
+      return _handleResponse(response, fromJson);
+    } catch (error) {
+      throw Exception('${ApiError.fetchError} $error');
+    }
+  }
+
+  Future<T?> post<T>({
+    required String endpoint,
+    Map<String, dynamic>? body,
+    required T Function(dynamic json) fromJson,
+  }) async {
+    try {
+      final response = await _dio.post(endpoint, data: body);
+      return _handleResponse(response, fromJson);
+    } catch (error) {
+      throw Exception('${ApiError.createError} $error');
+    }
+  }
+
+  Future<T?> update<T>({
+    required String endpoint,
+    Map<String, dynamic>? body,
+    required T Function(dynamic json) fromJson,
+  }) async {
+    try {
+      final response = await _dio.put(endpoint, data: body);
+      return _handleResponse(response, fromJson);
+    } catch (error) {
+      throw Exception('${ApiError.editError} $error');
+    }
+  }
+
+  Future<T?> delete<T>({
+    required String endpoint,
+    required T Function(dynamic json) fromJson,
+  }) async {
+    try {
+      final response = await _dio.delete(endpoint);
+      return _handleResponse(response, fromJson);
+    } catch (error) {
+      throw Exception('${ApiError.deleteError} $error');
+    }
+  }
+
+  T? _handleResponse<T>(Response response, T Function(dynamic json) fromJson) {
+    if (response.statusCode == 200) {
+      return fromJson(response.data);
+    } else {
+      throw Exception('${ApiError.apiError} ${response.statusCode}');
+    }
+  }
+}

@@ -5,6 +5,7 @@ mixin LoadingMixin<T> on BaseCubit<T> {
 
   void setLoading(bool value) {
     isLoading = value;
+
     emit(state);
   }
 }

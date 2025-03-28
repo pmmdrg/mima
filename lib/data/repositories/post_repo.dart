@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:mima_flutter/core/networks/post_api_service.dart';
+import 'package:mima_flutter/core/networks/services/post_api_service.dart';
 import 'package:mima_flutter/data/models/post_model.dart';
 import 'package:mima_flutter/data/repositories/base_repo.dart';
 
