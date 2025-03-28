@@ -4,7 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
-import 'package:mima_flutter/data/models/post_model.dart';
+import 'package:mima_flutter/domain/entities/post.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
 import 'package:mima_flutter/presentation/widgets/mima_post/post_card.dart';
 
@@ -15,7 +15,7 @@ class MimaPost extends StatefulWidget {
     required this.currPostIndex,
   });
 
-  final List<PostModel> listPost;
+  final List<Post> listPost;
   final int currPostIndex;
 
   @override
@@ -135,9 +135,11 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
             case DragDirection.right:
               matrix4.rotateY(-angle);
               break;
+
             case DragDirection.left:
               matrix4.rotateY(angle);
               break;
+
             default:
               matrix4;
           }

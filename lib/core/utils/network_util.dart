@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mima_flutter/core/errors/format_error.dart';
 
 class NetworkUtil {
@@ -27,9 +28,12 @@ class NetworkUtil {
   }
 
   static void logDioError(DioException error) {
-    print("Dio Error: ${error.message}");
-    if (error.response != null) {
-      print("Response Data: ${error.response?.data}");
+    if (kDebugMode) {
+      print('Dio Error: ${error.message}');
+
+      if (error.response != null) {
+        print('Response Data: ${error.response?.data}');
+      }
     }
   }
 

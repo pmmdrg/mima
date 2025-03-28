@@ -6,17 +6,14 @@ class PostApiService extends BaseApiService {
   Future<List<PostModel>?> getAllPost() async {
     return await get(
       endpoint: ApiEndpoint.post,
-      fromJson: (json) {
-        return (json as List)
-            .map((element) => PostModel.fromJson(element))
-            .toList();
-      },
+      fromJson: (json) =>
+          (json as List).map((element) => PostModel.fromJson(element)).toList(),
     );
   }
 
-  Future<PostModel?> getPostById(String pid) async {
+  Future<PostModel?> getPostById(String postId) async {
     return await get(
-      endpoint: '${ApiEndpoint.post}/$pid',
+      endpoint: '${ApiEndpoint.post}/$postId',
       fromJson: (json) => PostModel.fromJson(json),
     );
   }
@@ -29,17 +26,17 @@ class PostApiService extends BaseApiService {
     );
   }
 
-  Future<PostModel?> editPost(String pid, PostModel data) async {
+  Future<PostModel?> editPost(String postId, PostModel data) async {
     return await update(
-      endpoint: '${ApiEndpoint.post}/$pid',
+      endpoint: '${ApiEndpoint.post}/$postId',
       body: data.toJson(),
       fromJson: (json) => PostModel.fromJson(json),
     );
   }
 
-  Future<PostModel?> deletePost(String pid) async {
+  Future<PostModel?> deletePost(String postId) async {
     return await delete(
-      endpoint: '${ApiEndpoint.post}/$pid',
+      endpoint: '${ApiEndpoint.post}/$postId',
       fromJson: (json) => PostModel.fromJson(json),
     );
   }

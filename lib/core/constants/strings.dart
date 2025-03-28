@@ -1,1 +1,5 @@
-class AppStrings {}
+import 'package:easy_localization/easy_localization.dart';
+
+class AppStrings {
+  static final String home = 'home'.tr();
+}

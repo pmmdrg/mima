@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mima_flutter/data/models/post_model.dart';
+import 'package:mima_flutter/domain/entities/post.dart';
 import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
 import 'package:mima_flutter/presentation/widgets/mima_post/mima_post.dart';
 
@@ -21,7 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
       onPopInvokedWithResult: (_, __) => SystemNavigator.pop(),
       child: BlocProvider(
         create: (_) => ListPostCubit(),
-        child: BlocBuilder<ListPostCubit, List<PostModel>?>(
+        child: BlocBuilder<ListPostCubit, List<Post>?>(
           builder: (context, state) {
             context.read<ListPostCubit>().getAllPost();
 

@@ -4,7 +4,7 @@ import 'package:mima_flutter/core/configs/themes.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/hero_tags.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
-import 'package:mima_flutter/data/models/post_model.dart';
+import 'package:mima_flutter/domain/entities/post.dart';
 import 'package:mima_flutter/presentation/screens/media/view_full_image_screen/view_full_image_screen.dart';
 import 'package:mima_flutter/presentation/screens/profile/profile_screen/profile_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_icon_button/mima_icon_button.dart';
@@ -15,14 +15,14 @@ import 'package:mima_flutter/routes/routes.dart';
 class PostCard extends StatefulWidget {
   const PostCard({super.key, required this.postInfo});
 
-  final PostModel postInfo;
+  final Post postInfo;
 
   @override
   State<PostCard> createState() => _PostCardState();
 }
 
 class _PostCardState extends State<PostCard> {
-  late PostModel _postInfo;
+  late Post _postInfo;
 
   @override
   void initState() {
@@ -59,16 +59,16 @@ class _PostCardState extends State<PostCard> {
                     height: 40.0,
                     width: 40.0,
                     padding: EdgeInsets.all(
-                      _postInfo.account?.avatarUrl != null ? 2.0 : 5.0,
+                      _postInfo.account.avatarUrl.isNotEmpty ? 2.0 : 5.0,
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20.0),
                       border: Border.all(color: AppColor.black),
                     ),
                     child: ClipOval(
-                      child: _postInfo.account?.avatarUrl != null
+                      child: _postInfo.account.avatarUrl.isNotEmpty
                           ? Image.network(
-                              _postInfo.account!.avatarUrl!,
+                              _postInfo.account.avatarUrl,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => const MimaIcon(
                                 svgIcon: AppIcons.userIcon,
@@ -80,10 +80,10 @@ class _PostCardState extends State<PostCard> {
                   InkWell(
                     onTap: () => context.push(
                       ProfileScreen.pathName,
-                      extra: _postInfo.account?.accountId,
+                      extra: _postInfo.account.accountId,
                     ),
                     child: MimaText(
-                      text: _postInfo.account?.displayName ?? 'Unknown User',
+                      text: _postInfo.account.displayName,
                       style: AppTheme.appTextTheme.titleMedium,
                     ),
                   ),

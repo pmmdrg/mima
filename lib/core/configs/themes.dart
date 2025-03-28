@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 
 class AppTheme {
-  static final AppTheme instance = AppTheme._internal();
-
-  AppTheme._internal();
-
   static const TextTheme appTextTheme = TextTheme(
     bodyMedium: TextStyle(
       fontWeight: FontWeight.w400,

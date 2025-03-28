@@ -1,48 +1,48 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
 import 'package:mima_flutter/core/networks/services/account_api_service.dart';
 import 'package:mima_flutter/data/models/account_model.dart';
 import 'package:mima_flutter/data/repositories/base_repo.dart';
+import 'package:mima_flutter/domain/entities/account.dart';
 
-class AccountRepo extends BaseRepo<AccountModel> {
+class AccountRepo extends BaseRepo<Account> {
   AccountRepo(this._accountApiService);
 
   final AccountApiService _accountApiService;
 
   @override
-  Future<AccountModel?> getById(String id) async {
-    try {
-      String jsonString =
-          await rootBundle.loadString('assets/data/account_mock.json');
+  Future<Account?> getById(String id) async {
+    final AccountModel? data = await _accountApiService.getAccountById(id);
 
-      List<dynamic> data = json.decode(jsonString);
-
-      return data
-          .map((account) => AccountModel.fromJson(account))
-          .firstWhere((account) => account.accountId == id);
-    } catch (error) {
-      throw Exception('Failed to load account');
-    }
+    return data?.toEntity();
   }
 
   @override
-  Future<AccountModel?> create(AccountModel entity) async {
-    return await _accountApiService.createAccount(entity);
+  Future<Account?> create(Account entity) async {
+    final AccountModel? data =
+        await _accountApiService.createAccount(AccountModel.fromEntity(entity));
+
+    return data?.toEntity();
   }
 
   @override
-  Future<AccountModel?> delete(String aid) async {
-    return await _accountApiService.deleteAccount(aid);
+  Future<Account?> delete(String accountId) async {
+    final AccountModel? data =
+        await _accountApiService.deleteAccount(accountId);
+
+    return data?.toEntity();
   }
 
   @override
-  Future<List<AccountModel>?> getAll() async {
-    return await _accountApiService.getAllAccount();
+  Future<List<Account>?> getAll() async {
+    final List<AccountModel>? data = await _accountApiService.getAllAccount();
+
+    return data?.map((account) => account.toEntity()).toList();
   }
 
   @override
-  Future<AccountModel?> update(AccountModel entity, String aid) async {
-    return await _accountApiService.editAccount(aid, entity);
+  Future<Account?> update(Account entity, String accountId) async {
+    final AccountModel? data = await _accountApiService.editAccount(
+        accountId, AccountModel.fromEntity(entity));
+
+    return data?.toEntity();
   }
 }

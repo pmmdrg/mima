@@ -6,17 +6,14 @@ class UserApiService extends BaseApiService {
   Future<List<UserModel>?> getAllUser() async {
     return await get(
       endpoint: ApiEndpoint.user,
-      fromJson: (json) {
-        return (json as List)
-            .map((element) => UserModel.fromJson(element))
-            .toList();
-      },
+      fromJson: (json) =>
+          (json as List).map((element) => UserModel.fromJson(element)).toList(),
     );
   }
 
-  Future<UserModel?> getUserById(String uid) async {
+  Future<UserModel?> getUserById(String userId) async {
     return await get(
-      endpoint: '${ApiEndpoint.user}/$uid',
+      endpoint: '${ApiEndpoint.user}/$userId',
       fromJson: (json) => UserModel.fromJson(json),
     );
   }
@@ -29,17 +26,17 @@ class UserApiService extends BaseApiService {
     );
   }
 
-  Future<UserModel?> editUser(String uid, UserModel data) async {
+  Future<UserModel?> editUser(String userId, UserModel data) async {
     return await update(
-      endpoint: '${ApiEndpoint.user}/$uid',
+      endpoint: '${ApiEndpoint.user}/$userId',
       body: data.toJson(),
       fromJson: (json) => UserModel.fromJson(json),
     );
   }
 
-  Future<UserModel?> deleteUser(String uid) async {
+  Future<UserModel?> deleteUser(String userId) async {
     return await delete(
-      endpoint: '${ApiEndpoint.user}/$uid',
+      endpoint: '${ApiEndpoint.user}/$userId',
       fromJson: (json) => UserModel.fromJson(json),
     );
   }

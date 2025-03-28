@@ -1,23 +1,43 @@
+import 'package:mima_flutter/domain/entities/user.dart';
+
 class UserModel {
-  UserModel({
-    this.uid,
-    this.email,
-    this.dateOfBirth,
-  });
+  UserModel(
+    this._userId,
+    this._email,
+    this._dateOfBirth,
+  );
 
-  final String? uid;
-  final String? email;
-  final String? dateOfBirth;
+  UserModel.fromJson(Map<String, dynamic> json) {
+    _userId = json['userId'] ?? '';
+    _email = json['email'] ?? '';
+    _dateOfBirth = json['date_of_birth'];
+  }
 
-  factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
-        uid: json['uid'],
-        email: json['email'],
-        dateOfBirth: json['date_of_birth'],
-      );
+  UserModel.fromEntity(User entity) {
+    _userId = entity.userId;
+    _email = entity.email;
+    _dateOfBirth = entity.dateOfBirth;
+  }
+
+  String? _userId;
+  String? _email;
+  String? _dateOfBirth;
+
+  String get userId => _userId ?? '';
+
+  String get email => _email ?? '';
+
+  String get dateOfBirth => _dateOfBirth ?? '';
 
   Map<String, dynamic> toJson() => {
-        'uid': uid,
-        'email': email,
-        'date_of_birth': dateOfBirth,
+        'userId': _userId,
+        'email': _email,
+        'dateOfBirth': _dateOfBirth,
       };
+
+  User toEntity() => User(
+        userId: userId,
+        email: email,
+        dateOfBirth: dateOfBirth,
+      );
 }

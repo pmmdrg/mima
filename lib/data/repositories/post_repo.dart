@@ -1,53 +1,47 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
 import 'package:mima_flutter/core/networks/services/post_api_service.dart';
 import 'package:mima_flutter/data/models/post_model.dart';
 import 'package:mima_flutter/data/repositories/base_repo.dart';
+import 'package:mima_flutter/domain/entities/post.dart';
 
-class PostRepo extends BaseRepo<PostModel> {
+class PostRepo extends BaseRepo<Post> {
   PostRepo(this._postApiService);
 
   final PostApiService _postApiService;
 
-  Future<List<PostModel>> getPostByUserId(String userId) async {
-    try {
-      String jsonString =
-          await rootBundle.loadString('assets/data/post_mock.json');
+  @override
+  Future<Post?> create(Post entity) async {
+    final PostModel? data =
+        await _postApiService.createPost(PostModel.fromEntity(entity));
 
-      List<dynamic> data = json.decode(jsonString);
-
-      return data
-          .map((post) => PostModel.fromJson(post))
-          .where((post) => post.account?.accountId == userId)
-          .toList();
-    } catch (error) {
-      throw Exception('Failed to load posts');
-    }
+    return data?.toEntity();
   }
 
   @override
-  Future<PostModel?> create(PostModel entity) async {
-    return await _postApiService.createPost(entity);
+  Future<Post?> delete(String postId) async {
+    final PostModel? data = await _postApiService.deletePost(postId);
+
+    return data?.toEntity();
   }
 
   @override
-  Future<PostModel?> delete(String pid) async {
-    return await _postApiService.deletePost(pid);
+  Future<List<Post>?> getAll() async {
+    final List<PostModel>? data = await _postApiService.getAllPost();
+
+    return data?.map((post) => post.toEntity()).toList();
   }
 
   @override
-  Future<List<PostModel>?> getAll() async {
-    return await _postApiService.getAllPost();
+  Future<Post?> getById(String postId) async {
+    final PostModel? data = await _postApiService.getPostById(postId);
+
+    return data?.toEntity();
   }
 
   @override
-  Future<PostModel?> getById(String pid) async {
-    return await _postApiService.getPostById(pid);
-  }
+  Future<Post?> update(Post entity, String postId) async {
+    final PostModel? data =
+        await _postApiService.editPost(postId, PostModel.fromEntity(entity));
 
-  @override
-  Future<PostModel?> update(PostModel entity, String pid) async {
-    return await _postApiService.editPost(pid, entity);
+    return data?.toEntity();
   }
 }

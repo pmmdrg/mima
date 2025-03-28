@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 class BaseInterceptor extends Interceptor {
   String _generateCurlCommand(RequestOptions options) {
@@ -17,7 +18,11 @@ class BaseInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final String curlCommand = _generateCurlCommand(options);
-    print(curlCommand);
+
+    if (kDebugMode) {
+      print(curlCommand);
+    }
+
     super.onRequest(options, handler);
   }
 }

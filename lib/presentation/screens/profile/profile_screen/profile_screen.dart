@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/configs/themes.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
-import 'package:mima_flutter/data/models/account_model.dart';
+import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
 import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
@@ -57,7 +57,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               automaticallyImplyLeading: false,
               collapsedHeight: 200.0,
               expandedHeight: 200.0,
-              flexibleSpace: BlocBuilder<AccountCubit, AccountModel?>(
+              flexibleSpace: BlocBuilder<AccountCubit, Account?>(
                 builder: (context, state) {
                   context
                       .read<AccountCubit>()

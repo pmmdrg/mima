@@ -6,17 +6,15 @@ class AccountApiService extends BaseApiService {
   Future<List<AccountModel>?> getAllAccount() async {
     return await get(
       endpoint: ApiEndpoint.account,
-      fromJson: (json) {
-        return (json as List)
-            .map((element) => AccountModel.fromJson(element))
-            .toList();
-      },
+      fromJson: (json) => (json as List)
+          .map((element) => AccountModel.fromJson(element))
+          .toList(),
     );
   }
 
-  Future<AccountModel?> getAccountById(String aid) async {
+  Future<AccountModel?> getAccountById(String accountId) async {
     return await get(
-      endpoint: '${ApiEndpoint.account}/$aid',
+      endpoint: '${ApiEndpoint.account}/$accountId',
       fromJson: (json) => AccountModel.fromJson(json),
     );
   }
@@ -29,17 +27,17 @@ class AccountApiService extends BaseApiService {
     );
   }
 
-  Future<AccountModel?> editAccount(String aid, AccountModel data) async {
+  Future<AccountModel?> editAccount(String accountId, AccountModel data) async {
     return await update(
-      endpoint: '${ApiEndpoint.account}/$aid',
+      endpoint: '${ApiEndpoint.account}/$accountId',
       body: data.toJson(),
       fromJson: (json) => AccountModel.fromJson(json),
     );
   }
 
-  Future<AccountModel?> deleteAccount(String aid) async {
+  Future<AccountModel?> deleteAccount(String accountId) async {
     return await delete(
-      endpoint: '${ApiEndpoint.account}/$aid',
+      endpoint: '${ApiEndpoint.account}/$accountId',
       fromJson: (json) => AccountModel.fromJson(json),
     );
   }
