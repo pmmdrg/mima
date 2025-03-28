@@ -8,11 +8,8 @@ class Post extends Equatable {
     required this.account,
     required this.content,
     required this.imageUrl,
-    required this.likeCount,
     this.listLike = const [],
-    required this.commentCount,
     this.listComment = const [],
-    required this.repostCount,
     this.listRepost = const [],
   });
 
@@ -20,12 +17,15 @@ class Post extends Equatable {
   final Account account;
   final String content;
   final String imageUrl;
-  final int likeCount;
   final List<User> listLike;
-  final int commentCount;
   final List<User> listComment;
-  final int repostCount;
   final List<User> listRepost;
+
+  int get likeCount => listLike.length;
+
+  int get commentCount => listComment.length;
+
+  int get repostCount => listRepost.length;
 
   @override
   List<Object?> get props => [
@@ -33,11 +33,8 @@ class Post extends Equatable {
         account,
         content,
         imageUrl,
-        likeCount,
         listLike,
-        commentCount,
         listComment,
-        repostCount,
         listRepost,
       ];
 }

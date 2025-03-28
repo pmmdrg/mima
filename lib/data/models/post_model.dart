@@ -54,15 +54,9 @@ class PostModel {
 
   List<User> get listLike => _listLike ?? [];
 
-  int get likeCount => listLike.length;
-
   List<User> get listComment => _listComment ?? [];
 
-  int get commentCount => listComment.length;
-
   List<User> get listRepost => _listRepost ?? [];
-
-  int get repostCount => listRepost.length;
 
   Map<String, dynamic> toJson() => {
         'postId': _postId,
@@ -93,11 +87,12 @@ class PostModel {
       };
 
   Post toEntity() => Post(
-      postId: postId,
-      account: account,
-      content: content,
-      imageUrl: imageUrl,
-      likeCount: likeCount,
-      commentCount: commentCount,
-      repostCount: repostCount);
+        postId: postId,
+        account: account,
+        content: content,
+        imageUrl: imageUrl,
+        listLike: listLike,
+        listComment: listComment,
+        listRepost: listRepost,
+      );
 }

@@ -10,5 +10,10 @@ Future<void> main() async {
   await EasyLocalization.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  runApp(const MyApp());
+  runApp(EasyLocalization(
+    supportedLocales: const [Locale('en'), Locale('vi')],
+    path: 'langs',
+    fallbackLocale: const Locale('en'),
+    child: const MyApp(),
+  ));
 }
