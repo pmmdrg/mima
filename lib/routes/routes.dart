@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
+import 'package:mima_flutter/presentation/layouts/chat_layout.dart';
 import 'package:mima_flutter/presentation/layouts/main_layout.dart';
+import 'package:mima_flutter/presentation/screens/auth/forgot_password_screen.dart';
+import 'package:mima_flutter/presentation/screens/auth/login_screen.dart';
+import 'package:mima_flutter/presentation/screens/auth/register_screen.dart';
+import 'package:mima_flutter/presentation/screens/chat/contact_screen/contact_screen.dart';
 import 'package:mima_flutter/presentation/screens/chat/instant_message_screen/instant_message_screen.dart';
 import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
 import 'package:mima_flutter/presentation/screens/home/search_screen/search_screen.dart';
@@ -25,12 +32,29 @@ class Routes {
       navigatorKey: _rootNavigatorKey,
       errorBuilder: (_, __) => const Scaffold(),
       routes: <RouteBase>[
+        GoRoute(
+          path: LoginScreen.pathName,
+          builder: (_, __) => const LoginScreen(),
+          routes: [
+            GoRoute(
+              path: ForgotPasswordScreen.pathName,
+              builder: (_, __) => const ForgotPasswordScreen(),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: RegisterScreen.pathName,
+          builder: (_, __) => const RegisterScreen(),
+        ),
         ShellRoute(
           builder: (_, __, child) => MainLayout(child: child),
           routes: <RouteBase>[
             GoRoute(
               path: HomeScreen.pathName,
-              builder: (_, __) => const HomeScreen(),
+              builder: (_, __) => BlocProvider(
+                create: (_) => ListPostCubit(),
+                child: const HomeScreen(),
+              ),
             ),
             GoRoute(
               path: NotificationScreen.pathName,
@@ -53,12 +77,21 @@ class Routes {
           ],
         ),
         GoRoute(
-          path: InstantMessageScreen.pathName,
-          builder: (_, __) => const InstantMessageScreen(),
-        ),
-        GoRoute(
           path: SearchScreen.pathName,
           builder: (_, __) => const SearchScreen(),
+        ),
+        ShellRoute(
+          builder: (_, __, child) => ChatLayout(child: child),
+          routes: [
+            GoRoute(
+              path: InstantMessageScreen.pathName,
+              builder: (_, __) => const InstantMessageScreen(),
+            ),
+            GoRoute(
+              path: ContactScreen.pathName,
+              builder: (_, __) => const ContactScreen(),
+            ),
+          ],
         ),
         GoRoute(
           path: AddPostScreen.pathName,

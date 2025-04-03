@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
 class InstantMessageScreen extends StatefulWidget {
-  const InstantMessageScreen({super.key});
-
   static const String pathName = '/instant_message';
+
+  const InstantMessageScreen({super.key});
 
   @override
   State<InstantMessageScreen> createState() => _InstantMessageScreenState();

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:mima_flutter/presentation/widgets/mima_card/mima_card.dart';
 
 class TabFollowerScreen extends StatelessWidget {
+  static const String pathName = '/tab_follower';
+
   const TabFollowerScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      itemBuilder: (context, index) => MimaCard(),
+      itemBuilder: (context, index) => const MimaCard(),
       itemCount: 50,
     );
   }

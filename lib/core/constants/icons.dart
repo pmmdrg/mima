@@ -19,4 +19,5 @@ class AppIcons {
   static const String showIcon = '$_basePath/show.svg';
   static const String heartIcon = '$_basePath/heart.svg';
   static const String loadingIcon = '$_basePath/loading.svg';
+  static const String newMessageIcon = '$_basePath/new_message.svg';
 }

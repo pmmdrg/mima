@@ -6,9 +6,9 @@ import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
 import 'package:mima_flutter/presentation/widgets/mima_post/mima_post.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
-
   static const String pathName = '/';
+
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -16,6 +16,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen>
     with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   @override
   void initState() {
     super.initState();
@@ -29,21 +32,15 @@ class _HomeScreenState extends State<HomeScreen>
 
     return PopScope(
       onPopInvokedWithResult: (_, __) => SystemNavigator.pop(),
-      child: BlocProvider(
-        create: (_) => ListPostCubit(),
-        child: BlocBuilder<ListPostCubit, List<Post>?>(
-          builder: (_, state) {
-            return Center(
-              child: state?.isNotEmpty == true
-                  ? MimaPost(listPost: state!, currPostIndex: 0)
-                  : const SizedBox(),
-            );
-          },
-        ),
+      child: BlocBuilder<ListPostCubit, List<Post>>(
+        builder: (_, state) {
+          return Center(
+            child: state.isNotEmpty == true
+                ? MimaPost(listPost: state, currPostIndex: 0)
+                : const SizedBox(),
+          );
+        },
       ),
     );
   }
-
-  @override
-  bool get wantKeepAlive => true;
 }

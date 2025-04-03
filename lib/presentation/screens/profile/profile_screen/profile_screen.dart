@@ -14,9 +14,9 @@ import 'package:mima_flutter/presentation/widgets/mima_card/mima_card.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, required this.accountId});
-
   static const String pathName = '/profile';
+
+  const ProfileScreen({super.key, required this.accountId});
 
   final String accountId;
 
@@ -25,8 +25,11 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   late TabController _tabController;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -44,6 +47,8 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+
     return PopScope(
       onPopInvokedWithResult: (_, __) => context.go(HomeScreen.pathName),
       child: MultiBlocProvider(

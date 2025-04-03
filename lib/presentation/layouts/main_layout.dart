@@ -27,7 +27,7 @@ class MainLayout extends StatefulWidget {
 
 class _MainLayoutState extends State<MainLayout> {
   final double _bottomAppBarHeight = 60;
-  final double _appbarHeight = 100;
+  final double _appbarHeight = 120;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +55,7 @@ class _MainLayoutState extends State<MainLayout> {
                 duration: AppConstants.appBarAnimationDuration,
                 bottom: 8.0,
                 left: !isProfileRoute
-                    ? 8.0
+                    ? 16.0
                     : MediaQuery.sizeOf(context).width / 2 - 65,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -74,7 +74,7 @@ class _MainLayoutState extends State<MainLayout> {
               ),
               Positioned(
                 bottom: 8.0,
-                right: 8.0,
+                right: 16.0,
                 child: AnimatedOpacity(
                   curve: AppConstants.mainAppAnimationCurve,
                   duration: AppConstants.mainAppAnimationDuration,

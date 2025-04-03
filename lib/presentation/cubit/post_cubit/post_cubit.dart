@@ -3,8 +3,9 @@ import 'package:mima_flutter/data/repositories/post_repo.dart';
 import 'package:mima_flutter/domain/entities/post.dart';
 import 'package:mima_flutter/domain/usecases/post_usecase.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
-class PostCubit extends BaseCubit<Post?> {
+class PostCubit extends BaseCubit<BaseState<Post?>> {
   PostCubit() : super(null);
 
   static final PostRepo _postRepo = PostRepo(PostApiService());
@@ -15,6 +16,7 @@ class PostCubit extends BaseCubit<Post?> {
   final DeletePostUseCase deletePostUseCase = DeletePostUseCase(_postRepo);
 
   Future<void> getPostByPostId(String postId) async {
+    safeEmit(BaseState(initialState: initialState))
     safeEmit(await getPostByIdUseCase.execute(postId));
   }
 
