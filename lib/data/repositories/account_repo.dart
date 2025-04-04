@@ -32,10 +32,10 @@ class AccountRepo extends BaseRepo<Account> {
   }
 
   @override
-  Future<List<Account>?> getAll() async {
+  Future<List<Account>> getAll() async {
     final List<AccountModel>? data = await _accountApiService.getAllAccount();
 
-    return data?.map((account) => account.toEntity()).toList();
+    return data?.map((account) => account.toEntity()).toList() ?? [];
   }
 
   @override

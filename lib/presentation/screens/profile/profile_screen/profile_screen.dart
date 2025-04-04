@@ -6,6 +6,7 @@ import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
 import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_avatar/mima_avatar.dart';
@@ -36,6 +37,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     super.initState();
 
     _tabController = TabController(length: 2, vsync: this);
+    context.read<AccountCubit>().getAccountByAccountId(widget.accountId);
   }
 
   @override
@@ -62,12 +64,8 @@ class _ProfileScreenState extends State<ProfileScreen>
               automaticallyImplyLeading: false,
               collapsedHeight: 200.0,
               expandedHeight: 200.0,
-              flexibleSpace: BlocBuilder<AccountCubit, Account?>(
+              flexibleSpace: BlocBuilder<AccountCubit, BaseState<Account?>>(
                 builder: (context, state) {
-                  context
-                      .read<AccountCubit>()
-                      .getAccountByAccountId(widget.accountId);
-
                   return MimaCard(
                     height: 200.0,
                     margin: const EdgeInsets.all(10.0),
@@ -88,22 +86,30 @@ class _ProfileScreenState extends State<ProfileScreen>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 MimaText(
-                                    text: state?.displayName ?? 'Unknown User',
+                                    text: state.initialState?.displayName ??
+                                        'Unknown User',
                                     style: AppTheme.appTextTheme.titleMedium),
                                 MimaText(
-                                  text: '@${state?.username ?? 'unknown.user'}',
+                                  text:
+                                      '@${state.initialState?.username ?? 'unknown.user'}',
                                   style: const TextStyle(color: AppColor.grey),
                                 ),
-                                MimaText(text: state?.biography ?? '-'),
+                                MimaText(
+                                  text: state.initialState?.biography ?? '-',
+                                ),
                               ],
                             ),
-                            MimaAvatar(avatarUrl: state?.avatarUrl, size: 70.0),
+                            MimaAvatar(
+                              avatarUrl: state.initialState?.avatarUrl,
+                              size: 70.0,
+                            ),
                           ],
                         ),
                         Row(
                           spacing: 10.0,
                           children: [
-                            state?.accountId == AppConstants.currentAccountId
+                            state.initialState?.accountId ==
+                                    AppConstants.currentAccountId
                                 ? MimaButton(
                                     width: 120.0,
                                     variant: MimaButtonVariant.outlined,

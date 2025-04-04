@@ -24,10 +24,10 @@ class UserRepo extends BaseRepo<User> {
   }
 
   @override
-  Future<List<User>?> getAll() async {
+  Future<List<User>> getAll() async {
     final List<UserModel>? data = await _userApiService.getAllUser();
 
-    return data?.map((user) => user.toEntity()).toList();
+    return data?.map((user) => user.toEntity()).toList() ?? [];
   }
 
   @override

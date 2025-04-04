@@ -1,9 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mima_flutter/core/constants/api.dart';
 import 'package:mima_flutter/core/errors/api_error.dart';
 import 'package:mima_flutter/core/networks/interceptors/base_interceptor.dart';
 
 class BaseApiService {
+  final FlutterSecureStorage secureStorage = const FlutterSecureStorage();
   final Dio _dio = Dio(BaseOptions(
     baseUrl: ApiConstant.baseUrl,
     connectTimeout: ApiConstant.connectTimeout,
@@ -14,7 +16,14 @@ class BaseApiService {
   BaseApiService() {
     _dio.interceptors.addAll([
       InterceptorsWrapper(
-        onRequest: (options, handler) {
+        onRequest: (options, handler) async {
+          final String? accessToken =
+              await secureStorage.read(key: 'accessToken');
+
+          if (accessToken != null) {
+            options.headers['Authorization'] = 'Bearer $accessToken';
+          }
+
           return handler.next(options);
         },
         onResponse: (response, handler) {

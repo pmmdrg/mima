@@ -1,29 +1,98 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mima_flutter/core/constants/other_constants.dart';
+import 'package:mima_flutter/core/constants/strings.dart';
+import 'package:mima_flutter/core/mixins/cubit_mixin.dart';
+import 'package:mima_flutter/core/networks/services/auth_api_service.dart';
+import 'package:mima_flutter/core/utils/app_utils.dart';
+import 'package:mima_flutter/data/repositories/auth_repo.dart';
+import 'package:mima_flutter/domain/entities/auth.dart';
+import 'package:mima_flutter/domain/usecases/auth_usecase.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
-class AuthCubit extends BaseCubit<BaseState<bool>> {
-  AuthCubit() : super(BaseState(initialState: false));
+class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
+  AuthCubit() : super(BaseState(initialState: const Auth()));
 
   static final AuthRepo _authRepo = AuthRepo(AuthApiService());
 
-  final GetPostByIdUseCase getPostByIdUseCase = GetPostByIdUseCase(_postRepo);
-  final CreatePostUseCase createPostUseCase = CreatePostUseCase(_postRepo);
-  final UpdatePostUseCase updatePostUseCase = UpdatePostUseCase(_postRepo);
-  final DeletePostUseCase deletePostUseCase = DeletePostUseCase(_postRepo);
+  final LoginUseCase loginUseCase = LoginUseCase(_authRepo);
+  final RegisterUseCase registerUseCase = RegisterUseCase(_authRepo);
+  final RefreshAccessTokenUseCase refreshAccessTokenUseCase =
+      RefreshAccessTokenUseCase(_authRepo);
+  final FlutterSecureStorage secureStorage = const FlutterSecureStorage();
 
-  Future<void> getPostByPostId(String postId) async {
-    safeEmit(await getPostByIdUseCase.execute(postId));
+  Future<void> login(String email, String password) async {
+    safeEmit(state.copyWith(isLoading: true));
+
+    try {
+      await loginUseCase.execute(email, password);
+
+      final String accessToken =
+          await secureStorage.read(key: 'accessToken') ?? '';
+      final Map<String, dynamic> userData =
+          AppUtils.extractUserData(accessToken);
+      final Auth newAuthState = Auth(
+        isLoggedIn: true,
+        userId: userData['userId'],
+        role: userData['role'] == 'admin' ? Role.admin : Role.user,
+      );
+
+      safeEmit(state.copyWith(
+        state: newAuthState,
+        isLoading: false,
+        isSuccess: true,
+      ));
+    } catch (error) {
+      safeEmit(state.copyWith(
+        isLoading: false,
+        isError: true,
+        message: error.toString(),
+      ));
+    }
   }
 
-  Future<void> createPost(Post entity) async {
-    safeEmit(await createPostUseCase.execute(entity));
+  Future<void> register(
+      String email, String password, String confirmPassword) async {
+    if (password != confirmPassword) {
+      safeEmit(state.copyWith(
+        isError: true,
+        message: AppStrings.confirmPasswordDoesNotMatch,
+      ));
+    } else {
+      try {
+        await registerUseCase.execute(email, password, confirmPassword);
+
+        safeEmit(state.copyWith(
+          isLoading: false,
+          isSuccess: true,
+        ));
+      } catch (error) {
+        safeEmit(state.copyWith(
+          isLoading: false,
+          isError: true,
+          message: error.toString(),
+        ));
+      }
+    }
   }
 
-  Future<void> updatePost(String postId, Post entity) async {
-    safeEmit(await updatePostUseCase.execute(entity, postId));
+  Future<void> refreshAccessToken(String refreshToken) async {
+    safeEmit(state.copyWith(isLoading: true));
+    try {
+      await refreshAccessTokenUseCase.execute(refreshToken);
+
+      safeEmit(state.copyWith(
+        isLoading: false,
+        isSuccess: true,
+      ));
+    } catch (error) {
+      safeEmit(state.copyWith(
+        isLoading: false,
+        isError: true,
+        message: error.toString(),
+      ));
+    }
   }
 
-  Future<void> deletePost(String postId) async {
-    safeEmit(await deletePostUseCase.execute(postId));
-  }
+  Future<void> logout() async {}
 }
