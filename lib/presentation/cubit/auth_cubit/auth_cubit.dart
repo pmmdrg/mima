@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
@@ -19,7 +21,10 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
   final RegisterUseCase registerUseCase = RegisterUseCase(_authRepo);
   final RefreshAccessTokenUseCase refreshAccessTokenUseCase =
       RefreshAccessTokenUseCase(_authRepo);
+  final LogoutUseCase logoutUseCase = LogoutUseCase(_authRepo);
   final FlutterSecureStorage secureStorage = const FlutterSecureStorage();
+
+  late final StreamSubscription authSubscription;
 
   Future<void> login(String email, String password) async {
     safeEmit(state.copyWith(isLoading: true));
@@ -94,5 +99,22 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
     }
   }
 
-  Future<void> logout() async {}
+  Future<void> logout() async {
+    safeEmit(state.copyWith(isLoading: true));
+    try {
+      await logoutUseCase.execute();
+
+      safeEmit(state.copyWith(
+        state: const Auth(),
+        isLoading: false,
+        isSuccess: true,
+      ));
+    } catch (error) {
+      safeEmit(state.copyWith(
+        isLoading: false,
+        isError: true,
+        message: error.toString(),
+      ));
+    }
+  }
 }

@@ -31,3 +31,13 @@ class RefreshAccessTokenUseCase {
     await authRepo.refreshAccessToken(refreshToken);
   }
 }
+
+class LogoutUseCase {
+  const LogoutUseCase(this.authRepo);
+
+  final AuthRepo authRepo;
+
+  Future<void> execute() async {
+    await authRepo.logout();
+  }
+}

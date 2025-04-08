@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/configs/themes.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
+import 'package:mima_flutter/core/constants/images.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
+import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/presentation/layouts/bottom_appbar_painter.dart';
 import 'package:mima_flutter/presentation/screens/chat/instant_message_screen/instant_message_screen.dart';
 import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
@@ -61,12 +63,12 @@ class _MainLayoutState extends State<MainLayout> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Image.asset(
-                      'assets/images/logo.png',
+                      AppImages.logo,
                       width: 45,
                       height: 45,
                     ),
                     MimaText(
-                      text: 'Mima',
+                      text: AppStrings.mima,
                       style: AppTheme.appTextTheme.headlineMedium,
                     ),
                   ],

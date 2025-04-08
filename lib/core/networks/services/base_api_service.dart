@@ -1,8 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mima_flutter/core/constants/api.dart';
 import 'package:mima_flutter/core/errors/api_error.dart';
 import 'package:mima_flutter/core/networks/interceptors/base_interceptor.dart';
+import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
+import 'package:mima_flutter/routes/routes.dart';
 
 class BaseApiService {
   final FlutterSecureStorage secureStorage = const FlutterSecureStorage();
@@ -29,7 +32,31 @@ class BaseApiService {
         onResponse: (response, handler) {
           return handler.next(response);
         },
-        onError: (error, handler) {
+        onError: (error, handler) async {
+          if (error.response?.statusCode == 401) {
+            final AuthCubit authCubit = Routes().context.read<AuthCubit>();
+            const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+
+            try {
+              await authCubit.refreshAccessToken(
+                  secureStorage.read(key: 'refreshToken').toString() ?? '');
+
+              final RequestOptions options = error.requestOptions;
+              final String? newAccessToken =
+                  await secureStorage.read(key: 'accessToken');
+
+              if (newAccessToken != null) {
+                options.headers['Authorization'] = 'Bearer $newAccessToken';
+              }
+
+              final Response clonedRequest = await _dio.fetch(options);
+
+              return handler.resolve(clonedRequest);
+            } catch (_) {
+              return handler.reject(error);
+            }
+          }
+
           return handler.next(error);
         },
       ),

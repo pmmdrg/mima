@@ -40,4 +40,10 @@ class AuthRepo {
       await secureStorage.write(key: 'accessToken', value: data);
     }
   }
+
+  Future<void> logout() async {
+    const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+
+    await secureStorage.deleteAll();
+  }
 }
