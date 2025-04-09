@@ -19,6 +19,7 @@ class MimaText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
+      textAlign: TextAlign.center,
       maxLines: maxLines,
       overflow: overflow,
       style: style ??

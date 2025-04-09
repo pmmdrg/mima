@@ -13,7 +13,11 @@ import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
 class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
-  AuthCubit() : super(BaseState(initialState: const Auth()));
+  AuthCubit()
+      : super(BaseState(
+          value: const Auth(),
+          status: StateStatus.initial,
+        ));
 
   static final AuthRepo _authRepo = AuthRepo(AuthApiService());
 
@@ -27,11 +31,13 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
   Future<void> login(String email, String password) async {
     if (email.isEmpty || password.isEmpty) {
       safeEmit(state.copyWith(
-        isError: true,
-        message: 'Email and password can not be empty',
+        status: StateStatus.error,
+        message: AppStrings.emailAndPasswordCanNotBeEmpty,
       ));
     } else {
-      safeEmit(state.copyWith(isLoading: true));
+      safeEmit(state.copyWith(
+        status: StateStatus.loading,
+      ));
 
       try {
         await _loginUseCase.execute(email, password);
@@ -47,16 +53,14 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
         );
 
         safeEmit(state.copyWith(
-          state: newAuthState,
-          isLoading: false,
-          isSuccess: true,
+          newValue: newAuthState,
+          status: StateStatus.success,
         ));
-      } catch (_) {
+      } catch (error) {
         safeEmit(state.copyWith(
-          isLoading: false,
-          isError: true,
+          status: StateStatus.error,
           message:
-              '${AppStrings.canNotLogin}, ${AppStrings.somethingWentWrong}',
+              '${AppStrings.canNotLogin}. ${AppStrings.somethingWentWrong}',
         ));
       }
     }
@@ -66,7 +70,7 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
       String email, String password, String confirmPassword) async {
     if (password != confirmPassword) {
       safeEmit(state.copyWith(
-        isError: true,
+        status: StateStatus.error,
         message: AppStrings.confirmPasswordDoesNotMatch,
       ));
     } else {
@@ -74,13 +78,11 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
         await _registerUseCase.execute(email, password, confirmPassword);
 
         safeEmit(state.copyWith(
-          isLoading: false,
-          isSuccess: true,
+          status: StateStatus.success,
         ));
       } catch (error) {
         safeEmit(state.copyWith(
-          isLoading: false,
-          isError: true,
+          status: StateStatus.error,
           message: error.toString(),
         ));
       }
@@ -88,37 +90,40 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
   }
 
   Future<void> refreshAccessToken(String refreshToken) async {
-    safeEmit(state.copyWith(isLoading: true));
+    safeEmit(state.copyWith(
+      status: StateStatus.loading,
+    ));
     try {
       await _refreshAccessTokenUseCase.execute(refreshToken);
 
       safeEmit(state.copyWith(
-        isLoading: false,
-        isSuccess: true,
+        newValue: state.value.copyWith(
+          isLoggedIn: true,
+        ),
+        status: StateStatus.success,
       ));
     } catch (error) {
       safeEmit(state.copyWith(
-        isLoading: false,
-        isError: true,
+        status: StateStatus.error,
         message: error.toString(),
       ));
     }
   }
 
   Future<void> logout() async {
-    safeEmit(state.copyWith(isLoading: true));
+    safeEmit(state.copyWith(
+      status: StateStatus.loading,
+    ));
     try {
       await _logoutUseCase.execute();
 
       safeEmit(state.copyWith(
-        state: const Auth(),
-        isLoading: false,
-        isSuccess: true,
+        newValue: const Auth(),
+        status: StateStatus.success,
       ));
     } catch (error) {
       safeEmit(state.copyWith(
-        isLoading: false,
-        isError: true,
+        status: StateStatus.error,
         message: error.toString(),
       ));
     }

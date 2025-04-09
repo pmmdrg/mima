@@ -45,12 +45,13 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: Center(
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 50.h),
           child: BlocConsumer<AuthCubit, BaseState<Auth>>(
             listener: (context, state) {
-              if (state.isError == true && state.message?.isNotEmpty == true) {
+              if (state.status == StateStatus.error &&
+                  state.message?.isNotEmpty == true) {
                 AppUtils.showOverlayEntry(context, state.message!);
               }
             },
@@ -82,6 +83,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     borderRadius: BorderRadius.circular(12.r),
                     hintText: AppStrings.email,
                   ),
+                  SizedBox(
+                    height: 5.h,
+                  ),
                   MimaTextField(
                     controller: _passwordController,
                     borderRadius: BorderRadius.circular(12.r),
@@ -91,11 +95,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     height: 20.h,
                   ),
                   MimaButton(
-                    height: 30.h,
+                    height: 40.h,
                     width: 100.w,
                     borderRadius: BorderRadius.circular(12.r),
                     variant: MimaButtonVariant.filled,
-                    child: state.isLoading == true
+                    child: state.status == StateStatus.loading
                         ? const MimaLoading()
                         : MimaText(
                             text: AppStrings.login,

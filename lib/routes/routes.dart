@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/refresh_stream_cubit/refresh_stream_cubit.dart';
 import 'package:mima_flutter/presentation/layouts/chat_layout.dart';
 import 'package:mima_flutter/presentation/layouts/main_layout.dart';
 import 'package:mima_flutter/presentation/screens/auth/forgot_password_screen.dart';
@@ -25,20 +27,23 @@ class Routes {
   BuildContext get context => _rootNavigatorKey.currentContext!;
 
   late final GoRouter router;
-  late final AuthCubit authCubit;
+  final AuthCubit authCubit;
 
-  Routes() {
+  Routes(this.authCubit) {
     router = GoRouter(
+      refreshListenable: RefreshStreamCubit(authCubit.stream),
       redirect: (context, state) {
-        final AuthCubit authCubit = context.read<AuthCubit>();
-
-        if ((authCubit.state.initialState.isLoggedIn == false ||
-                authCubit.state.initialState.userId.isEmpty) &&
-            authCubit.state.isLoading == false) {
-          return LoginScreen.pathName;
-        } else {
+        if ((authCubit.state.value.isLoggedIn &&
+                authCubit.state.value.userId.isNotEmpty) &&
+            authCubit.state.status != StateStatus.loading) {
           return HomeScreen.pathName;
+        } else if ((!authCubit.state.value.isLoggedIn ||
+                authCubit.state.value.userId.isEmpty) &&
+            authCubit.state.status != StateStatus.loading) {
+          return LoginScreen.pathName;
         }
+
+        return null;
       },
       debugLogDiagnostics: true,
       initialLocation: HomeScreen.pathName,

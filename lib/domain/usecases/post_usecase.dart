@@ -7,7 +7,7 @@ class GetPostUseCase {
   final PostRepo postRepo;
 
   Future<List<Post>> execute() async {
-    return await postRepo.getAll() ?? [];
+    return await postRepo.getAll();
   }
 }
 

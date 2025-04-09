@@ -36,8 +36,8 @@ class _HomeScreenState extends State<HomeScreen>
       child: BlocBuilder<ListPostCubit, BaseState<List<Post>>>(
         builder: (_, state) {
           return Center(
-            child: state.initialState.isNotEmpty == true
-                ? MimaPost(listPost: state.initialState, currPostIndex: 0)
+            child: state.value.isNotEmpty == true
+                ? MimaPost(listPost: state.value, currPostIndex: 0)
                 : const SizedBox(),
           );
         },

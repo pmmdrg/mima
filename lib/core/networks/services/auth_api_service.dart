@@ -19,9 +19,9 @@ class AuthApiService extends BaseApiService {
     return await post(
         endpoint: '${ApiEndpoint.auth}/register',
         body: {
-          email: email,
-          password: password,
-          confirmPassword: confirmPassword
+          'email': email,
+          'password': password,
+          'confirmPassword': confirmPassword
         },
         fromJson: (json) => UserModel.fromJson(json));
   }
@@ -29,7 +29,7 @@ class AuthApiService extends BaseApiService {
   Future<String?> refreshAccessToken(String refreshToken) async {
     return await post(
         endpoint: '${ApiEndpoint.auth}/refresh',
-        body: {refreshToken: refreshToken},
+        body: {'refreshToken': refreshToken},
         fromJson: (json) => json.toString());
   }
 }

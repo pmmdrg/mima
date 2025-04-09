@@ -7,7 +7,7 @@ import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
 class PostCubit extends BaseCubit<BaseState<Post?>> with CubitMixin<Post?> {
-  PostCubit() : super(BaseState(initialState: null));
+  PostCubit() : super(BaseState(value: null, status: StateStatus.initial));
 
   static final PostRepo _postRepo = PostRepo(PostApiService());
 
@@ -16,32 +16,32 @@ class PostCubit extends BaseCubit<BaseState<Post?>> with CubitMixin<Post?> {
   final UpdatePostUseCase _updatePostUseCase = UpdatePostUseCase(_postRepo);
   final DeletePostUseCase _deletePostUseCase = DeletePostUseCase(_postRepo);
 
-  Future<void> getPostByPostId(String postId) async {
-    cubitHandler(await _getPostByIdUseCase.execute(postId));
+  void getPostByPostId(String postId) {
+    cubitHandler(_getPostByIdUseCase.execute(postId));
   }
 
-  Future<void> createPost(Post entity) async {
-    cubitHandler(await _createPostUseCase.execute(entity));
+  void createPost(Post entity) {
+    cubitHandler(_createPostUseCase.execute(entity));
   }
 
-  Future<void> updatePost(String postId, Post entity) async {
-    cubitHandler(await _updatePostUseCase.execute(entity, postId));
+  void updatePost(String postId, Post entity) {
+    cubitHandler(_updatePostUseCase.execute(entity, postId));
   }
 
-  Future<void> deletePost(String postId) async {
-    cubitHandler(await _deletePostUseCase.execute(postId));
+  void deletePost(String postId) {
+    cubitHandler(_deletePostUseCase.execute(postId));
   }
 }
 
 class ListPostCubit extends BaseCubit<BaseState<List<Post>>>
     with CubitMixin<List<Post>> {
-  ListPostCubit() : super(BaseState(initialState: []));
+  ListPostCubit() : super(BaseState(value: [], status: StateStatus.initial));
 
   static final PostRepo _postRepo = PostRepo(PostApiService());
 
   final GetPostUseCase _getPostUseCase = GetPostUseCase(_postRepo);
 
-  Future<void> getAllPost() async {
-    cubitHandler(await _getPostUseCase.execute());
+  void getAllPost() {
+    cubitHandler(_getPostUseCase.execute());
   }
 }

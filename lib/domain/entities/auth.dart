@@ -12,6 +12,18 @@ class Auth extends Equatable {
   final String userId;
   final Role role;
 
+  Auth copyWith({
+    bool? isLoggedIn,
+    String? userId,
+    Role? role,
+  }) {
+    return Auth(
+      isLoggedIn: isLoggedIn ?? this.isLoggedIn,
+      userId: userId ?? this.userId,
+      role: role ?? this.role,
+    );
+  }
+
   @override
   List<Object?> get props => [isLoggedIn, userId, role];
 }

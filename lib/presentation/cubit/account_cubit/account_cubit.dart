@@ -8,7 +8,7 @@ import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
 class AccountCubit extends BaseCubit<BaseState<Account?>>
     with CubitMixin<Account?> {
-  AccountCubit() : super(BaseState(initialState: null));
+  AccountCubit() : super(BaseState(value: null, status: StateStatus.initial));
 
   static final AccountRepo _accountRepo = AccountRepo(AccountApiService());
 
@@ -23,18 +23,18 @@ class AccountCubit extends BaseCubit<BaseState<Account?>>
 
   AccountRepo accountRepo = AccountRepo(AccountApiService());
 
-  Future<void> getAccountByAccountId(String accountId) async {
-    cubitHandler(await _getAccountByIdUseCase.execute(accountId));
+  void getAccountByAccountId(String accountId) {
+    cubitHandler(_getAccountByIdUseCase.execute(accountId));
   }
 }
 
 class ListAccountCubit extends BaseCubit<BaseState<List<Account>>>
     with CubitMixin<List<Account>> {
-  ListAccountCubit() : super(BaseState(initialState: []));
+  ListAccountCubit() : super(BaseState(value: [], status: StateStatus.initial));
 
   AccountRepo accountRepo = AccountRepo(AccountApiService());
 
-  Future<void> getAllAccount() async {
-    cubitHandler(await accountRepo.getAll());
+  void getAllAccount() {
+    cubitHandler(accountRepo.getAll());
   }
 }

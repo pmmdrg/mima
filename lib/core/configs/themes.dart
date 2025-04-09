@@ -95,6 +95,7 @@ class AppTheme {
     inputDecorationTheme: appInputDecorationTheme,
     useMaterial3: true,
     textTheme: appTextTheme,
+    fontFamily: 'Inter',
   );
 
   static ThemeData darkTheme = ThemeData(
@@ -103,5 +104,6 @@ class AppTheme {
     inputDecorationTheme: appInputDecorationTheme,
     useMaterial3: true,
     textTheme: appTextTheme,
+    fontFamily: 'Inter',
   );
 }

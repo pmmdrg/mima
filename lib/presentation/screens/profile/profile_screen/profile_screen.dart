@@ -86,21 +86,21 @@ class _ProfileScreenState extends State<ProfileScreen>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 MimaText(
-                                    text: state.initialState?.displayName ??
+                                    text: state.value?.displayName ??
                                         'Unknown User',
                                     style: context.appTextTheme.titleMedium),
                                 MimaText(
                                   text:
-                                      '@${state.initialState?.username ?? 'unknown.user'}',
+                                      '@${state.value?.username ?? 'unknown.user'}',
                                   style: const TextStyle(color: AppColor.grey),
                                 ),
                                 MimaText(
-                                  text: state.initialState?.biography ?? '-',
+                                  text: state.value?.biography ?? '-',
                                 ),
                               ],
                             ),
                             MimaAvatar(
-                              avatarUrl: state.initialState?.avatarUrl,
+                              avatarUrl: state.value?.avatarUrl,
                               size: 70.0,
                             ),
                           ],
@@ -108,7 +108,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         Row(
                           spacing: 10.0,
                           children: [
-                            state.initialState?.accountId ==
+                            state.value?.accountId ==
                                     AppConstants.currentAccountId
                                 ? MimaButton(
                                     width: 120.0,

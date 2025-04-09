@@ -1,11 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mima_flutter/core/constants/api.dart';
 import 'package:mima_flutter/core/errors/api_error.dart';
 import 'package:mima_flutter/core/networks/interceptors/base_interceptor.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
-import 'package:mima_flutter/routes/routes.dart';
 
 class BaseApiService {
   final FlutterSecureStorage secureStorage = const FlutterSecureStorage();
@@ -34,12 +32,16 @@ class BaseApiService {
         },
         onError: (error, handler) async {
           if (error.response?.statusCode == 401) {
-            final AuthCubit authCubit = Routes().context.read<AuthCubit>();
+            final AuthCubit authCubit = AuthCubit();
             const FlutterSecureStorage secureStorage = FlutterSecureStorage();
 
             try {
-              await authCubit.refreshAccessToken(
-                  secureStorage.read(key: 'refreshToken').toString() ?? '');
+              final String refreshToken =
+                  await secureStorage.read(key: 'refreshToken') ?? '';
+
+              if (refreshToken.isNotEmpty) {
+                await authCubit.refreshAccessToken(refreshToken);
+              }
 
               final RequestOptions options = error.requestOptions;
               final String? newAccessToken =
@@ -47,11 +49,13 @@ class BaseApiService {
 
               if (newAccessToken != null) {
                 options.headers['Authorization'] = 'Bearer $newAccessToken';
+
+                final Response clonedRequest = await _dio.fetch(options);
+
+                return handler.resolve(clonedRequest);
               }
 
-              final Response clonedRequest = await _dio.fetch(options);
-
-              return handler.resolve(clonedRequest);
+              return handler.reject(error);
             } catch (_) {
               return handler.reject(error);
             }
@@ -115,7 +119,7 @@ class BaseApiService {
   }
 
   T? _handleResponse<T>(Response response, T Function(dynamic json) fromJson) {
-    if (response.statusCode == 200) {
+    if (response.statusCode == 200 || response.statusCode == 201) {
       return fromJson(response.data);
     } else {
       throw Exception('${ApiError.apiError} ${response.statusCode}');

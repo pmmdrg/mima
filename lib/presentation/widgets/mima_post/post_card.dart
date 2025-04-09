@@ -10,7 +10,6 @@ import 'package:mima_flutter/presentation/screens/profile/profile_screen/profile
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_icon_button/mima_icon_button.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
-import 'package:mima_flutter/routes/routes.dart';
 
 class PostCard extends StatefulWidget {
   const PostCard({super.key, required this.postInfo});
@@ -138,29 +137,7 @@ class _PostCardState extends State<PostCard> {
                     icon: const MimaIcon(svgIcon: AppIcons.repostIcon),
                   ),
                   MimaIconButton(
-                    onPressed: () => _showModalBottomSheet(
-                      Routes().context,
-                      [
-                        User(
-                          userId: '1',
-                          username: 'thaylock',
-                          displayName: 'Tom Haylock',
-                          avatarUrl: 'https://example.com',
-                        ),
-                        User(
-                          userId: '2',
-                          username: 'docturf',
-                          displayName: 'Docturf',
-                          avatarUrl: 'https://example.com',
-                        ),
-                        User(
-                          userId: '3',
-                          username: 'Racing',
-                          displayName: 'Racing.com',
-                          avatarUrl: 'https://example.com',
-                        ),
-                      ],
-                    ),
+                    onPressed: () {},
                     icon: const MimaIcon(svgIcon: AppIcons.commentIcon),
                   ),
                   MimaIconButton(

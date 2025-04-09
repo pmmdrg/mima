@@ -1,29 +1,25 @@
+enum StateStatus { initial, loading, success, error }
+
 class BaseState<T> {
   BaseState({
-    required this.initialState,
-    this.isLoading = false,
-    this.isSuccess = false,
-    this.isError = false,
+    required this.value,
+    this.status = StateStatus.initial,
     this.message = '',
   });
 
-  T initialState;
-  bool? isLoading;
-  bool? isSuccess;
-  bool? isError;
+  T value;
+  StateStatus status;
   String? message;
 
-  BaseState<T> copyWith(
-      {T? state,
-      bool? isLoading,
-      bool? isError,
-      bool? isSuccess,
-      String? message}) {
+  BaseState<T> copyWith({
+    T? newValue,
+    StateStatus? status,
+    String? message,
+  }) {
     return BaseState(
-        initialState: state ?? this.initialState,
-        isLoading: isLoading ?? this.isLoading,
-        isError: isError ?? this.isError,
-        isSuccess: isSuccess ?? this.isSuccess,
-        message: message ?? this.message);
+      value: newValue ?? this.value,
+      status: status ?? this.status,
+      message: message ?? this.message,
+    );
   }
 }

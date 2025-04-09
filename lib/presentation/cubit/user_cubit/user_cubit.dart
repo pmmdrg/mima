@@ -7,7 +7,7 @@ import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
 class UserCubit extends BaseCubit<BaseState<User?>> with CubitMixin<User?> {
-  UserCubit() : super(BaseState(initialState: null));
+  UserCubit() : super(BaseState(value: null, status: StateStatus.initial));
 
   static final UserRepo _userRepo = UserRepo(UserApiService());
 
@@ -16,32 +16,32 @@ class UserCubit extends BaseCubit<BaseState<User?>> with CubitMixin<User?> {
   final UpdateUserUseCase _updateUserUseCase = UpdateUserUseCase(_userRepo);
   final DeleteUserUseCase _deleteUserUseCase = DeleteUserUseCase(_userRepo);
 
-  Future<void> getUserByUserId(String userId) async {
-    cubitHandler(await _getUserByIdUseCase.execute(userId));
+  void getUserByUserId(String userId) {
+    cubitHandler(_getUserByIdUseCase.execute(userId));
   }
 
-  Future<void> createUser(User entity) async {
-    cubitHandler(await _createUserUseCase.execute(entity));
+  void createUser(User entity) {
+    cubitHandler(_createUserUseCase.execute(entity));
   }
 
-  Future<void> updateUser(String userId, User entity) async {
-    cubitHandler(await _updateUserUseCase.execute(entity, userId));
+  void updateUser(String userId, User entity) {
+    cubitHandler(_updateUserUseCase.execute(entity, userId));
   }
 
-  Future<void> deleteUser(String userId) async {
-    cubitHandler(await _deleteUserUseCase.execute(userId));
+  void deleteUser(String userId) {
+    cubitHandler(_deleteUserUseCase.execute(userId));
   }
 }
 
 class ListUserCubit extends BaseCubit<BaseState<List<User>>>
     with CubitMixin<List<User>> {
-  ListUserCubit() : super(BaseState(initialState: []));
+  ListUserCubit() : super(BaseState(value: []));
 
   static final UserRepo _userRepo = UserRepo(UserApiService());
 
   final GetUserUseCase _getUserUseCase = GetUserUseCase(_userRepo);
 
-  Future<void> getAllUser() async {
-    cubitHandler(await _getUserUseCase.execute());
+  void getAllUser() {
+    cubitHandler(_getUserUseCase.execute());
   }
 }
