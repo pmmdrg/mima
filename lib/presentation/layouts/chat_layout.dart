@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mima_flutter/core/configs/themes.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
+import 'package:mima_flutter/core/constants/strings.dart';
+import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/presentation/screens/chat/contact_screen/contact_screen.dart';
 import 'package:mima_flutter/presentation/screens/chat/instant_message_screen/instant_message_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_icon_button/mima_icon_button.dart';
@@ -45,8 +46,8 @@ class _ChatLayoutState extends State<ChatLayout> {
                 bottom: 8.0,
                 left: 16.0,
                 child: MimaText(
-                  text: 'Instant Message',
-                  style: AppTheme.appTextTheme.headlineMedium,
+                  text: AppStrings.instantMessage,
+                  style: context.appTextTheme.headlineMedium,
                 ),
               ),
               Positioned(

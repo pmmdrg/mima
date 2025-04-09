@@ -2,10 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:mima_flutter/core/constants/icons.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/domain/entities/post.dart';
-import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
+import 'package:mima_flutter/presentation/widgets/mima_loading/mima_loading.dart';
 import 'package:mima_flutter/presentation/widgets/mima_post/post_card.dart';
 
 class MimaPost extends StatefulWidget {
@@ -22,10 +21,9 @@ class MimaPost extends StatefulWidget {
   State<MimaPost> createState() => _MimaPostState();
 }
 
-class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
+class _MimaPostState extends State<MimaPost>
+    with SingleTickerProviderStateMixin {
   late AnimationController _flipAnimationController;
-  late AnimationController _loadingAnimationController;
-  late Animation<double> _loadingAnimation;
   late int _currentPostIndex;
   bool _isFlipCompleted = false;
   double _dragHorizontalDelta = 0.0;
@@ -41,31 +39,12 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
       vsync: this,
     )..drive(CurveTween(curve: Curves.easeOut));
 
-    _loadingAnimationController = AnimationController(
-      duration: AppConstants.loadingAnimationDuration,
-      vsync: this,
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.dismissed) {
-          _loadingAnimationController.forward();
-        } else if (status == AnimationStatus.completed) {
-          _loadingAnimationController.reverse();
-        }
-      });
-
-    _loadingAnimation = Tween(
-      begin: 28.0,
-      end: 36.0,
-    ).animate(_loadingAnimationController);
-
-    _loadingAnimationController.forward();
-
     _currentPostIndex = widget.currPostIndex;
   }
 
   @override
   void dispose() {
     _flipAnimationController.dispose();
-    _loadingAnimationController.dispose();
 
     super.dispose();
   }
@@ -145,18 +124,7 @@ class _MimaPostState extends State<MimaPost> with TickerProviderStateMixin {
           }
 
           if (widget.listPost.isEmpty) {
-            return AnimatedBuilder(
-              animation: CurvedAnimation(
-                parent: _loadingAnimationController,
-                curve: AppConstants.mainAppAnimationCurve,
-              ),
-              builder: (_, child) => SizedBox(
-                height: _loadingAnimation.value,
-                width: _loadingAnimation.value,
-                child: child,
-              ),
-              child: const MimaIcon(svgIcon: AppIcons.loadingIcon),
-            );
+            return const MimaLoading();
           }
 
           return Transform(

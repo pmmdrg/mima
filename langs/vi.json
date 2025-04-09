@@ -1,5 +1,17 @@
 {
   "mima": "Mima",
-  "welcome": "Chào mừng đến với Mima",
-  "home": "Trang chủ"
+  "welcomeToMima": "Chào mừng đến với Mima",
+  "home": "Trang chủ",
+  "settings": "Cài đặt",
+  "confirmPasswordDoesNotMatch": "Mật khẩu xác nhận không khớp",
+  "flexible": "Linh hoạt",
+  "convenient": "Tiện lợi",
+  "instantaneous": "Nhanh chóng",
+  "instantMessage": "Tin nhắn tức thời",
+  "email": "Email",
+  "password": "Mật khẩu",
+  "login": "Đăng nhập",
+  "emailAndPasswordCanNotBeEmpty": "Email và mật khẩu không được để trống",
+  "canNotLogin": "Không thể đăng nhập",
+  "somethingWentWrong": "Xảy ra lỗi"
 }

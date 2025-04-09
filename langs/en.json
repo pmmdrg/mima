@@ -1,5 +1,17 @@
 {
   "mima": "Mima",
-  "welcome": "Welcome to Mima",
-  "home": "Home"
+  "welcomeToMima": "Welcome to Mima",
+  "home": "Home",
+  "settings": "Settings",
+  "confirmPasswordDoesNotMatch": "Confirm password does not match",
+  "flexible": "Flexible",
+  "convenient": "Convenient",
+  "instantaneous": "Instantaneous",
+  "instantMessage": "Instant Message",
+  "email": "Email",
+  "password": "Password",
+  "login": "Login",
+  "emailAndPasswordCanNotBeEmpty": "Email and password can not be empty",
+  "canNotLogin": "Can not login",
+  "somethingWentWrong": "Something went wrong"
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mima_flutter/core/configs/themes.dart';
+import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 
 class MimaText extends StatelessWidget {
   const MimaText({
@@ -21,7 +21,10 @@ class MimaText extends StatelessWidget {
       text,
       maxLines: maxLines,
       overflow: overflow,
-      style: style ?? AppTheme.appTextTheme.bodyMedium,
+      style: style ??
+          context.appTextTheme.bodyMedium?.copyWith(
+            color: context.secondary,
+          ),
     );
   }
 }

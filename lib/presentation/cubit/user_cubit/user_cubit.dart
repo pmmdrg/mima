@@ -11,25 +11,25 @@ class UserCubit extends BaseCubit<BaseState<User?>> with CubitMixin<User?> {
 
   static final UserRepo _userRepo = UserRepo(UserApiService());
 
-  final GetUserByIdUseCase getUserByIdUseCase = GetUserByIdUseCase(_userRepo);
-  final CreateUserUseCase createUserUseCase = CreateUserUseCase(_userRepo);
-  final UpdateUserUseCase updateUserUseCase = UpdateUserUseCase(_userRepo);
-  final DeleteUserUseCase deleteUserUseCase = DeleteUserUseCase(_userRepo);
+  final GetUserByIdUseCase _getUserByIdUseCase = GetUserByIdUseCase(_userRepo);
+  final CreateUserUseCase _createUserUseCase = CreateUserUseCase(_userRepo);
+  final UpdateUserUseCase _updateUserUseCase = UpdateUserUseCase(_userRepo);
+  final DeleteUserUseCase _deleteUserUseCase = DeleteUserUseCase(_userRepo);
 
   Future<void> getUserByUserId(String userId) async {
-    cubitHandler(await getUserByIdUseCase.execute(userId));
+    cubitHandler(await _getUserByIdUseCase.execute(userId));
   }
 
   Future<void> createUser(User entity) async {
-    cubitHandler(await createUserUseCase.execute(entity));
+    cubitHandler(await _createUserUseCase.execute(entity));
   }
 
   Future<void> updateUser(String userId, User entity) async {
-    cubitHandler(await updateUserUseCase.execute(entity, userId));
+    cubitHandler(await _updateUserUseCase.execute(entity, userId));
   }
 
   Future<void> deleteUser(String userId) async {
-    cubitHandler(await deleteUserUseCase.execute(userId));
+    cubitHandler(await _deleteUserUseCase.execute(userId));
   }
 }
 
@@ -39,9 +39,9 @@ class ListUserCubit extends BaseCubit<BaseState<List<User>>>
 
   static final UserRepo _userRepo = UserRepo(UserApiService());
 
-  final GetUserUseCase getUserUseCase = GetUserUseCase(_userRepo);
+  final GetUserUseCase _getUserUseCase = GetUserUseCase(_userRepo);
 
   Future<void> getAllUser() async {
-    cubitHandler(await getUserUseCase.execute());
+    cubitHandler(await _getUserUseCase.execute());
   }
 }

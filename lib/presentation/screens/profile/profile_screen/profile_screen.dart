@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mima_flutter/core/configs/themes.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
+import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
@@ -88,7 +88,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 MimaText(
                                     text: state.initialState?.displayName ??
                                         'Unknown User',
-                                    style: AppTheme.appTextTheme.titleMedium),
+                                    style: context.appTextTheme.titleMedium),
                                 MimaText(
                                   text:
                                       '@${state.initialState?.username ?? 'unknown.user'}',
@@ -114,19 +114,15 @@ class _ProfileScreenState extends State<ProfileScreen>
                                     width: 120.0,
                                     variant: MimaButtonVariant.outlined,
                                     onPressed: () {},
-                                    child: const Center(
-                                      child: MimaText(text: 'Edit Profile'),
-                                    ),
+                                    child: const MimaText(text: 'Edit Profile'),
                                   )
                                 : MimaButton(
                                     width: 120.0,
                                     variant: MimaButtonVariant.filled,
                                     onPressed: () {},
-                                    child: const Center(
-                                      child: MimaText(
-                                        text: 'Follow',
-                                        style: TextStyle(color: AppColor.white),
-                                      ),
+                                    child: const MimaText(
+                                      text: 'Follow',
+                                      style: TextStyle(color: AppColor.white),
                                     ),
                                   ),
                             MimaButton(

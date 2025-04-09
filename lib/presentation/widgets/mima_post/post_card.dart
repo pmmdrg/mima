@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mima_flutter/core/configs/themes.dart';
-import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/hero_tags.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
+import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/domain/entities/post.dart';
 import 'package:mima_flutter/presentation/screens/media/view_full_image_screen/view_full_image_screen.dart';
 import 'package:mima_flutter/presentation/screens/profile/profile_screen/profile_screen.dart';
@@ -38,14 +38,14 @@ class _PostCardState extends State<PostCard> {
 
     return Container(
       constraints: BoxConstraints(maxHeight: screenHeight / 1.2),
-      width: screenWidth - 24.0,
+      width: screenWidth - 24.w,
       padding: const EdgeInsets.all(12.0),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColor.black),
+        border: Border.all(color: context.secondary),
         borderRadius: BorderRadius.circular(12.0),
       ),
       child: Column(
-        spacing: 8.0,
+        spacing: 8.h,
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -53,17 +53,17 @@ class _PostCardState extends State<PostCard> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
-                spacing: 10.0,
+                spacing: 10.w,
                 children: [
                   Container(
-                    height: 40.0,
-                    width: 40.0,
+                    height: 40.h,
+                    width: 40.w,
                     padding: EdgeInsets.all(
                       _postInfo.account.avatarUrl.isNotEmpty ? 2.0 : 5.0,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20.0),
-                      border: Border.all(color: AppColor.black),
+                      borderRadius: BorderRadius.circular(20.r),
+                      border: Border.all(color: context.secondary),
                     ),
                     child: ClipOval(
                       child: _postInfo.account.avatarUrl.isNotEmpty
@@ -84,7 +84,7 @@ class _PostCardState extends State<PostCard> {
                     ),
                     child: MimaText(
                       text: _postInfo.account.displayName,
-                      style: AppTheme.appTextTheme.titleMedium,
+                      style: context.appTextTheme.titleMedium,
                     ),
                   ),
                 ],
@@ -96,11 +96,11 @@ class _PostCardState extends State<PostCard> {
             ],
           ),
           MimaText(
-            text: widget.postInfo.content ?? '',
+            text: widget.postInfo.content,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
-          widget.postInfo.imageUrl != null
+          widget.postInfo.imageUrl.isNotEmpty
               ? GestureDetector(
                   onTap: () => context.push(
                     ViewFullImageScreen.pathName,
@@ -114,9 +114,9 @@ class _PostCardState extends State<PostCard> {
                         maxWidth: double.infinity,
                       ),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12.0),
+                        borderRadius: BorderRadius.circular(12.r),
                         image: DecorationImage(
-                          image: NetworkImage(widget.postInfo.imageUrl!),
+                          image: NetworkImage(widget.postInfo.imageUrl),
                           fit: BoxFit.cover,
                         ),
                       ),

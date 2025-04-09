@@ -11,25 +11,25 @@ class PostCubit extends BaseCubit<BaseState<Post?>> with CubitMixin<Post?> {
 
   static final PostRepo _postRepo = PostRepo(PostApiService());
 
-  final GetPostByIdUseCase getPostByIdUseCase = GetPostByIdUseCase(_postRepo);
-  final CreatePostUseCase createPostUseCase = CreatePostUseCase(_postRepo);
-  final UpdatePostUseCase updatePostUseCase = UpdatePostUseCase(_postRepo);
-  final DeletePostUseCase deletePostUseCase = DeletePostUseCase(_postRepo);
+  final GetPostByIdUseCase _getPostByIdUseCase = GetPostByIdUseCase(_postRepo);
+  final CreatePostUseCase _createPostUseCase = CreatePostUseCase(_postRepo);
+  final UpdatePostUseCase _updatePostUseCase = UpdatePostUseCase(_postRepo);
+  final DeletePostUseCase _deletePostUseCase = DeletePostUseCase(_postRepo);
 
   Future<void> getPostByPostId(String postId) async {
-    cubitHandler(await getPostByIdUseCase.execute(postId));
+    cubitHandler(await _getPostByIdUseCase.execute(postId));
   }
 
   Future<void> createPost(Post entity) async {
-    cubitHandler(await createPostUseCase.execute(entity));
+    cubitHandler(await _createPostUseCase.execute(entity));
   }
 
   Future<void> updatePost(String postId, Post entity) async {
-    cubitHandler(await updatePostUseCase.execute(entity, postId));
+    cubitHandler(await _updatePostUseCase.execute(entity, postId));
   }
 
   Future<void> deletePost(String postId) async {
-    cubitHandler(await deletePostUseCase.execute(postId));
+    cubitHandler(await _deletePostUseCase.execute(postId));
   }
 }
 
@@ -39,9 +39,9 @@ class ListPostCubit extends BaseCubit<BaseState<List<Post>>>
 
   static final PostRepo _postRepo = PostRepo(PostApiService());
 
-  final GetPostUseCase getPostUseCase = GetPostUseCase(_postRepo);
+  final GetPostUseCase _getPostUseCase = GetPostUseCase(_postRepo);
 
   Future<void> getAllPost() async {
-    cubitHandler(await getPostUseCase.execute());
+    cubitHandler(await _getPostUseCase.execute());
   }
 }

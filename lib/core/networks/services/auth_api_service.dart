@@ -6,7 +6,7 @@ class AuthApiService extends BaseApiService {
   Future<Map<String, dynamic>?> login(String email, String password) async {
     return await post(
       endpoint: '${ApiEndpoint.auth}/login',
-      body: {email: email, password: password},
+      body: {'email': email, 'password': password},
       fromJson: (json) => {
         'accessToken': json['accessToken'],
         'refreshToken': json['refreshToken'],

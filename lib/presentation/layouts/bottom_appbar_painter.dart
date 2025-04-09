@@ -8,10 +8,8 @@ class BottomAppBarPainter extends CustomPainter {
       ..color = AppColor.black
       ..strokeWidth = 2.0
       ..style = PaintingStyle.stroke;
-
     Path path = Path();
     CircularNotchedRectangle notchedShape = const CircularNotchedRectangle();
-
     Rect notchBounds = Rect.fromCenter(
       center: Offset(size.width / 2, 0),
       width: 72,
@@ -25,7 +23,6 @@ class BottomAppBarPainter extends CustomPainter {
       ),
       Offset.zero,
     );
-
     canvas.drawPath(path, paint);
   }
 

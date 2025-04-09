@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
+import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 
 class MimaButton extends StatelessWidget {
   const MimaButton({
@@ -31,17 +33,17 @@ class MimaButton extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
-        height: height,
-        width: width,
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+        height: height?.h,
+        width: width?.w,
         decoration: BoxDecoration(
           color: variant == MimaButtonVariant.filled
-              ? backgroundColor ?? AppColor.black
+              ? backgroundColor ?? context.secondary
               : AppColor.transparent,
-          border: Border.all(color: borderColor ?? AppColor.black),
-          borderRadius: borderRadius ?? BorderRadius.circular(5.0),
+          border: Border.all(color: borderColor ?? context.secondary),
+          borderRadius: borderRadius ?? BorderRadius.circular(5.r),
         ),
-        child: child,
+        child: Center(child: child),
       ),
     );
   }

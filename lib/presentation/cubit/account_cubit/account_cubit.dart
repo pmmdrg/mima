@@ -12,19 +12,19 @@ class AccountCubit extends BaseCubit<BaseState<Account?>>
 
   static final AccountRepo _accountRepo = AccountRepo(AccountApiService());
 
-  final GetAccountByIdUseCase getAccountByIdUseCase =
+  final GetAccountByIdUseCase _getAccountByIdUseCase =
       GetAccountByIdUseCase(_accountRepo);
-  final CreateAccountUseCase createAccountUseCase =
+  final CreateAccountUseCase _createAccountUseCase =
       CreateAccountUseCase(_accountRepo);
-  final UpdateAccountUseCase updateAccountUseCase =
+  final UpdateAccountUseCase _updateAccountUseCase =
       UpdateAccountUseCase(_accountRepo);
-  final DeleteAccountUseCase deleteAccountUseCase =
+  final DeleteAccountUseCase _deleteAccountUseCase =
       DeleteAccountUseCase(_accountRepo);
 
   AccountRepo accountRepo = AccountRepo(AccountApiService());
 
   Future<void> getAccountByAccountId(String accountId) async {
-    cubitHandler(await getAccountByIdUseCase.execute(accountId));
+    cubitHandler(await _getAccountByIdUseCase.execute(accountId));
   }
 }
 

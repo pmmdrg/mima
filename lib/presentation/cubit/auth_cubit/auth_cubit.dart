@@ -17,42 +17,48 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
 
   static final AuthRepo _authRepo = AuthRepo(AuthApiService());
 
-  final LoginUseCase loginUseCase = LoginUseCase(_authRepo);
-  final RegisterUseCase registerUseCase = RegisterUseCase(_authRepo);
-  final RefreshAccessTokenUseCase refreshAccessTokenUseCase =
+  final LoginUseCase _loginUseCase = LoginUseCase(_authRepo);
+  final RegisterUseCase _registerUseCase = RegisterUseCase(_authRepo);
+  final RefreshAccessTokenUseCase _refreshAccessTokenUseCase =
       RefreshAccessTokenUseCase(_authRepo);
-  final LogoutUseCase logoutUseCase = LogoutUseCase(_authRepo);
-  final FlutterSecureStorage secureStorage = const FlutterSecureStorage();
-
-  late final StreamSubscription authSubscription;
+  final LogoutUseCase _logoutUseCase = LogoutUseCase(_authRepo);
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
   Future<void> login(String email, String password) async {
-    safeEmit(state.copyWith(isLoading: true));
-
-    try {
-      await loginUseCase.execute(email, password);
-
-      final String accessToken =
-          await secureStorage.read(key: 'accessToken') ?? '';
-      final Map<String, dynamic> userData =
-          AppUtils.extractUserData(accessToken);
-      final Auth newAuthState = Auth(
-        isLoggedIn: true,
-        userId: userData['userId'],
-        role: userData['role'] == 'admin' ? Role.admin : Role.user,
-      );
-
+    if (email.isEmpty || password.isEmpty) {
       safeEmit(state.copyWith(
-        state: newAuthState,
-        isLoading: false,
-        isSuccess: true,
-      ));
-    } catch (error) {
-      safeEmit(state.copyWith(
-        isLoading: false,
         isError: true,
-        message: error.toString(),
+        message: 'Email and password can not be empty',
       ));
+    } else {
+      safeEmit(state.copyWith(isLoading: true));
+
+      try {
+        await _loginUseCase.execute(email, password);
+
+        final String accessToken =
+            await _secureStorage.read(key: 'accessToken') ?? '';
+        final Map<String, dynamic> userData =
+            AppUtils.extractUserData(accessToken);
+        final Auth newAuthState = Auth(
+          isLoggedIn: true,
+          userId: userData['userId'],
+          role: userData['role'] == 'admin' ? Role.admin : Role.user,
+        );
+
+        safeEmit(state.copyWith(
+          state: newAuthState,
+          isLoading: false,
+          isSuccess: true,
+        ));
+      } catch (_) {
+        safeEmit(state.copyWith(
+          isLoading: false,
+          isError: true,
+          message:
+              '${AppStrings.canNotLogin}, ${AppStrings.somethingWentWrong}',
+        ));
+      }
     }
   }
 
@@ -65,7 +71,7 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
       ));
     } else {
       try {
-        await registerUseCase.execute(email, password, confirmPassword);
+        await _registerUseCase.execute(email, password, confirmPassword);
 
         safeEmit(state.copyWith(
           isLoading: false,
@@ -84,7 +90,7 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
   Future<void> refreshAccessToken(String refreshToken) async {
     safeEmit(state.copyWith(isLoading: true));
     try {
-      await refreshAccessTokenUseCase.execute(refreshToken);
+      await _refreshAccessTokenUseCase.execute(refreshToken);
 
       safeEmit(state.copyWith(
         isLoading: false,
@@ -102,7 +108,7 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
   Future<void> logout() async {
     safeEmit(state.copyWith(isLoading: true));
     try {
-      await logoutUseCase.execute();
+      await _logoutUseCase.execute();
 
       safeEmit(state.copyWith(
         state: const Auth(),

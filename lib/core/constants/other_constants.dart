@@ -5,6 +5,7 @@ class AppConstants {
   static const Duration mainAppAnimationDuration = Duration(milliseconds: 500);
   static const Duration appBarAnimationDuration = Duration(milliseconds: 300);
   static const Duration loadingAnimationDuration = Duration(seconds: 1);
+  static const Duration toastDuration = Duration(seconds: 3);
 
   // Curves
   static const Curve mainAppAnimationCurve = Curves.ease;
