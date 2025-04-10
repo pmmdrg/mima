@@ -41,7 +41,7 @@ class ListPostCubit extends BaseCubit<BaseState<List<Post>>>
 
   final GetPostUseCase _getPostUseCase = GetPostUseCase(_postRepo);
 
-  void getAllPost() {
-    cubitHandler(_getPostUseCase.execute());
+  void getAllPost({int page = 1}) {
+    cubitHandler(_getPostUseCase.execute(page));
   }
 }

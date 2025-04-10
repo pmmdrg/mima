@@ -108,15 +108,19 @@ class _MimaPostState extends State<MimaPost>
         animation: _flipAnimationController,
         builder: (_, __) {
           double angle = _flipAnimationController.value * pi;
+          double limitAngle = _currentPostIndex > 0 &&
+                  _currentPostIndex < widget.listPost.length - 1
+              ? angle
+              : 0.1 * angle;
           Matrix4 matrix4 = Matrix4.identity()..setEntry(3, 2, 0.001);
 
           switch (_dragDirection) {
             case DragDirection.right:
-              matrix4.rotateY(-angle);
+              matrix4.rotateY(-limitAngle);
               break;
 
             case DragDirection.left:
-              matrix4.rotateY(angle);
+              matrix4.rotateY(limitAngle);
               break;
 
             default:
@@ -133,11 +137,11 @@ class _MimaPostState extends State<MimaPost>
             child: Stack(
               children: [
                 Visibility(
-                  visible: angle <= pi / 2,
+                  visible: limitAngle <= pi / 2,
                   child: PostCard(postInfo: widget.listPost[_currentPostIndex]),
                 ),
                 Visibility(
-                  visible: angle > pi / 2,
+                  visible: limitAngle > pi / 2,
                   child: Transform(
                     transform: _isFlipCompleted
                         ? Matrix4.identity()
@@ -148,7 +152,7 @@ class _MimaPostState extends State<MimaPost>
                               _currentPostIndex > 0
                           ? widget.listPost[_currentPostIndex - 1]
                           : _dragDirection == DragDirection.left &&
-                                  _currentPostIndex < widget.listPost.length
+                                  _currentPostIndex < widget.listPost.length - 1
                               ? widget.listPost[_currentPostIndex + 1]
                               : widget.listPost[_currentPostIndex],
                     ),

@@ -1,72 +1,96 @@
-import 'package:mima_flutter/data/models/account_model.dart';
 import 'package:mima_flutter/data/models/user_model.dart';
-import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/post.dart';
 import 'package:mima_flutter/domain/entities/user.dart';
 
 class PostModel {
   PostModel(
     this._postId,
-    this._account,
+    this._userId,
+    this._username,
+    this._avatarUrl,
     this._content,
     this._imageUrl,
     this._listLike,
     this._listComment,
     this._listRepost,
+    this._createdAt,
   );
 
   PostModel.fromJson(Map<String, dynamic> json) {
-    _postId = json['postId'] ?? '';
-    _account = AccountModel.fromJson(json['account']).toEntity();
+    _postId = json['_id'] ?? '';
+    _userId = json['userId'] ?? '';
+    _username = json['username'] ?? '';
+    _avatarUrl = json['avatarUrl'] ?? '';
     _content = json['content'] ?? '';
     _imageUrl = json['imageUrl'] ?? '';
-    _listLike = json['listLike'] ?? [];
-    _listComment = json['listComment'] ?? [];
-    _listRepost = json['listRepost'] ?? [];
+    _listLike = json['listLike']?.isNotEmpty
+        ? json['listLike']
+            ?.map((user) => UserModel.fromJson(user).toEntity())
+            .toList()
+        : <User>[];
+    _listComment = json['listComment']?.isNotEmpty
+        ? json['listComment']
+            ?.map((user) => UserModel.fromJson(user).toEntity())
+            .toList()
+        : <User>[];
+    _listRepost = json['listRepost']?.isNotEmpty
+        ? json['listRepost']
+            ?.map((user) => UserModel.fromJson(user).toEntity())
+            .toList()
+        : <User>[];
+    _createdAt = json['createdAt'] != null
+        ? DateTime.tryParse(json['createdAt']) ?? DateTime.now()
+        : DateTime.now();
   }
 
   PostModel.fromEntity(Post entity) {
     _postId = entity.postId;
-    _account = entity.account;
+    _userId = entity.userId;
+    _username = entity.username;
+    _avatarUrl = entity.avatarUrl;
     _content = entity.content;
     _imageUrl = entity.imageUrl;
-    _listLike = List.from(entity.listLike);
-    _listComment = List.from(entity.listComment);
-    _listRepost = List.from(entity.listRepost);
+    _listLike = List<User>.from(entity.listLike);
+    _listComment = List<User>.from(entity.listComment);
+    _listRepost = List<User>.from(entity.listRepost);
+    _createdAt = entity.createdAt;
   }
 
   String? _postId;
-  Account? _account;
+  String? _userId;
+  String? _username;
+  String? _avatarUrl;
   String? _content;
   String? _imageUrl;
   List<User>? _listLike;
   List<User>? _listComment;
   List<User>? _listRepost;
+  DateTime? _createdAt;
 
   String get postId => _postId ?? '';
 
-  Account get account =>
-      _account ?? const Account(accountId: '', avatarUrl: '', biography: '');
+  String get userId => _userId ?? '';
+
+  String get username => _username ?? '';
+
+  String get avatarUrl => _avatarUrl ?? '';
 
   String get content => _content ?? '';
 
   String get imageUrl => _imageUrl ?? '';
 
-  List<User> get listLike => _listLike ?? [];
+  List<User> get listLike => _listLike ?? <User>[];
 
-  List<User> get listComment => _listComment ?? [];
+  List<User> get listComment => _listComment ?? <User>[];
 
-  List<User> get listRepost => _listRepost ?? [];
+  List<User> get listRepost => _listRepost ?? <User>[];
+
+  DateTime get createdAt => _createdAt ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
-        'postId': _postId,
-        'account': AccountModel.fromEntity(_account ??
-                const Account(
-                  accountId: '',
-                  avatarUrl: '',
-                  biography: '',
-                ))
-            .toJson(),
+        'userId': _userId,
+        'username': _username,
+        'avatarUrl': _avatarUrl,
         'content': _content,
         'imageUrl': _imageUrl,
         'listLike': _listLike != null
@@ -88,11 +112,14 @@ class PostModel {
 
   Post toEntity() => Post(
         postId: postId,
-        account: account,
+        userId: userId,
+        username: username,
+        avatarUrl: avatarUrl,
         content: content,
         imageUrl: imageUrl,
         listLike: listLike,
         listComment: listComment,
         listRepost: listRepost,
+        createdAt: createdAt,
       );
 }

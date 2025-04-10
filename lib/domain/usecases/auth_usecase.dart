@@ -2,42 +2,42 @@ import 'package:mima_flutter/data/repositories/auth_repo.dart';
 import 'package:mima_flutter/domain/entities/user.dart';
 
 class LoginUseCase {
-  const LoginUseCase(this.authRepo);
+  const LoginUseCase(this._authRepo);
 
-  final AuthRepo authRepo;
+  final AuthRepo _authRepo;
 
   Future<void> execute(String email, String password) async {
-    await authRepo.login(email, password);
+    await _authRepo.login(email, password);
   }
 }
 
 class RegisterUseCase {
-  const RegisterUseCase(this.authRepo);
+  const RegisterUseCase(this._authRepo);
 
-  final AuthRepo authRepo;
+  final AuthRepo _authRepo;
 
   Future<User?> execute(
       String email, String password, String confirmPassword) async {
-    return await authRepo.register(email, password, confirmPassword);
+    return await _authRepo.register(email, password, confirmPassword);
   }
 }
 
 class RefreshAccessTokenUseCase {
-  const RefreshAccessTokenUseCase(this.authRepo);
+  const RefreshAccessTokenUseCase(this._authRepo);
 
-  final AuthRepo authRepo;
+  final AuthRepo _authRepo;
 
   Future<void> execute(String refreshToken) async {
-    await authRepo.refreshAccessToken(refreshToken);
+    await _authRepo.refreshAccessToken(refreshToken);
   }
 }
 
 class LogoutUseCase {
-  const LogoutUseCase(this.authRepo);
+  const LogoutUseCase(this._authRepo);
 
-  final AuthRepo authRepo;
+  final AuthRepo _authRepo;
 
   Future<void> execute() async {
-    await authRepo.logout();
+    await _authRepo.logout();
   }
 }

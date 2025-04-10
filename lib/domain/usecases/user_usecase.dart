@@ -2,51 +2,51 @@ import 'package:mima_flutter/data/repositories/user_repo.dart';
 import 'package:mima_flutter/domain/entities/user.dart';
 
 class GetUserUseCase {
-  const GetUserUseCase(this.userRepo);
+  const GetUserUseCase(this._userRepo);
 
-  final UserRepo userRepo;
+  final UserRepo _userRepo;
 
-  Future<List<User>> execute() async {
-    return await userRepo.getAll() ?? [];
+  Future<List<User>> execute(int page) async {
+    return await _userRepo.getAll(page);
   }
 }
 
 class GetUserByIdUseCase {
-  const GetUserByIdUseCase(this.userRepo);
+  const GetUserByIdUseCase(this._userRepo);
 
-  final UserRepo userRepo;
+  final UserRepo _userRepo;
 
   Future<User?> execute(String userId) async {
-    return await userRepo.getById(userId);
+    return await _userRepo.getById(userId);
   }
 }
 
 class CreateUserUseCase {
-  const CreateUserUseCase(this.userRepo);
+  const CreateUserUseCase(this._userRepo);
 
-  final UserRepo userRepo;
+  final UserRepo _userRepo;
 
   Future<User?> execute(User entity) async {
-    return await userRepo.create(entity);
+    return await _userRepo.create(entity);
   }
 }
 
 class UpdateUserUseCase {
-  const UpdateUserUseCase(this.userRepo);
+  const UpdateUserUseCase(this._userRepo);
 
-  final UserRepo userRepo;
+  final UserRepo _userRepo;
 
   Future<User?> execute(User entity, String userId) async {
-    return await userRepo.update(entity, userId);
+    return await _userRepo.update(entity, userId);
   }
 }
 
 class DeleteUserUseCase {
-  const DeleteUserUseCase(this.userRepo);
+  const DeleteUserUseCase(this._userRepo);
 
-  final UserRepo userRepo;
+  final UserRepo _userRepo;
 
   Future<User?> execute(String userId) async {
-    return await userRepo.delete(userId);
+    return await _userRepo.delete(userId);
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
@@ -33,7 +34,8 @@ class Routes {
     router = GoRouter(
       refreshListenable: RefreshStreamCubit(authCubit.stream),
       redirect: (context, state) {
-        if ((authCubit.state.value.isLoggedIn &&
+        if ((state.matchedLocation == LoginScreen.pathName &&
+                authCubit.state.value.isLoggedIn &&
                 authCubit.state.value.userId.isNotEmpty) &&
             authCubit.state.status != StateStatus.loading) {
           return HomeScreen.pathName;
@@ -81,10 +83,13 @@ class Routes {
             GoRoute(
               path: ProfileScreen.pathName,
               builder: (_, state) {
-                String accountId = state.extra.toString();
+                String userId = state.extra.toString();
 
-                return ProfileScreen(
-                  accountId: accountId,
+                return BlocProvider(
+                  create: (_) => AccountCubit(),
+                  child: ProfileScreen(
+                    userId: userId,
+                  ),
                 );
               },
             ),

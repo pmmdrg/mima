@@ -8,18 +8,20 @@ class MimaText extends StatelessWidget {
     this.maxLines,
     this.overflow,
     this.style,
+    this.textAlign,
   });
 
   final String text;
   final TextStyle? style;
   final int? maxLines;
   final TextOverflow? overflow;
+  final TextAlign? textAlign;
 
   @override
   Widget build(BuildContext context) {
     return Text(
       text,
-      textAlign: TextAlign.center,
+      textAlign: textAlign ?? TextAlign.center,
       maxLines: maxLines,
       overflow: overflow,
       style: style ??

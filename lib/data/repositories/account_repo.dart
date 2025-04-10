@@ -8,6 +8,12 @@ class AccountRepo extends BaseRepo<Account> {
 
   final AccountApiService _accountApiService;
 
+  Future<Account?> getByUserId(String id) async {
+    final AccountModel? data = await _accountApiService.getAccountByUserId(id);
+
+    return data?.toEntity();
+  }
+
   @override
   Future<Account?> getById(String id) async {
     final AccountModel? data = await _accountApiService.getAccountById(id);
@@ -32,8 +38,9 @@ class AccountRepo extends BaseRepo<Account> {
   }
 
   @override
-  Future<List<Account>> getAll() async {
-    final List<AccountModel>? data = await _accountApiService.getAllAccount();
+  Future<List<Account>> getAll(int page) async {
+    final List<AccountModel>? data =
+        await _accountApiService.getAllAccount(page);
 
     return data?.map((account) => account.toEntity()).toList() ?? [];
   }

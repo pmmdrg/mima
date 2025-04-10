@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
@@ -20,8 +21,8 @@ class ChatLayout extends StatefulWidget {
 }
 
 class _ChatLayoutState extends State<ChatLayout> {
-  final double _bottomAppBarHeight = 60;
-  final double _appbarHeight = 120;
+  final double _bottomAppBarHeight = 50.h;
+  final double _appbarHeight = 120.h;
 
   @override
   Widget build(BuildContext context) {
@@ -35,30 +36,30 @@ class _ChatLayoutState extends State<ChatLayout> {
         preferredSize: Size.fromHeight(_appbarHeight),
         child: Container(
           height: _appbarHeight,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: AppColor.black),
+              bottom: BorderSide(color: context.secondary),
             ),
           ),
           child: Stack(
             children: [
               Positioned(
-                bottom: 8.0,
-                left: 16.0,
+                bottom: 8.h,
+                left: 16.w,
                 child: MimaText(
                   text: AppStrings.instantMessage,
                   style: context.appTextTheme.headlineMedium,
                 ),
               ),
               Positioned(
-                bottom: 8.0,
-                right: 16.0,
+                bottom: 8.h,
+                right: 16.w,
                 child: MimaIconButton(
                   onPressed: () {
-                    context.push(InstantMessageScreen.pathName);
+                    context.pop();
                   },
                   icon: const MimaIcon(
-                    svgIcon: AppIcons.newMessageIcon,
+                    svgIcon: AppIcons.homeIcon,
                   ),
                 ),
               ),
@@ -72,7 +73,7 @@ class _ChatLayoutState extends State<ChatLayout> {
           BottomAppBar(
             padding: EdgeInsets.zero,
             height: _bottomAppBarHeight,
-            color: AppColor.white,
+            color: context.primary,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
@@ -80,15 +81,16 @@ class _ChatLayoutState extends State<ChatLayout> {
                   onPressed: () => context.push(InstantMessageScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.instantMessageIcon,
-                    color:
-                        isInstantMessageRoute ? AppColor.black : AppColor.grey,
+                    color: isInstantMessageRoute
+                        ? context.secondary
+                        : AppColor.grey,
                   ),
                 ),
                 MimaIconButton(
                   onPressed: () => context.push(ContactScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.userIcon,
-                    color: isContactRoute ? AppColor.black : AppColor.grey,
+                    color: isContactRoute ? context.secondary : AppColor.grey,
                   ),
                 ),
               ],

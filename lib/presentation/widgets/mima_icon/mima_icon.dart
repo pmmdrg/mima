@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:mima_flutter/core/constants/colors.dart';
+import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 
 class MimaIcon extends StatelessWidget {
   const MimaIcon({
@@ -27,10 +27,10 @@ class MimaIcon extends StatelessWidget {
             width: size,
             height: size,
             colorFilter: ColorFilter.mode(
-              color ?? AppColor.black,
+              color ?? context.secondary,
               BlendMode.srcIn,
             ),
           )
-        : Icon(icon, size: size, color: color ?? AppColor.black);
+        : Icon(icon, size: size, color: color ?? context.secondary);
   }
 }

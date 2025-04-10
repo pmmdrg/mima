@@ -18,4 +18,10 @@ class AppStrings {
       'emailAndPasswordCanNotBeEmpty'.tr();
   static final String canNotLogin = 'canNotLogin'.tr();
   static final String somethingWentWrong = 'somethingWentWrong'.tr();
+  static final String now = 'now'.tr();
+
+  static String second(int second) => 'second'.plural(second);
+  static String minute(int minute) => 'minute'.plural(minute);
+  static String hour(int hour) => 'hour'.plural(hour);
+  static String day(int day) => 'day'.plural(day);
 }

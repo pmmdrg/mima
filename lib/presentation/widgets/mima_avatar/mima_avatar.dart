@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:mima_flutter/core/constants/colors.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
+import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
 
 class MimaAvatar extends StatelessWidget {
@@ -20,8 +21,8 @@ class MimaAvatar extends StatelessWidget {
       width: size ?? 40.0,
       padding: EdgeInsets.all(avatarUrl != null ? 2.0 : 5.0),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size != null ? size! / 2 : 20.0),
-        border: Border.all(color: AppColor.black),
+        borderRadius: BorderRadius.circular(size != null ? size! / 2 : 20.r),
+        border: Border.all(color: context.secondary),
       ),
       child: ClipOval(
         child: avatarUrl != null

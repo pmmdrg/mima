@@ -2,51 +2,51 @@ import 'package:mima_flutter/data/repositories/post_repo.dart';
 import 'package:mima_flutter/domain/entities/post.dart';
 
 class GetPostUseCase {
-  const GetPostUseCase(this.postRepo);
+  const GetPostUseCase(this._postRepo);
 
-  final PostRepo postRepo;
+  final PostRepo _postRepo;
 
-  Future<List<Post>> execute() async {
-    return await postRepo.getAll();
+  Future<List<Post>> execute(int page) async {
+    return await _postRepo.getAll(page);
   }
 }
 
 class GetPostByIdUseCase {
-  const GetPostByIdUseCase(this.postRepo);
+  const GetPostByIdUseCase(this._postRepo);
 
-  final PostRepo postRepo;
+  final PostRepo _postRepo;
 
   Future<Post?> execute(String postId) async {
-    return await postRepo.getById(postId);
+    return await _postRepo.getById(postId);
   }
 }
 
 class CreatePostUseCase {
-  const CreatePostUseCase(this.postRepo);
+  const CreatePostUseCase(this._postRepo);
 
-  final PostRepo postRepo;
+  final PostRepo _postRepo;
 
   Future<Post?> execute(Post entity) async {
-    return await postRepo.create(entity);
+    return await _postRepo.create(entity);
   }
 }
 
 class UpdatePostUseCase {
-  const UpdatePostUseCase(this.postRepo);
+  const UpdatePostUseCase(this._postRepo);
 
-  final PostRepo postRepo;
+  final PostRepo _postRepo;
 
   Future<Post?> execute(Post entity, String postId) async {
-    return await postRepo.update(entity, postId);
+    return await _postRepo.update(entity, postId);
   }
 }
 
 class DeletePostUseCase {
-  const DeletePostUseCase(this.postRepo);
+  const DeletePostUseCase(this._postRepo);
 
-  final PostRepo postRepo;
+  final PostRepo _postRepo;
 
   Future<Post?> execute(String postId) async {
-    return await postRepo.delete(postId);
+    return await _postRepo.delete(postId);
   }
 }

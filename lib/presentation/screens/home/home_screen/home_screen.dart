@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mima_flutter/core/utils/app_utils.dart';
 import 'package:mima_flutter/domain/entities/post.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
@@ -33,7 +34,13 @@ class _HomeScreenState extends State<HomeScreen>
 
     return PopScope(
       onPopInvokedWithResult: (_, __) => SystemNavigator.pop(),
-      child: BlocBuilder<ListPostCubit, BaseState<List<Post>>>(
+      child: BlocConsumer<ListPostCubit, BaseState<List<Post>>>(
+        listener: (context, state) {
+          if (state.status == StateStatus.error &&
+              state.message?.isNotEmpty == true) {
+            AppUtils.showOverlayEntry(context, state.message!);
+          }
+        },
         builder: (_, state) {
           return Center(
             child: state.value.isNotEmpty == true

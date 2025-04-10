@@ -41,7 +41,7 @@ class ListUserCubit extends BaseCubit<BaseState<List<User>>>
 
   final GetUserUseCase _getUserUseCase = GetUserUseCase(_userRepo);
 
-  void getAllUser() {
-    cubitHandler(_getUserUseCase.execute());
+  void getAllUser({int page = 1}) {
+    cubitHandler(_getUserUseCase.execute(page));
   }
 }

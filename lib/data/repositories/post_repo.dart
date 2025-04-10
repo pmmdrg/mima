@@ -24,8 +24,8 @@ class PostRepo extends BaseRepo<Post> {
   }
 
   @override
-  Future<List<Post>> getAll() async {
-    final List<PostModel>? data = await _postApiService.getAllPost();
+  Future<List<Post>> getAll(int page) async {
+    final List<PostModel>? data = await _postApiService.getAllPost(page);
 
     return data?.map((post) => post.toEntity()).toList() ?? [];
   }

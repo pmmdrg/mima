@@ -3,12 +3,19 @@ import 'package:mima_flutter/core/networks/services/base_api_service.dart';
 import 'package:mima_flutter/data/models/account_model.dart';
 
 class AccountApiService extends BaseApiService {
-  Future<List<AccountModel>?> getAllAccount() async {
+  Future<List<AccountModel>?> getAllAccount(int page) async {
     return await get(
-      endpoint: ApiEndpoint.account,
-      fromJson: (json) => (json as List)
+      endpoint: '${ApiEndpoint.account}?page=$page',
+      fromJson: (json) => (json['data'] as List)
           .map((element) => AccountModel.fromJson(element))
           .toList(),
+    );
+  }
+
+  Future<AccountModel?> getAccountByUserId(String userId) async {
+    return await get(
+      endpoint: '${ApiEndpoint.account}/user/$userId',
+      fromJson: (json) => AccountModel.fromJson(json),
     );
   }
 

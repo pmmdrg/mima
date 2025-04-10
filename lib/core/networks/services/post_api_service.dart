@@ -3,11 +3,12 @@ import 'package:mima_flutter/core/networks/services/base_api_service.dart';
 import 'package:mima_flutter/data/models/post_model.dart';
 
 class PostApiService extends BaseApiService {
-  Future<List<PostModel>?> getAllPost() async {
+  Future<List<PostModel>?> getAllPost(int page) async {
     return await get(
-      endpoint: ApiEndpoint.post,
-      fromJson: (json) =>
-          (json as List).map((element) => PostModel.fromJson(element)).toList(),
+      endpoint: '${ApiEndpoint.post}?page=$page',
+      fromJson: (json) => (json['data'] as List)
+          .map((element) => PostModel.fromJson(element))
+          .toList(),
     );
   }
 

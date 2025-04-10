@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
@@ -6,6 +8,7 @@ import 'package:mima_flutter/core/constants/images.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
+import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/presentation/layouts/bottom_appbar_painter.dart';
 import 'package:mima_flutter/presentation/screens/chat/instant_message_screen/instant_message_screen.dart';
 import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
@@ -28,8 +31,8 @@ class MainLayout extends StatefulWidget {
 }
 
 class _MainLayoutState extends State<MainLayout> {
-  final double _bottomAppBarHeight = 60;
-  final double _appbarHeight = 120;
+  final double _bottomAppBarHeight = 50.h;
+  final double _appbarHeight = 120.h;
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +48,9 @@ class _MainLayoutState extends State<MainLayout> {
         preferredSize: Size.fromHeight(_appbarHeight),
         child: Container(
           height: _appbarHeight,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: AppColor.black),
+              bottom: BorderSide(color: context.secondary),
             ),
           ),
           child: Stack(
@@ -55,17 +58,18 @@ class _MainLayoutState extends State<MainLayout> {
               AnimatedPositioned(
                 curve: AppConstants.mainAppAnimationCurve,
                 duration: AppConstants.appBarAnimationDuration,
-                bottom: 8.0,
+                bottom: 8.h,
                 left: !isProfileRoute
-                    ? 16.0
+                    ? 16.w
                     : MediaQuery.sizeOf(context).width / 2 - 65,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  spacing: 10.w,
                   children: [
                     Image.asset(
                       AppImages.logo,
-                      width: 45,
-                      height: 45,
+                      width: 40.0,
+                      height: 40.0,
                     ),
                     MimaText(
                       text: AppStrings.mima,
@@ -75,19 +79,22 @@ class _MainLayoutState extends State<MainLayout> {
                 ),
               ),
               Positioned(
-                bottom: 8.0,
-                right: 16.0,
+                bottom: 8.h,
+                right: 16.w,
                 child: AnimatedOpacity(
                   curve: AppConstants.mainAppAnimationCurve,
                   duration: AppConstants.mainAppAnimationDuration,
                   opacity: !isProfileRoute ? 1.0 : 0.0,
                   child: Row(
+                    spacing: 10.w,
                     children: [
                       IgnorePointer(
                         ignoring: isProfileRoute,
                         child: MimaIconButton(
                           onPressed: () => context.push(SearchScreen.pathName),
-                          icon: const MimaIcon(svgIcon: AppIcons.searchIcon),
+                          icon: const MimaIcon(
+                            svgIcon: AppIcons.searchIcon,
+                          ),
                         ),
                       ),
                       IgnorePointer(
@@ -114,14 +121,14 @@ class _MainLayoutState extends State<MainLayout> {
         children: [
           CustomPaint(
             size: Size(double.infinity, _bottomAppBarHeight),
-            painter: BottomAppBarPainter(),
+            painter: BottomAppBarPainter(context),
           ),
           BottomAppBar(
             padding: EdgeInsets.zero,
             shape: const CircularNotchedRectangle(),
             notchMargin: 8.0,
             height: _bottomAppBarHeight,
-            color: AppColor.white,
+            color: context.primary,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
@@ -129,14 +136,14 @@ class _MainLayoutState extends State<MainLayout> {
                   onPressed: () => context.push(HomeScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.homeIcon,
-                    color: isHomeRoute ? AppColor.black : AppColor.grey,
+                    color: isHomeRoute ? context.secondary : AppColor.grey,
                   ),
                 ),
                 MimaIconButton(
                   onPressed: () => context.push(SavedPostScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.savedPostIcon,
-                    color: isSavedPostRoute ? AppColor.black : AppColor.grey,
+                    color: isSavedPostRoute ? context.secondary : AppColor.grey,
                   ),
                 ),
                 const SizedBox(width: 48),
@@ -144,19 +151,22 @@ class _MainLayoutState extends State<MainLayout> {
                   onPressed: () => context.push(NotificationScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.notificationIcon,
-                    color: isNotificationRoute ? AppColor.black : AppColor.grey,
+                    color:
+                        isNotificationRoute ? context.secondary : AppColor.grey,
                   ),
                 ),
                 MimaIconButton(
                   onPressed: () {
+                    final String userId =
+                        context.read<AuthCubit>().state.value.userId;
                     context.push(
                       ProfileScreen.pathName,
-                      extra: AppConstants.currentAccountId,
+                      extra: userId,
                     );
                   },
                   icon: MimaIcon(
                     svgIcon: AppIcons.userIcon,
-                    color: isProfileRoute ? AppColor.black : AppColor.grey,
+                    color: isProfileRoute ? context.secondary : AppColor.grey,
                   ),
                 ),
               ],
@@ -165,9 +175,9 @@ class _MainLayoutState extends State<MainLayout> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColor.white,
-        shape: const CircleBorder(
-          side: BorderSide(color: AppColor.black, width: 1),
+        backgroundColor: context.primary,
+        shape: CircleBorder(
+          side: BorderSide(color: context.secondary, width: 1),
         ),
         onPressed: () => context.push(AddPostScreen.pathName),
         child: const MimaIcon(svgIcon: AppIcons.addIcon),

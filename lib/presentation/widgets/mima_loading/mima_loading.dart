@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
+import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
 
 class MimaLoading extends StatefulWidget {
@@ -57,7 +58,10 @@ class _MimaLoadingState extends State<MimaLoading>
         width: _loadingAnimation.value,
         child: child,
       ),
-      child: const MimaIcon(svgIcon: AppIcons.loadingIcon),
+      child: MimaIcon(
+        svgIcon: AppIcons.loadingIcon,
+        color: context.primary,
+      ),
     );
   }
 }

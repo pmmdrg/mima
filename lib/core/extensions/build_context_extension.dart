@@ -11,4 +11,8 @@ extension BuildContextExtension on BuildContext {
       : AppColor.white;
 
   TextTheme get appTextTheme => Theme.of(this).textTheme;
+
+  double get screenWidth => MediaQuery.sizeOf(this).width;
+
+  double get screenHeight => MediaQuery.sizeOf(this).height;
 }

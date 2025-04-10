@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:mima_flutter/core/constants/colors.dart';
+import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 
 class BottomAppBarPainter extends CustomPainter {
+  const BottomAppBarPainter(this.context);
+
+  final BuildContext context;
+
   @override
   void paint(Canvas canvas, Size size) {
     Paint paint = Paint()
-      ..color = AppColor.black
+      ..color = context.secondary
       ..strokeWidth = 2.0
       ..style = PaintingStyle.stroke;
     Path path = Path();

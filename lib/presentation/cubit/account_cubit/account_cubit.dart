@@ -14,6 +14,8 @@ class AccountCubit extends BaseCubit<BaseState<Account?>>
 
   final GetAccountByIdUseCase _getAccountByIdUseCase =
       GetAccountByIdUseCase(_accountRepo);
+  final GetAccountByUserIdUseCase _getAccountByUserIdUseCase =
+      GetAccountByUserIdUseCase(_accountRepo);
   final CreateAccountUseCase _createAccountUseCase =
       CreateAccountUseCase(_accountRepo);
   final UpdateAccountUseCase _updateAccountUseCase =
@@ -21,10 +23,12 @@ class AccountCubit extends BaseCubit<BaseState<Account?>>
   final DeleteAccountUseCase _deleteAccountUseCase =
       DeleteAccountUseCase(_accountRepo);
 
-  AccountRepo accountRepo = AccountRepo(AccountApiService());
-
   void getAccountByAccountId(String accountId) {
     cubitHandler(_getAccountByIdUseCase.execute(accountId));
+  }
+
+  void getAccountByUserId(String userId) {
+    cubitHandler(_getAccountByUserIdUseCase.execute(userId));
   }
 }
 
@@ -34,7 +38,7 @@ class ListAccountCubit extends BaseCubit<BaseState<List<Account>>>
 
   AccountRepo accountRepo = AccountRepo(AccountApiService());
 
-  void getAllAccount() {
-    cubitHandler(accountRepo.getAll());
+  void getAllAccount({int page = 1}) {
+    cubitHandler(accountRepo.getAll(page));
   }
 }
