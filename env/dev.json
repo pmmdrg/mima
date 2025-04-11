@@ -1,8 +1,0 @@
-{
-  "FLAVOR": "dev",
-  "API_URL": "https://mima-nest.onrender.com",
-  "VERSION_CODE": "2",
-  "VERSION_NAME": "1.0.1",
-  "IOS_BUILD_NUMBER": "1",
-  "DISPLAY_NAME": "Mima Dev"
-}
