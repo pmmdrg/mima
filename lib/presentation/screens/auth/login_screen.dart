@@ -41,6 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (_isRememberEmail) {
       _emailController.text = instance.getString(StorageKeys.mimaEmail) ?? '';
+      _isRememberEmail = true;
     }
   }
 
@@ -52,6 +53,7 @@ class _LoginScreenState extends State<LoginScreen> {
       instance.setString(StorageKeys.mimaEmail, _emailController.text);
     } else {
       instance.remove(StorageKeys.isRememberEmail);
+      instance.remove(StorageKeys.mimaEmail);
     }
   }
 
