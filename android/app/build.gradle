@@ -7,6 +7,21 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
+def env = [
+        VERSION_NAME: '1.0.0',
+        VERSION_CODE: '1',
+        FLAVOR      : 'dev',
+        DISPLAY_NAME: 'Mima',
+]
+
+if (project.hasProperty('dart-defines')) {
+    env = env + project.property('dart-defines').split(',').collectEntries {
+        entry ->
+            def pair = new String(entry.decodeBase64(), 'UTF-8').split('=')
+            [(pair.first()): pair.last()]
+    }
+}
+
 android {
     namespace = "com.mima"
     compileSdk = 35
@@ -25,13 +40,22 @@ android {
         applicationId = "com.mima"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        versionCode env.VERSION_CODE.toInteger()
+        versionName env.VERSION_NAME
+        resValue "string", "app_name", env.DISPLAY_NAME
     }
 
     buildTypes {
         release {
             signingConfig = signingConfigs.debug
+        }
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            def flavorName = env.FLAVOR
+            def displayName = env.DISPLAY_NAME
+            outputFileName = "$displayName-$flavorName-v${variant.versionName.replaceAll("[.]", "")}c${versionCode}.apk"
         }
     }
 }
