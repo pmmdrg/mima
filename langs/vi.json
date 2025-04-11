@@ -18,5 +18,7 @@
   "minute": {"one": "1 phút", "other":  "{} phút"},
   "hour": {"one": "1 giờ", "other":  "{} giờ"},
   "day": {"one": "1 ngày", "other":  "{} ngày"},
-  "now": "bây giờ"
+  "now": "bây giờ",
+  "rememberMe": "Ghi nhớ tôi",
+  "search": "Tìm kiếm"
 }

@@ -26,8 +26,7 @@ class _ChatLayoutState extends State<ChatLayout> {
 
   @override
   Widget build(BuildContext context) {
-    String currentRoute =
-        GoRouter.of(context).routeInformationProvider.value.uri.toString();
+    String currentRoute = GoRouter.of(context).state.path.toString();
     bool isInstantMessageRoute = currentRoute == InstantMessageScreen.pathName;
     bool isContactRoute = currentRoute == ContactScreen.pathName;
 
@@ -58,8 +57,8 @@ class _ChatLayoutState extends State<ChatLayout> {
                   onPressed: () {
                     context.pop();
                   },
-                  icon: const MimaIcon(
-                    svgIcon: AppIcons.homeIcon,
+                  icon: MimaIcon(
+                    svgIcon: AppIcons.getIcon(AppIcons.homeIcon),
                   ),
                 ),
               ),
@@ -80,7 +79,7 @@ class _ChatLayoutState extends State<ChatLayout> {
                 MimaIconButton(
                   onPressed: () => context.push(InstantMessageScreen.pathName),
                   icon: MimaIcon(
-                    svgIcon: AppIcons.instantMessageIcon,
+                    svgIcon: AppIcons.getIcon(AppIcons.instantMessageIcon),
                     color: isInstantMessageRoute
                         ? context.secondary
                         : AppColor.grey,
@@ -89,7 +88,7 @@ class _ChatLayoutState extends State<ChatLayout> {
                 MimaIconButton(
                   onPressed: () => context.push(ContactScreen.pathName),
                   icon: MimaIcon(
-                    svgIcon: AppIcons.userIcon,
+                    svgIcon: AppIcons.getIcon(AppIcons.userIcon),
                     color: isContactRoute ? context.secondary : AppColor.grey,
                   ),
                 ),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
+import 'package:mima_flutter/presentation/cubit/chat_cubit/chat_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/refresh_stream_cubit/refresh_stream_cubit.dart';
 import 'package:mima_flutter/presentation/layouts/chat_layout.dart';
@@ -108,7 +109,10 @@ class Routes {
           routes: [
             GoRoute(
               path: InstantMessageScreen.pathName,
-              builder: (_, __) => const InstantMessageScreen(),
+              builder: (_, __) => MultiBlocProvider(providers: [
+                BlocProvider(create: (_) => ListChattedAccountCubit()),
+                BlocProvider(create: (_) => ListAccountCubit()),
+              ], child: const InstantMessageScreen()),
             ),
             GoRoute(
               path: ContactScreen.pathName,

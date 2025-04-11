@@ -59,7 +59,7 @@ class _MimaLoadingState extends State<MimaLoading>
         child: child,
       ),
       child: MimaIcon(
-        svgIcon: AppIcons.loadingIcon,
+        svgIcon: AppIcons.getIcon(AppIcons.loadingIcon),
         color: context.primary,
       ),
     );

@@ -72,25 +72,27 @@ class _PostCardState extends State<PostCard> {
                   spacing: 10.w,
                   children: [
                     Container(
-                      height: 40.h,
-                      width: 40.w,
+                      height: 32.h,
+                      width: 32.w,
                       padding: EdgeInsets.all(
-                        _postInfo.avatarUrl.isNotEmpty ? 2.0 : 5.0,
+                        _postInfo.account.avatarUrl.isNotEmpty ? 2.0 : 5.0,
                       ),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20.r),
+                        borderRadius: BorderRadius.circular(16.r),
                         border: Border.all(color: context.secondary),
                       ),
                       child: ClipOval(
-                        child: _postInfo.avatarUrl.isNotEmpty
+                        child: _postInfo.account.avatarUrl.isNotEmpty
                             ? Image.network(
-                                _postInfo.avatarUrl,
+                                _postInfo.account.avatarUrl,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const MimaIcon(
-                                  svgIcon: AppIcons.userIcon,
+                                errorBuilder: (_, __, ___) => MimaIcon(
+                                  svgIcon: AppIcons.getIcon(AppIcons.userIcon),
                                 ),
                               )
-                            : const MimaIcon(svgIcon: AppIcons.userIcon),
+                            : MimaIcon(
+                                svgIcon: AppIcons.getIcon(AppIcons.userIcon),
+                              ),
                       ),
                     ),
                     InkWell(
@@ -99,8 +101,9 @@ class _PostCardState extends State<PostCard> {
                         extra: _postInfo.userId,
                       ),
                       child: MimaText(
-                        text: _postInfo.username,
-                        style: context.appTextTheme.titleMedium,
+                        text: _postInfo.account.username,
+                        style: context.appTextTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                     Expanded(
@@ -116,7 +119,7 @@ class _PostCardState extends State<PostCard> {
               ),
               MimaIconButton(
                 onPressed: () {},
-                icon: const MimaIcon(svgIcon: AppIcons.optionIcon),
+                icon: MimaIcon(svgIcon: AppIcons.getIcon(AppIcons.optionIcon)),
               ),
             ],
           ),
@@ -154,7 +157,7 @@ class _PostCardState extends State<PostCard> {
             children: [
               MimaIconButton(
                 onPressed: () {},
-                icon: const MimaIcon(svgIcon: AppIcons.saveIcon),
+                icon: MimaIcon(svgIcon: AppIcons.getIcon(AppIcons.saveIcon)),
               ),
               Row(
                 spacing: 12.w,
@@ -169,7 +172,8 @@ class _PostCardState extends State<PostCard> {
                       ),
                       MimaIconButton(
                         onPressed: () {},
-                        icon: const MimaIcon(svgIcon: AppIcons.repostIcon),
+                        icon: MimaIcon(
+                            svgIcon: AppIcons.getIcon(AppIcons.repostIcon)),
                       ),
                     ],
                   ),
@@ -183,7 +187,8 @@ class _PostCardState extends State<PostCard> {
                       ),
                       MimaIconButton(
                         onPressed: () {},
-                        icon: const MimaIcon(svgIcon: AppIcons.commentIcon),
+                        icon: MimaIcon(
+                            svgIcon: AppIcons.getIcon(AppIcons.commentIcon)),
                       ),
                     ],
                   ),
@@ -197,7 +202,8 @@ class _PostCardState extends State<PostCard> {
                       ),
                       MimaIconButton(
                         onPressed: () {},
-                        icon: const MimaIcon(svgIcon: AppIcons.heartIcon),
+                        icon: MimaIcon(
+                            svgIcon: AppIcons.getIcon(AppIcons.heartIcon)),
                       ),
                     ],
                   ),

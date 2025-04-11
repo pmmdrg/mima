@@ -35,8 +35,8 @@ class ViewFullImageScreen extends StatelessWidget {
             left: 12.0,
             child: MimaIconButton(
               onPressed: () => context.pop(),
-              icon: const MimaIcon(
-                svgIcon: AppIcons.cancelIcon,
+              icon: MimaIcon(
+                svgIcon: AppIcons.getIcon(AppIcons.cancelIcon),
                 color: AppColor.white,
               ),
             ),
@@ -46,8 +46,8 @@ class ViewFullImageScreen extends StatelessWidget {
             right: 12.0,
             child: MimaIconButton(
               onPressed: () {},
-              icon: const MimaIcon(
-                svgIcon: AppIcons.optionIcon,
+              icon: MimaIcon(
+                svgIcon: AppIcons.getIcon(AppIcons.optionIcon),
                 color: AppColor.white,
               ),
             ),

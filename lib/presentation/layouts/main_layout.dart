@@ -36,8 +36,7 @@ class _MainLayoutState extends State<MainLayout> {
 
   @override
   Widget build(BuildContext context) {
-    String currentRoute =
-        GoRouter.of(context).routeInformationProvider.value.uri.toString();
+    String currentRoute = GoRouter.of(context).state.path.toString();
     bool isHomeRoute = currentRoute == HomeScreen.pathName;
     bool isProfileRoute = currentRoute == ProfileScreen.pathName;
     bool isNotificationRoute = currentRoute == NotificationScreen.pathName;
@@ -92,8 +91,8 @@ class _MainLayoutState extends State<MainLayout> {
                         ignoring: isProfileRoute,
                         child: MimaIconButton(
                           onPressed: () => context.push(SearchScreen.pathName),
-                          icon: const MimaIcon(
-                            svgIcon: AppIcons.searchIcon,
+                          icon: MimaIcon(
+                            svgIcon: AppIcons.getIcon(AppIcons.searchIcon),
                           ),
                         ),
                       ),
@@ -103,8 +102,9 @@ class _MainLayoutState extends State<MainLayout> {
                           onPressed: () {
                             context.push(InstantMessageScreen.pathName);
                           },
-                          icon: const MimaIcon(
-                            svgIcon: AppIcons.instantMessageIcon,
+                          icon: MimaIcon(
+                            svgIcon:
+                                AppIcons.getIcon(AppIcons.instantMessageIcon),
                           ),
                         ),
                       ),
@@ -135,14 +135,14 @@ class _MainLayoutState extends State<MainLayout> {
                 MimaIconButton(
                   onPressed: () => context.push(HomeScreen.pathName),
                   icon: MimaIcon(
-                    svgIcon: AppIcons.homeIcon,
+                    svgIcon: AppIcons.getIcon(AppIcons.homeIcon),
                     color: isHomeRoute ? context.secondary : AppColor.grey,
                   ),
                 ),
                 MimaIconButton(
                   onPressed: () => context.push(SavedPostScreen.pathName),
                   icon: MimaIcon(
-                    svgIcon: AppIcons.savedPostIcon,
+                    svgIcon: AppIcons.getIcon(AppIcons.savedPostIcon),
                     color: isSavedPostRoute ? context.secondary : AppColor.grey,
                   ),
                 ),
@@ -150,7 +150,7 @@ class _MainLayoutState extends State<MainLayout> {
                 MimaIconButton(
                   onPressed: () => context.push(NotificationScreen.pathName),
                   icon: MimaIcon(
-                    svgIcon: AppIcons.notificationIcon,
+                    svgIcon: AppIcons.getIcon(AppIcons.notificationIcon),
                     color:
                         isNotificationRoute ? context.secondary : AppColor.grey,
                   ),
@@ -165,7 +165,7 @@ class _MainLayoutState extends State<MainLayout> {
                     );
                   },
                   icon: MimaIcon(
-                    svgIcon: AppIcons.userIcon,
+                    svgIcon: AppIcons.getIcon(AppIcons.userIcon),
                     color: isProfileRoute ? context.secondary : AppColor.grey,
                   ),
                 ),
@@ -180,7 +180,7 @@ class _MainLayoutState extends State<MainLayout> {
           side: BorderSide(color: context.secondary, width: 1),
         ),
         onPressed: () => context.push(AddPostScreen.pathName),
-        child: const MimaIcon(svgIcon: AppIcons.addIcon),
+        child: MimaIcon(svgIcon: AppIcons.getIcon(AppIcons.addIcon)),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );

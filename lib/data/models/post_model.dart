@@ -1,4 +1,6 @@
+import 'package:mima_flutter/data/models/account_model.dart';
 import 'package:mima_flutter/data/models/user_model.dart';
+import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/post.dart';
 import 'package:mima_flutter/domain/entities/user.dart';
 
@@ -6,8 +8,7 @@ class PostModel {
   PostModel(
     this._postId,
     this._userId,
-    this._username,
-    this._avatarUrl,
+    this._account,
     this._content,
     this._imageUrl,
     this._listLike,
@@ -19,8 +20,7 @@ class PostModel {
   PostModel.fromJson(Map<String, dynamic> json) {
     _postId = json['_id'] ?? '';
     _userId = json['userId'] ?? '';
-    _username = json['username'] ?? '';
-    _avatarUrl = json['avatarUrl'] ?? '';
+    _account = AccountModel.fromJson(json['account']).toEntity();
     _content = json['content'] ?? '';
     _imageUrl = json['imageUrl'] ?? '';
     _listLike = json['listLike']?.isNotEmpty
@@ -46,8 +46,7 @@ class PostModel {
   PostModel.fromEntity(Post entity) {
     _postId = entity.postId;
     _userId = entity.userId;
-    _username = entity.username;
-    _avatarUrl = entity.avatarUrl;
+    _account = entity.account;
     _content = entity.content;
     _imageUrl = entity.imageUrl;
     _listLike = List<User>.from(entity.listLike);
@@ -58,8 +57,7 @@ class PostModel {
 
   String? _postId;
   String? _userId;
-  String? _username;
-  String? _avatarUrl;
+  Account? _account;
   String? _content;
   String? _imageUrl;
   List<User>? _listLike;
@@ -71,9 +69,9 @@ class PostModel {
 
   String get userId => _userId ?? '';
 
-  String get username => _username ?? '';
-
-  String get avatarUrl => _avatarUrl ?? '';
+  Account get account =>
+      _account ??
+      const Account(accountId: '', userId: '', avatarUrl: '', biography: '');
 
   String get content => _content ?? '';
 
@@ -89,8 +87,7 @@ class PostModel {
 
   Map<String, dynamic> toJson() => {
         'userId': _userId,
-        'username': _username,
-        'avatarUrl': _avatarUrl,
+        'account': _account?.accountId,
         'content': _content,
         'imageUrl': _imageUrl,
         'listLike': _listLike != null
@@ -113,8 +110,7 @@ class PostModel {
   Post toEntity() => Post(
         postId: postId,
         userId: userId,
-        username: username,
-        avatarUrl: avatarUrl,
+        account: account,
         content: content,
         imageUrl: imageUrl,
         listLike: listLike,

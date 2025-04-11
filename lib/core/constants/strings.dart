@@ -19,6 +19,8 @@ class AppStrings {
   static final String canNotLogin = 'canNotLogin'.tr();
   static final String somethingWentWrong = 'somethingWentWrong'.tr();
   static final String now = 'now'.tr();
+  static final String rememberMe = 'rememberMe'.tr();
+  static final String search = 'search'.tr();
 
   static String second(int second) => 'second'.plural(second);
   static String minute(int minute) => 'minute'.plural(minute);

@@ -18,6 +18,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen>
     with AutomaticKeepAliveClientMixin {
+  int page = 1;
+
   @override
   bool get wantKeepAlive => true;
 
@@ -25,7 +27,7 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
 
-    context.read<ListPostCubit>().getAllPost();
+    context.read<ListPostCubit>().getAllPost(page: page);
   }
 
   @override

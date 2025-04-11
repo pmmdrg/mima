@@ -1,12 +1,12 @@
 import 'package:equatable/equatable.dart';
+import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/user.dart';
 
 class Post extends Equatable {
   const Post({
     required this.postId,
     required this.userId,
-    required this.username,
-    required this.avatarUrl,
+    required this.account,
     required this.content,
     required this.imageUrl,
     this.listLike = const [],
@@ -17,8 +17,7 @@ class Post extends Equatable {
 
   final String postId;
   final String userId;
-  final String username;
-  final String avatarUrl;
+  final Account account;
   final String content;
   final String imageUrl;
   final List<User> listLike;
@@ -36,8 +35,7 @@ class Post extends Equatable {
   List<Object?> get props => [
         postId,
         userId,
-        username,
-        avatarUrl,
+        account,
         content,
         imageUrl,
         listLike,

@@ -16,6 +16,7 @@ class Auth extends Equatable {
     bool? isLoggedIn,
     String? userId,
     Role? role,
+    bool? isRememberEmail,
   }) {
     return Auth(
       isLoggedIn: isLoggedIn ?? this.isLoggedIn,

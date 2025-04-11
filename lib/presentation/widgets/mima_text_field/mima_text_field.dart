@@ -12,6 +12,9 @@ class MimaTextField extends StatefulWidget {
     this.focusedBorderColor,
     this.borderRadius,
     this.contentPadding,
+    this.prefixIcon,
+    this.suffixIcon,
+    this.obscureText,
   });
 
   final TextEditingController? controller;
@@ -21,6 +24,9 @@ class MimaTextField extends StatefulWidget {
   final Color? focusedBorderColor;
   final BorderRadius? borderRadius;
   final EdgeInsetsGeometry? contentPadding;
+  final Widget? prefixIcon;
+  final Widget? suffixIcon;
+  final bool? obscureText;
 
   @override
   State<MimaTextField> createState() => _MimaTextFieldState();
@@ -30,9 +36,14 @@ class _MimaTextFieldState extends State<MimaTextField> {
   @override
   Widget build(BuildContext context) {
     return TextField(
+      obscureText: widget.obscureText ?? false,
       style: context.appTextTheme.bodyMedium,
       controller: widget.controller,
       decoration: InputDecoration(
+        prefixIcon: widget.prefixIcon,
+        prefixIconColor: context.secondary,
+        suffixIcon: widget.suffixIcon,
+        suffixIconColor: context.secondary,
         hintText: widget.hintText,
         contentPadding: widget.contentPadding,
         enabledBorder: OutlineInputBorder(
