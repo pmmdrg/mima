@@ -57,7 +57,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen> {
                 ),
                 Container(
                   margin: EdgeInsets.symmetric(vertical: 12.h),
-                  height: 70.h,
+                  height: 75.h,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemBuilder: (context, index) {
@@ -69,7 +69,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen> {
                             spacing: 2.h,
                             children: [
                               MimaAvatar(
-                                size: 55.0,
+                                size: 50.h,
                                 avatarUrl: state.value[index].avatarUrl,
                               ),
                               MimaText(text: state.value[index].displayName)

@@ -1,3 +1,4 @@
+import 'package:mima_flutter/core/configs/env_configs.dart';
 import 'package:mima_flutter/core/constants/api.dart';
 import 'package:mima_flutter/core/networks/services/base_api_service.dart';
 import 'package:mima_flutter/data/models/account_model.dart';
@@ -8,7 +9,7 @@ class ChatApiService extends BaseApiService {
 
   void connectSocket(String accessToken) {
     socket = io(
-      ApiConstant.baseUrl,
+      EnvConfigs.apiUrl,
       OptionBuilder()
           .setTransports(['websocket'])
           .disableAutoConnect()

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mima_flutter/core/configs/env_configs.dart';
 import 'package:mima_flutter/core/constants/api.dart';
 import 'package:mima_flutter/core/errors/api_error.dart';
 import 'package:mima_flutter/core/networks/interceptors/base_interceptor.dart';
@@ -8,7 +9,7 @@ import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 class BaseApiService {
   final FlutterSecureStorage secureStorage = const FlutterSecureStorage();
   final Dio _dio = Dio(BaseOptions(
-    baseUrl: ApiConstant.baseUrl,
+    baseUrl: EnvConfigs.apiUrl,
     connectTimeout: ApiConstant.connectTimeout,
     receiveTimeout: ApiConstant.receiveTimeout,
     headers: ApiConstant.baseHeader,

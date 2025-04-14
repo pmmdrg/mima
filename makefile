@@ -1,16 +1,19 @@
 FLUTTER=fvm flutter
 
-build_ios:
-	$(FLUTTER) build ios --no-codesign
+dev_ipa:
+	$(FLUTTER) build ipa --dart-define-from-file=env/dev.json
 
-build_ipa:
-	$(FLUTTER) build ipa
+pro_ipa:
+	$(FLUTTER) build ipa --dart-define-from-file=env/pro.json
 
-build_apk:
-	$(FLUTTER) build --release apk
+dev_apk:
+	$(FLUTTER) build apk --dart-define-from-file=env/dev.json
 
-build_aab:
-	$(FLUTTER) build --release appbundle
+pro_apk:
+	$(FLUTTER) build apk --dart-define-from-file=env/pro.json
+
+aab:
+	$(FLUTTER) build appbundle --dart-define-from-file=env/pro.json
 
 pub_get:
 	$(FLUTTER) pub get
