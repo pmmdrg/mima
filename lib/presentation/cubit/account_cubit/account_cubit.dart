@@ -33,7 +33,7 @@ class AccountCubit extends BaseCubit<BaseState<Account?>>
 }
 
 class ListAccountCubit extends BaseCubit<BaseState<List<Account>>>
-    with CubitMixin<List<Account>> {
+    with ListCubitMixin<List<Account>> {
   ListAccountCubit() : super(BaseState(value: [], status: StateStatus.initial));
 
   AccountRepo accountRepo = AccountRepo(AccountApiService());

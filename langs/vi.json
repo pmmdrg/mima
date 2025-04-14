@@ -20,5 +20,11 @@
   "day": {"one": "1 ngày", "other":  "{} ngày"},
   "now": "bây giờ",
   "rememberMe": "Ghi nhớ tôi",
-  "search": "Tìm kiếm"
+  "search": "Tìm kiếm",
+  "unknownUser": "Nguời dùng không xác định",
+  "unknownUsername": "nguoi.dung.khong.xac.dinh",
+  "editProfile": "Chỉnh sửa hồ sơ",
+  "follow": "Theo dõi",
+  "follower": "Người theo dõi",
+  "following": "Đang theo dõi"
 }

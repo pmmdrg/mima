@@ -7,6 +7,7 @@ import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/presentation/screens/chat/contact_screen/contact_screen.dart';
 import 'package:mima_flutter/presentation/screens/chat/instant_message_screen/instant_message_screen.dart';
+import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_icon_button/mima_icon_button.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
@@ -55,7 +56,7 @@ class _ChatLayoutState extends State<ChatLayout> {
                 right: 16.w,
                 child: MimaIconButton(
                   onPressed: () {
-                    context.pop();
+                    context.go(HomeScreen.pathName);
                   },
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.homeIcon),
@@ -77,7 +78,7 @@ class _ChatLayoutState extends State<ChatLayout> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 MimaIconButton(
-                  onPressed: () => context.push(InstantMessageScreen.pathName),
+                  onPressed: () => context.go(InstantMessageScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.instantMessageIcon),
                     color: isInstantMessageRoute
@@ -86,7 +87,7 @@ class _ChatLayoutState extends State<ChatLayout> {
                   ),
                 ),
                 MimaIconButton(
-                  onPressed: () => context.push(ContactScreen.pathName),
+                  onPressed: () => context.go(ContactScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.userIcon),
                     color: isContactRoute ? context.secondary : AppColor.grey,

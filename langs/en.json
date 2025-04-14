@@ -20,5 +20,11 @@
   "day": {"one": "1 day", "other":  "{} days"},
   "now": "now",
   "rememberMe": "Remember me",
-  "search": "Search"
+  "search": "Search",
+  "unknownUser": "Unknown User",
+  "unknownUsername": "unknown.username",
+  "editProfile": "Edit Profile",
+  "follow": "Follow",
+  "follower": "Follower",
+  "following": "Following"
 }

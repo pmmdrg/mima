@@ -4,6 +4,7 @@ import 'package:mima_flutter/core/configs/env_configs.dart';
 import 'package:mima_flutter/core/constants/api.dart';
 import 'package:mima_flutter/core/errors/api_error.dart';
 import 'package:mima_flutter/core/networks/interceptors/base_interceptor.dart';
+import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 
 class BaseApiService {
@@ -50,6 +51,8 @@ class BaseApiService {
 
               if (newAccessToken != null) {
                 options.headers['Authorization'] = 'Bearer $newAccessToken';
+
+                SocketService().reconnectSocket(newAccessToken);
 
                 final Response clonedRequest = await _dio.fetch(options);
 
@@ -121,6 +124,10 @@ class BaseApiService {
 
   T? _handleResponse<T>(Response response, T Function(dynamic json) fromJson) {
     if (response.statusCode == 200 || response.statusCode == 201) {
+      if (response.data.toString().isEmpty) {
+        return null;
+      }
+
       return fromJson(response.data);
     } else {
       throw Exception('${ApiError.apiError} ${response.statusCode}');

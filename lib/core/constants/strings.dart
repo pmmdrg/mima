@@ -21,6 +21,12 @@ class AppStrings {
   static final String now = 'now'.tr();
   static final String rememberMe = 'rememberMe'.tr();
   static final String search = 'search'.tr();
+  static final String unknownUser = 'unknownUser'.tr();
+  static final String unknownUsername = 'unknownUsername'.tr();
+  static final String editProfile = 'editProfile'.tr();
+  static final String follow = 'follow'.tr();
+  static final String follower = 'follower'.tr();
+  static final String following = 'following'.tr();
 
   static String second(int second) => 'second'.plural(second);
   static String minute(int minute) => 'minute'.plural(minute);

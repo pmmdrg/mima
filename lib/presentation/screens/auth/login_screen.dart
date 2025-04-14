@@ -37,11 +37,12 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _getIsRememberEmail() async {
     final SharedPreferences instance = await SharedPreferences.getInstance();
 
-    _isRememberEmail = instance.getBool(StorageKeys.isRememberEmail) ?? false;
+    setState(() {
+      _isRememberEmail = instance.getBool(StorageKeys.isRememberEmail) ?? false;
+    });
 
     if (_isRememberEmail) {
       _emailController.text = instance.getString(StorageKeys.mimaEmail) ?? '';
-      _isRememberEmail = true;
     }
   }
 
@@ -82,7 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 50.h),
           child: BlocConsumer<AuthCubit, BaseState<Auth>>(
-            listener: (context, state) {
+            listener: (context, state) async {
               if (state.status == StateStatus.error &&
                   state.message?.isNotEmpty == true) {
                 AppUtils.showOverlayEntry(context, state.message!);

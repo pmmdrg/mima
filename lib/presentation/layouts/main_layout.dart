@@ -133,14 +133,14 @@ class _MainLayoutState extends State<MainLayout> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 MimaIconButton(
-                  onPressed: () => context.push(HomeScreen.pathName),
+                  onPressed: () => context.go(HomeScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.homeIcon),
                     color: isHomeRoute ? context.secondary : AppColor.grey,
                   ),
                 ),
                 MimaIconButton(
-                  onPressed: () => context.push(SavedPostScreen.pathName),
+                  onPressed: () => context.go(SavedPostScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.savedPostIcon),
                     color: isSavedPostRoute ? context.secondary : AppColor.grey,
@@ -148,7 +148,7 @@ class _MainLayoutState extends State<MainLayout> {
                 ),
                 const SizedBox(width: 48),
                 MimaIconButton(
-                  onPressed: () => context.push(NotificationScreen.pathName),
+                  onPressed: () => context.go(NotificationScreen.pathName),
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.notificationIcon),
                     color:
@@ -159,7 +159,7 @@ class _MainLayoutState extends State<MainLayout> {
                   onPressed: () {
                     final String userId =
                         context.read<AuthCubit>().state.value.userId;
-                    context.push(
+                    context.go(
                       ProfileScreen.pathName,
                       extra: userId,
                     );

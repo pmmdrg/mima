@@ -34,7 +34,7 @@ class PostCubit extends BaseCubit<BaseState<Post?>> with CubitMixin<Post?> {
 }
 
 class ListPostCubit extends BaseCubit<BaseState<List<Post>>>
-    with CubitMixin<List<Post>> {
+    with ListCubitMixin<List<Post>> {
   ListPostCubit() : super(BaseState(value: [], status: StateStatus.initial));
 
   static final PostRepo _postRepo = PostRepo(PostApiService());

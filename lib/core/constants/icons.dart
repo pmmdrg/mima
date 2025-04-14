@@ -1,26 +1,29 @@
 class AppIcons {
-  static const String _basePath = 'assets/icons';
+  static const String _basePath = 'assets/icons/';
 
-  static const String instantMessageIcon = '/bolt.svg';
-  static const String homeIcon = '/home.svg';
-  static const String userIcon = '/user.svg';
-  static const String addIcon = '/plus.svg';
-  static const String notificationIcon = '/bell.svg';
-  static const String savedPostIcon = '/bookmark.svg';
-  static const String searchIcon = '/search.svg';
-  static const String backIcon = '/back.svg';
-  static const String cancelIcon = '/cancel.svg';
-  static const String commentIcon = '/comment.svg';
-  static const String globeIcon = '/globe.svg';
-  static const String hideIcon = '/hide.svg';
-  static const String optionIcon = '/option.svg';
-  static const String repostIcon = '/repost.svg';
-  static const String saveIcon = '/save.svg';
-  static const String showIcon = '/show.svg';
-  static const String heartIcon = '/heart.svg';
-  static const String loadingIcon = '/loading.svg';
-  static const String newMessageIcon = '/new_message.svg';
-  static const String checkIcon = '/check.svg';
+  static const String instantMessageIcon = '/bolt';
+  static const String homeIcon = '/home';
+  static const String userIcon = '/user';
+  static const String addIcon = '/plus';
+  static const String notificationIcon = '/bell';
+  static const String savedPostIcon = '/bookmark';
+  static const String searchIcon = '/search';
+  static const String backIcon = '/back';
+  static const String cancelIcon = '/cancel';
+  static const String commentIcon = '/comment';
+  static const String globeIcon = '/globe';
+  static const String hideIcon = '/hide';
+  static const String optionIcon = '/option';
+  static const String repostIcon = '/repost';
+  static const String saveIcon = '/save';
+  static const String showIcon = '/show';
+  static const String heartIcon = '/heart';
+  static const String loadingIcon = '/loading';
+  static const String newMessageIcon = '/new_message';
+  static const String checkIcon = '/check';
+  static const String informationIcon = '/information';
+  static const String photoIcon = '/photo';
+  static const String sendIcon = '/send';
 
-  static String getIcon(String icon) => '$_basePath$icon';
+  static String getIcon(String icon) => '$_basePath$icon.svg';
 }

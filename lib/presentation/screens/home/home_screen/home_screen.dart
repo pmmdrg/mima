@@ -19,6 +19,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen>
     with AutomaticKeepAliveClientMixin {
   int page = 1;
+  int currentPostIndex = 0;
+  List<Post> listPost = [];
 
   @override
   bool get wantKeepAlive => true;
@@ -42,11 +44,30 @@ class _HomeScreenState extends State<HomeScreen>
               state.message?.isNotEmpty == true) {
             AppUtils.showOverlayEntry(context, state.message!);
           }
+
+          listPost = state.value;
         },
         builder: (_, state) {
           return Center(
             child: state.value.isNotEmpty == true
-                ? MimaPost(listPost: state.value, currPostIndex: 0)
+                ? MimaPost(
+                    listPost: state.value,
+                    currPostIndex: currentPostIndex,
+                    onNextPost: () {
+                      if (currentPostIndex >= state.value.length - 3) {
+                        page = page + 1;
+
+                        context.read<ListPostCubit>().getAllPost(page: page);
+                      }
+
+                      setState(() {
+                        currentPostIndex++;
+                      });
+                    },
+                    onPrevPost: () => setState(() {
+                      currentPostIndex--;
+                    }),
+                  )
                 : const SizedBox(),
           );
         },

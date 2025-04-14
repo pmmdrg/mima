@@ -5,6 +5,7 @@ import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/mixins/cubit_mixin.dart';
 import 'package:mima_flutter/core/networks/services/auth_api_service.dart';
+import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/core/utils/app_utils.dart';
 import 'package:mima_flutter/data/repositories/auth_repo.dart';
 import 'package:mima_flutter/domain/entities/auth.dart';
@@ -51,6 +52,8 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
           userId: userData['userId'],
           role: userData['role'] == 'admin' ? Role.admin : Role.user,
         );
+
+        SocketService().connectSocket(accessToken, userData['userId']);
 
         safeEmit(state.copyWith(
           newValue: newAuthState,

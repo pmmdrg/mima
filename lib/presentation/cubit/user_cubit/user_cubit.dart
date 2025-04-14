@@ -34,7 +34,7 @@ class UserCubit extends BaseCubit<BaseState<User?>> with CubitMixin<User?> {
 }
 
 class ListUserCubit extends BaseCubit<BaseState<List<User>>>
-    with CubitMixin<List<User>> {
+    with ListCubitMixin<List<User>> {
   ListUserCubit() : super(BaseState(value: []));
 
   static final UserRepo _userRepo = UserRepo(UserApiService());

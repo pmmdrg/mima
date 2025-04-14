@@ -13,6 +13,7 @@ import 'package:mima_flutter/presentation/screens/auth/forgot_password_screen.da
 import 'package:mima_flutter/presentation/screens/auth/login_screen.dart';
 import 'package:mima_flutter/presentation/screens/auth/register_screen.dart';
 import 'package:mima_flutter/presentation/screens/chat/contact_screen/contact_screen.dart';
+import 'package:mima_flutter/presentation/screens/chat/detail_chat_screen/detail_chat_screen.dart';
 import 'package:mima_flutter/presentation/screens/chat/instant_message_screen/instant_message_screen.dart';
 import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
 import 'package:mima_flutter/presentation/screens/home/search_screen/search_screen.dart';
@@ -109,10 +110,13 @@ class Routes {
           routes: [
             GoRoute(
               path: InstantMessageScreen.pathName,
-              builder: (_, __) => MultiBlocProvider(providers: [
-                BlocProvider(create: (_) => ListChattedAccountCubit()),
-                BlocProvider(create: (_) => ListAccountCubit()),
-              ], child: const InstantMessageScreen()),
+              builder: (_, __) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => ListChattedAccountCubit()),
+                  BlocProvider(create: (_) => ListAccountCubit()),
+                ],
+                child: const InstantMessageScreen(),
+              ),
             ),
             GoRoute(
               path: ContactScreen.pathName,
@@ -130,6 +134,17 @@ class Routes {
             imageUrl: state.extra != null ? state.extra.toString() : '',
           ),
         ),
+        GoRoute(
+            path: DetailChatScreen.pathName,
+            builder: (context, state) {
+              final String userId =
+                  state.extra != null ? state.extra.toString() : '';
+
+              return MultiBlocProvider(providers: [
+                BlocProvider(create: (_) => ChatCubit()),
+                BlocProvider(create: (_) => AccountCubit()),
+              ], child: DetailChatScreen(withUserId: userId));
+            }),
       ],
     );
   }

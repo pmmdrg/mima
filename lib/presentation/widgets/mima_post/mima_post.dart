@@ -12,10 +12,14 @@ class MimaPost extends StatefulWidget {
     super.key,
     required this.listPost,
     required this.currPostIndex,
+    required this.onNextPost,
+    required this.onPrevPost,
   });
 
   final List<Post> listPost;
   final int currPostIndex;
+  final VoidCallback onNextPost;
+  final VoidCallback onPrevPost;
 
   @override
   State<MimaPost> createState() => _MimaPostState();
@@ -24,7 +28,6 @@ class MimaPost extends StatefulWidget {
 class _MimaPostState extends State<MimaPost>
     with SingleTickerProviderStateMixin {
   late AnimationController _flipAnimationController;
-  late int _currentPostIndex;
   bool _isFlipCompleted = false;
   double _dragHorizontalDelta = 0.0;
   DragDirection _dragDirection = DragDirection.none;
@@ -38,8 +41,6 @@ class _MimaPostState extends State<MimaPost>
       duration: AppConstants.mainAppAnimationDuration,
       vsync: this,
     )..drive(CurveTween(curve: Curves.easeOut));
-
-    _currentPostIndex = widget.currPostIndex;
   }
 
   @override
@@ -82,12 +83,12 @@ class _MimaPostState extends State<MimaPost>
       onHorizontalDragEnd: (_) {
         if (_dragDirection == DragDirection.left &&
             _flipAnimationController.value >= 0.5 &&
-            _currentPostIndex < widget.listPost.length - 1) {
-          _currentPostIndex++;
+            widget.currPostIndex < widget.listPost.length - 1) {
+          widget.onNextPost();
         } else if (_dragDirection == DragDirection.right &&
             _flipAnimationController.value >= 0.5 &&
-            _currentPostIndex > 0) {
-          _currentPostIndex--;
+            widget.currPostIndex > 0) {
+          widget.onPrevPost();
         }
 
         if (_flipAnimationController.value < 0.5) {
@@ -134,7 +135,8 @@ class _MimaPostState extends State<MimaPost>
               children: [
                 Visibility(
                   visible: angle <= pi / 2,
-                  child: PostCard(postInfo: widget.listPost[_currentPostIndex]),
+                  child:
+                      PostCard(postInfo: widget.listPost[widget.currPostIndex]),
                 ),
                 Visibility(
                   visible: angle > pi / 2,
@@ -145,12 +147,13 @@ class _MimaPostState extends State<MimaPost>
                     alignment: Alignment.center,
                     child: PostCard(
                       postInfo: _dragDirection == DragDirection.right &&
-                              _currentPostIndex > 0
-                          ? widget.listPost[_currentPostIndex - 1]
+                              widget.currPostIndex > 0
+                          ? widget.listPost[widget.currPostIndex - 1]
                           : _dragDirection == DragDirection.left &&
-                                  _currentPostIndex < widget.listPost.length - 1
-                              ? widget.listPost[_currentPostIndex + 1]
-                              : widget.listPost[_currentPostIndex],
+                                  widget.currPostIndex <
+                                      widget.listPost.length - 1
+                              ? widget.listPost[widget.currPostIndex + 1]
+                              : widget.listPost[widget.currPostIndex],
                     ),
                   ),
                 ),

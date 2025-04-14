@@ -6,6 +6,7 @@ class MimaTextField extends StatefulWidget {
   const MimaTextField({
     super.key,
     this.controller,
+    this.style,
     this.hintText,
     this.borderWidth = 1.0,
     this.borderColor,
@@ -15,8 +16,12 @@ class MimaTextField extends StatefulWidget {
     this.prefixIcon,
     this.suffixIcon,
     this.obscureText,
+    this.maxLines,
+    this.minLines,
+    this.isDense,
   });
 
+  final TextStyle? style;
   final TextEditingController? controller;
   final String? hintText;
   final double borderWidth;
@@ -28,6 +33,10 @@ class MimaTextField extends StatefulWidget {
   final Widget? suffixIcon;
   final bool? obscureText;
 
+  final int? maxLines;
+  final int? minLines;
+  final bool? isDense;
+
   @override
   State<MimaTextField> createState() => _MimaTextFieldState();
 }
@@ -37,9 +46,12 @@ class _MimaTextFieldState extends State<MimaTextField> {
   Widget build(BuildContext context) {
     return TextField(
       obscureText: widget.obscureText ?? false,
-      style: context.appTextTheme.bodyMedium,
+      style: widget.style ?? context.appTextTheme.bodyMedium,
       controller: widget.controller,
+      maxLines: widget.obscureText == true ? 1 : widget.maxLines,
+      minLines: widget.minLines,
       decoration: InputDecoration(
+        isDense: widget.isDense,
         prefixIcon: widget.prefixIcon,
         prefixIconColor: context.secondary,
         suffixIcon: widget.suffixIcon,

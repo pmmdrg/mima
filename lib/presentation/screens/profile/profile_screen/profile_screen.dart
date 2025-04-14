@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
+import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
@@ -83,12 +84,13 @@ class _ProfileScreenState extends State<ProfileScreen>
                             children: [
                               MimaText(
                                   text: state.value?.displayName ??
-                                      'Unknown User',
+                                      AppStrings.unknownUser,
                                   style: context.appTextTheme.titleMedium),
                               MimaText(
                                 text:
-                                    '@${state.value?.username ?? 'unknown.user'}',
-                                style: const TextStyle(color: AppColor.grey),
+                                    '@${state.value?.username ?? AppStrings.unknownUsername}',
+                                style: context.appTextTheme.labelSmall
+                                    ?.copyWith(color: AppColor.grey),
                               ),
                               MimaText(
                                 text: state.value?.biography ?? '-',
@@ -110,15 +112,15 @@ class _ProfileScreenState extends State<ProfileScreen>
                                   width: 120.0,
                                   variant: MimaButtonVariant.outlined,
                                   onPressed: () {},
-                                  child: const MimaText(text: 'Edit Profile'),
+                                  child: MimaText(text: AppStrings.editProfile),
                                 )
                               : MimaButton(
                                   width: 120.0,
                                   variant: MimaButtonVariant.filled,
                                   onPressed: () {},
-                                  child: const MimaText(
-                                    text: 'Follow',
-                                    style: TextStyle(color: AppColor.white),
+                                  child: MimaText(
+                                    text: AppStrings.follow,
+                                    style: TextStyle(color: context.primary),
                                   ),
                                 ),
                           MimaButton(
@@ -149,9 +151,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                 ),
                 indicatorAnimation: TabIndicatorAnimation.elastic,
                 dividerColor: AppColor.grey,
-                tabs: const <Tab>[
-                  Tab(child: MimaText(text: 'Follower')),
-                  Tab(child: MimaText(text: 'Following')),
+                tabs: <Tab>[
+                  Tab(child: MimaText(text: AppStrings.follower)),
+                  Tab(child: MimaText(text: AppStrings.following)),
                 ],
               ),
             ),
