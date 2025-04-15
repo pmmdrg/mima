@@ -1,8 +1,6 @@
 import 'package:mima_flutter/data/models/account_model.dart';
-import 'package:mima_flutter/data/models/user_model.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/post.dart';
-import 'package:mima_flutter/domain/entities/user.dart';
 
 class PostModel {
   PostModel(
@@ -25,19 +23,19 @@ class PostModel {
     _imageUrl = json['imageUrl'] ?? '';
     _listLike = json['listLike']?.isNotEmpty
         ? json['listLike']
-            ?.map((user) => UserModel.fromJson(user).toEntity())
+            ?.map((account) => AccountModel.fromJson(account).toEntity())
             .toList()
-        : <User>[];
+        : <Account>[];
     _listComment = json['listComment']?.isNotEmpty
         ? json['listComment']
-            ?.map((user) => UserModel.fromJson(user).toEntity())
+            ?.map((account) => AccountModel.fromJson(account).toEntity())
             .toList()
-        : <User>[];
+        : <Account>[];
     _listRepost = json['listRepost']?.isNotEmpty
         ? json['listRepost']
-            ?.map((user) => UserModel.fromJson(user).toEntity())
+            ?.map((account) => AccountModel.fromJson(account).toEntity())
             .toList()
-        : <User>[];
+        : <Account>[];
     _createdAt = json['createdAt'] != null
         ? DateTime.tryParse(json['createdAt']) ?? DateTime.now()
         : DateTime.now();
@@ -49,9 +47,9 @@ class PostModel {
     _account = entity.account;
     _content = entity.content;
     _imageUrl = entity.imageUrl;
-    _listLike = List<User>.from(entity.listLike);
-    _listComment = List<User>.from(entity.listComment);
-    _listRepost = List<User>.from(entity.listRepost);
+    _listLike = List<Account>.from(entity.listLike);
+    _listComment = List<Account>.from(entity.listComment);
+    _listRepost = List<Account>.from(entity.listRepost);
     _createdAt = entity.createdAt;
   }
 
@@ -60,9 +58,9 @@ class PostModel {
   Account? _account;
   String? _content;
   String? _imageUrl;
-  List<User>? _listLike;
-  List<User>? _listComment;
-  List<User>? _listRepost;
+  List<Account>? _listLike;
+  List<Account>? _listComment;
+  List<Account>? _listRepost;
   DateTime? _createdAt;
 
   String get postId => _postId ?? '';
@@ -77,11 +75,11 @@ class PostModel {
 
   String get imageUrl => _imageUrl ?? '';
 
-  List<User> get listLike => _listLike ?? <User>[];
+  List<Account> get listLike => _listLike ?? <Account>[];
 
-  List<User> get listComment => _listComment ?? <User>[];
+  List<Account> get listComment => _listComment ?? <Account>[];
 
-  List<User> get listRepost => _listRepost ?? <User>[];
+  List<Account> get listRepost => _listRepost ?? <Account>[];
 
   DateTime get createdAt => _createdAt ?? DateTime.now();
 
@@ -92,17 +90,17 @@ class PostModel {
         'imageUrl': _imageUrl,
         'listLike': _listLike != null
             ? _listLike!
-                .map((user) => UserModel.fromEntity(user).toJson())
+                .map((account) => AccountModel.fromEntity(account).toJson())
                 .toList()
             : [],
         'listComment': _listComment != null
             ? _listComment!
-                .map((user) => UserModel.fromEntity(user).toJson())
+                .map((account) => AccountModel.fromEntity(account).toJson())
                 .toList()
             : [],
         'listRepost': _listRepost != null
             ? _listRepost!
-                .map((user) => UserModel.fromEntity(user).toJson())
+                .map((account) => AccountModel.fromEntity(account).toJson())
                 .toList()
             : [],
       };

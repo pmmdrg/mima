@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
-import 'package:mima_flutter/domain/entities/user.dart';
 
 class Post extends Equatable {
   const Post({
@@ -20,9 +19,9 @@ class Post extends Equatable {
   final Account account;
   final String content;
   final String imageUrl;
-  final List<User> listLike;
-  final List<User> listComment;
-  final List<User> listRepost;
+  final List<Account> listLike;
+  final List<Account> listComment;
+  final List<Account> listRepost;
   final DateTime createdAt;
 
   int get likeCount => listLike.length;

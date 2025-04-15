@@ -9,16 +9,16 @@ class ChatRepo {
 
   final ChatApiService _chatApiService;
 
-  Future<List<Account>> getChattedAccount(int page) async {
-    final List<AccountModel>? data =
+  Future<List<ChattedAccount>> getChattedAccount(int page) async {
+    final List<ChattedAccountModel>? data =
         await _chatApiService.getAllChattedAccounts(page);
 
     return data?.map((account) => account.toEntity()).toList() ?? [];
   }
 
-  Future<List<Message>> getChatHistory(int page, String withUserId) async {
+  Future<List<Message>> getChatHistory(int page, String roomId) async {
     final List<MessageModel>? data =
-        await _chatApiService.getChatHistory(page, withUserId);
+        await _chatApiService.getChatHistory(page, roomId);
 
     return data?.map((message) => message.toEntity()).toList() ?? [];
   }

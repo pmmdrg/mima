@@ -1,4 +1,6 @@
+import 'package:mima_flutter/data/models/message_model.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
+import 'package:mima_flutter/domain/entities/message.dart';
 
 class AccountModel {
   AccountModel(
@@ -62,5 +64,58 @@ class AccountModel {
         displayName: displayName,
         avatarUrl: avatarUrl,
         biography: biography,
+      );
+}
+
+class ChattedAccountModel {
+  ChattedAccountModel(
+    this._account,
+    this._lastMessage,
+  );
+
+  ChattedAccountModel.fromJson(Map<String, dynamic> json) {
+    _account = AccountModel.fromJson(json['account']).toEntity();
+    _lastMessage = MessageModel.fromJson(json['lastMessage']).toEntity();
+  }
+
+  ChattedAccountModel.fromEntity(ChattedAccount entity) {
+    _account = entity.account;
+    _lastMessage = entity.lastMessage;
+  }
+
+  Account? _account;
+  Message? _lastMessage;
+
+  Account get account =>
+      _account ??
+      const Account(
+        accountId: '',
+        userId: '',
+        avatarUrl: '',
+        biography: '',
+      );
+
+  Message get lastMessage =>
+      _lastMessage ??
+      Message(
+        roomId: '',
+        from: '',
+        to: '',
+        text: '',
+        createdAt: DateTime.now(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'account': _account == null
+            ? null
+            : AccountModel.fromEntity(_account!).toJson(),
+        'lastMessage': _lastMessage == null
+            ? null
+            : MessageModel.fromEntity(_lastMessage!).toJson(),
+      };
+
+  ChattedAccount toEntity() => ChattedAccount(
+        account: account,
+        lastMessage: lastMessage,
       );
 }

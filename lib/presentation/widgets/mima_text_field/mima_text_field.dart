@@ -5,6 +5,7 @@ import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 class MimaTextField extends StatefulWidget {
   const MimaTextField({
     super.key,
+    this.onChanged,
     this.controller,
     this.style,
     this.hintText,
@@ -21,6 +22,7 @@ class MimaTextField extends StatefulWidget {
     this.isDense,
   });
 
+  final void Function(String value)? onChanged;
   final TextStyle? style;
   final TextEditingController? controller;
   final String? hintText;
@@ -32,7 +34,6 @@ class MimaTextField extends StatefulWidget {
   final Widget? prefixIcon;
   final Widget? suffixIcon;
   final bool? obscureText;
-
   final int? maxLines;
   final int? minLines;
   final bool? isDense;
@@ -73,6 +74,7 @@ class _MimaTextFieldState extends State<MimaTextField> {
           borderRadius: widget.borderRadius?.r ?? BorderRadius.circular(12.r),
         ),
       ),
+      onChanged: widget.onChanged,
     );
   }
 }

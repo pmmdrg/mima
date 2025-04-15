@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
+import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
@@ -26,6 +27,27 @@ class InstantMessageScreen extends StatefulWidget {
 
 class _InstantMessageScreenState extends State<InstantMessageScreen>
     with AutomaticKeepAliveClientMixin {
+  void _handleTapUser(String roomId, String userId) {
+    SocketService().joinRoom(roomId);
+    context.push(
+      DetailChatScreen.pathName,
+      extra: {
+        'userId': userId,
+        'roomId': roomId,
+      },
+    );
+  }
+
+  String _createRoomId(String otherUserId) {
+    List<String> combineUserId = [SocketService().currentUserId, otherUserId];
+
+    combineUserId.sort();
+
+    final String roomId = combineUserId.join('_');
+
+    return roomId;
+  }
+
   @override
   bool get wantKeepAlive => true;
 
@@ -45,60 +67,91 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
       body: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 15.w),
-          child: BlocBuilder<ListAccountCubit, BaseState<List<Account>>>(
-              builder: (context, state) {
-            return Column(
-              children: [
-                MimaTextField(
-                  prefixIcon: Container(
-                    padding: EdgeInsets.only(
-                      top: 5.h,
-                      bottom: 5.h,
-                      left: 15.w,
-                      right: 5.w,
-                    ),
-                    child: MimaIcon(
-                      size: 24.0,
-                      svgIcon: AppIcons.getIcon(AppIcons.searchIcon),
-                    ),
+          child: Column(
+            children: [
+              MimaTextField(
+                prefixIcon: Container(
+                  padding: EdgeInsets.only(
+                    top: 5.h,
+                    bottom: 5.h,
+                    left: 15.w,
+                    right: 5.w,
                   ),
-                  hintText: AppStrings.search,
+                  child: MimaIcon(
+                    size: 24.0,
+                    svgIcon: AppIcons.getIcon(AppIcons.searchIcon),
+                  ),
                 ),
-                Container(
-                  margin: EdgeInsets.symmetric(vertical: 12.h),
-                  height: 75.h,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemBuilder: (context, index) {
-                      return GestureDetector(
-                        onTap: () => context.push(
-                          DetailChatScreen.pathName,
-                          extra: state.value[index].userId,
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 5.w),
-                          child: Column(
-                            spacing: 2.h,
-                            children: [
-                              MimaAvatar(
-                                size: 50.h,
-                                avatarUrl: state.value[index].avatarUrl,
-                              ),
-                              MimaText(
-                                text: state.value[index].displayName,
-                                style: context.appTextTheme.bodySmall,
-                              )
-                            ],
+                hintText: AppStrings.search,
+              ),
+              Container(
+                margin: EdgeInsets.symmetric(vertical: 12.h),
+                height: 75.h,
+                child: BlocBuilder<ListAccountCubit, BaseState<List<Account>>>(
+                  builder: (context, state) {
+                    return ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemBuilder: (context, index) {
+                        final String roomId =
+                            _createRoomId(state.value[index].userId);
+
+                        return GestureDetector(
+                          onTap: () =>
+                              _handleTapUser(roomId, state.value[index].userId),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 5.w),
+                            child: Column(
+                              spacing: 2.h,
+                              children: [
+                                MimaAvatar(
+                                  size: 50.h,
+                                  avatarUrl: state.value[index].avatarUrl,
+                                ),
+                                MimaText(
+                                  text: state.value[index].displayName,
+                                  style: context.appTextTheme.bodySmall,
+                                )
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                    itemCount: state.value.length,
-                  ),
+                        );
+                      },
+                      itemCount: state.value.length,
+                    );
+                  },
                 ),
-              ],
-            );
-          }),
+              ),
+              BlocBuilder<ListChattedAccountCubit,
+                  BaseState<List<ChattedAccount>>>(
+                builder: (context, state) {
+                  return Column(
+                    children: state.value
+                        .map((account) => GestureDetector(
+                              onTap: () => _handleTapUser(
+                                _createRoomId(account.account.userId),
+                                account.account.userId,
+                              ),
+                              child: Row(
+                                children: [
+                                  MimaAvatar(
+                                    avatarUrl: account.account.avatarUrl,
+                                  ),
+                                  Column(
+                                    children: [
+                                      MimaText(
+                                          text: account.account.displayName),
+                                      MimaText(text: account.lastMessage.text),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ))
+                        .toList(),
+                  );
+                },
+              )
+            ],
+          ),
         ),
       ),
     );

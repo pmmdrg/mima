@@ -4,19 +4,18 @@ import 'package:mima_flutter/data/models/account_model.dart';
 import 'package:mima_flutter/data/models/message_model.dart';
 
 class ChatApiService extends BaseApiService {
-  Future<List<AccountModel>?> getAllChattedAccounts(int page) async {
+  Future<List<ChattedAccountModel>?> getAllChattedAccounts(int page) async {
     return await get(
       endpoint: '${ApiEndpoint.chat}/users?page=$page',
       fromJson: (json) => (json['data'] as List)
-          .map((element) => AccountModel.fromJson(element))
+          .map((element) => ChattedAccountModel.fromJson(element))
           .toList(),
     );
   }
 
-  Future<List<MessageModel>?> getChatHistory(
-      int page, String withUserId) async {
+  Future<List<MessageModel>?> getChatHistory(int page, String roomId) async {
     return await get(
-      endpoint: '${ApiEndpoint.chat}/history?page=$page&with=$withUserId',
+      endpoint: '${ApiEndpoint.chat}/history/$roomId?page=$page',
       fromJson: (json) => (json['data'] as List)
           .map((element) => MessageModel.fromJson(element))
           .toList(),

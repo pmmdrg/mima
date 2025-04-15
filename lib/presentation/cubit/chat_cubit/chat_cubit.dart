@@ -1,3 +1,4 @@
+import 'package:mima_flutter/core/configs/socket_events.dart';
 import 'package:mima_flutter/core/mixins/cubit_mixin.dart';
 import 'package:mima_flutter/core/networks/services/chat_api_service.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
@@ -11,9 +12,7 @@ import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
 class ChatCubit extends BaseCubit<BaseState<List<Message>>>
     with ListCubitMixin<List<Message>> {
-  ChatCubit() : super(BaseState(value: [], status: StateStatus.initial)) {
-    _socketService.onReceiveMessage(_receiveMimaMessageHandler);
-  }
+  ChatCubit() : super(BaseState(value: [], status: StateStatus.initial));
 
   static final ChatRepo _chatRepo = ChatRepo(ChatApiService());
 
@@ -23,40 +22,91 @@ class ChatCubit extends BaseCubit<BaseState<List<Message>>>
   final List<Message> _messages = [];
   final SocketService _socketService = SocketService();
 
-  void sendMessage(
-      {required String to, String text = '', List<String> files = const []}) {
+  void sendMessage({
+    required String roomId,
+    required String to,
+    String text = '',
+    List<String> files = const [],
+  }) {
     safeEmit(state.copyWith(status: StateStatus.loading));
 
-    _socketService.sendMessage(to: to, text: text, files: files);
+    _socketService.sendMessage(
+      roomId: roomId,
+      to: to,
+      text: text,
+      files: files,
+    );
 
     final Message message = Message(
+      roomId: roomId,
       from: _socketService.currentUserId,
       to: to,
       text: text,
       files: files,
+      seenUsers: const [],
       createdAt: DateTime.now(),
     );
 
     _messages.add(message);
-    safeEmit(state.copyWith(newValue: _messages, status: StateStatus.success));
+
+    safeEmit(state.copyWith(
+      newValue: state.value..addAll(_messages),
+      status: StateStatus.success,
+    ));
   }
 
-  void _receiveMimaMessageHandler(dynamic data) {
+  void receiveMimaMessageHandler(dynamic data) {
     safeEmit(state.copyWith(status: StateStatus.loading));
 
     final Message message = MessageModel.fromJson(data).toEntity();
 
     _messages.add(message);
-    safeEmit(state.copyWith(newValue: _messages, status: StateStatus.success));
+    safeEmit(state.copyWith(
+      newValue: state.value..addAll(_messages),
+      status: StateStatus.success,
+    ));
   }
 
-  void getChatHistory({int page = 1, required String withUserId}) {
-    cubitHandler(_getChatHistoryUseCase.execute(page, withUserId));
+  void getChatHistory({int page = 1, required String roomId}) {
+    cubitHandler(_getChatHistoryUseCase.execute(page, roomId));
   }
 }
 
-class ListChattedAccountCubit extends BaseCubit<BaseState<List<Account>>>
-    with ListCubitMixin<List<Account>> {
+class SocketEventCubit extends BaseCubit<BaseState<Map<String, String>>> {
+  SocketEventCubit() : super(BaseState(value: {}));
+
+  void partnerTextingMessageHandler(dynamic data) {
+    safeEmit(state.copyWith(status: StateStatus.loading));
+
+    final Map<String, String> fromPartner = {
+      'fromPartner': data['from'] ?? '',
+      'event': SocketEvents.partnerTextingMessage,
+    };
+
+    safeEmit(state.copyWith(
+      newValue: state.value..addAll(fromPartner),
+      status: StateStatus.success,
+    ));
+  }
+
+  void partnerSeenMessageHandler(dynamic data) {
+    safeEmit(state.copyWith(status: StateStatus.loading));
+
+    final Map<String, String> seenInfo = {
+      'fromPartner': data['from'] ?? '',
+      'messageId': data['messageId'] ?? '',
+      'event': SocketEvents.partnerSeenMessage,
+    };
+
+    safeEmit(state.copyWith(
+      newValue: state.value..addAll(seenInfo),
+      status: StateStatus.success,
+    ));
+  }
+}
+
+class ListChattedAccountCubit extends BaseCubit<BaseState<List<ChattedAccount>>>
+    with CubitMixin<List<ChattedAccount>> {
   ListChattedAccountCubit()
       : super(BaseState(
           value: [],

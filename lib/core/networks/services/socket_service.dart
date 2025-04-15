@@ -1,5 +1,6 @@
 import 'package:mima_flutter/core/configs/env_configs.dart';
 import 'package:mima_flutter/core/configs/socket_events.dart';
+import 'package:mima_flutter/presentation/cubit/chat_cubit/chat_cubit.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
 class SocketService {
@@ -11,12 +12,16 @@ class SocketService {
 
   late Socket _socket;
   late String? _currentUserId;
+  late ChatCubit _chatCubit;
+  late SocketEventCubit _socketEventCubit;
 
   Socket get socket => _socket;
 
   String get currentUserId => _currentUserId ?? '';
 
-  void connectSocket(String accessToken, [String? currentUserId]) {
+  void connectSocket(String accessToken, [String? userId]) {
+    _chatCubit = ChatCubit();
+    _socketEventCubit = SocketEventCubit();
     _socket = io(
       EnvConfigs.apiUrl,
       OptionBuilder()
@@ -25,10 +30,16 @@ class SocketService {
           .setQuery({'token': 'Bearer $accessToken'})
           .build(),
     );
-    _currentUserId = currentUserId ?? this.currentUserId;
+    _currentUserId = userId ?? _currentUserId;
 
     _socket.connect();
-    _socket.onConnect((_) => print('Socket Connected'));
+    _socket.onConnect((_) {
+      print('Socket Connected');
+
+      onReceiveMessage();
+      onPartnerTextingMessage();
+      onPartnerSeenMessage();
+    });
     _socket.onDisconnect((_) => print('Socket Disconnected'));
   }
 
@@ -37,17 +48,22 @@ class SocketService {
       disconnectSocket();
     }
 
-    _socket.dispose();
     connectSocket(accessToken, currentUserId);
   }
 
   void disconnectSocket() {
     _socket.disconnect();
+    _socket.dispose();
   }
 
-  void sendMessage(
-      {required String to, String text = '', List<String> files = const []}) {
+  void sendMessage({
+    required String roomId,
+    required String to,
+    String text = '',
+    List<String> files = const [],
+  }) {
     final Map<String, dynamic> data = {
+      'roomId': roomId,
       'from': _currentUserId,
       'to': to,
       'text': text,
@@ -57,7 +73,50 @@ class SocketService {
     _socket.emit(SocketEvents.sendMimaMessage, data);
   }
 
-  void onReceiveMessage(Function(dynamic) handler) {
-    _socket.on(SocketEvents.receiveMimaMessage, handler);
+  void onReceiveMessage() {
+    _socket.on(SocketEvents.receiveMimaMessage, (data) {
+      _chatCubit.receiveMimaMessageHandler(data);
+    });
+  }
+
+  void joinRoom(String roomId) {
+    _socket.emit(SocketEvents.joinMimaRoom, {
+      'roomId': roomId,
+      'joinedUser': _currentUserId,
+    });
+  }
+
+  void leaveRoom(String roomId) {
+    _socket.emit(SocketEvents.leaveMimaRoom, {
+      'roomId': roomId,
+      'leftUser': _currentUserId,
+    });
+  }
+
+  void textingMessage(String roomId, String textingUser) {
+    _socket.emit(SocketEvents.textingMessage, {
+      'roomId': roomId,
+      'textingUser': textingUser,
+    });
+  }
+
+  void onPartnerTextingMessage() {
+    _socket.on(SocketEvents.partnerTextingMessage, (data) {
+      _socketEventCubit.partnerTextingMessageHandler(data);
+    });
+  }
+
+  void seenMessage(String roomId, String messageId, String seenUser) {
+    _socket.emit(SocketEvents.seenMimaMessage, {
+      'roomId': roomId,
+      'messageId': messageId,
+      'seenUser': seenUser,
+    });
+  }
+
+  void onPartnerSeenMessage() {
+    _socket.on(SocketEvents.partnerSeenMessage, (data) {
+      _socketEventCubit.partnerSeenMessageHandler(data);
+    });
   }
 }

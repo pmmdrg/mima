@@ -7,7 +7,7 @@ class GetChattedAccountUseCase {
 
   final ChatRepo _chatRepo;
 
-  Future<List<Account>> execute(int page) async {
+  Future<List<ChattedAccount>> execute(int page) async {
     return await _chatRepo.getChattedAccount(page);
   }
 }
@@ -17,7 +17,7 @@ class GetChatHistoryUseCase {
 
   final ChatRepo _chatRepo;
 
-  Future<List<Message>> execute(int page, String withUserId) async {
-    return await _chatRepo.getChatHistory(page, withUserId);
+  Future<List<Message>> execute(int page, String roomId) async {
+    return await _chatRepo.getChatHistory(page, roomId);
   }
 }

@@ -135,16 +135,30 @@ class Routes {
           ),
         ),
         GoRoute(
-            path: DetailChatScreen.pathName,
-            builder: (context, state) {
-              final String userId =
-                  state.extra != null ? state.extra.toString() : '';
+          path: DetailChatScreen.pathName,
+          builder: (context, state) {
+            final bool isNonNullableMap =
+                state.extra != null && state.extra is Map<String, String>;
+            final String userId = isNonNullableMap
+                ? (state.extra as Map<String, String>)['userId'].toString()
+                : '';
+            final String roomId = isNonNullableMap
+                ? (state.extra as Map<String, String>)['roomId'].toString()
+                : '';
 
-              return MultiBlocProvider(providers: [
+            return MultiBlocProvider(
+              providers: [
                 BlocProvider(create: (_) => ChatCubit()),
                 BlocProvider(create: (_) => AccountCubit()),
-              ], child: DetailChatScreen(withUserId: userId));
-            }),
+                BlocProvider(create: (_) => SocketEventCubit()),
+              ],
+              child: DetailChatScreen(
+                withUserId: userId,
+                roomId: roomId,
+              ),
+            );
+          },
+        ),
       ],
     );
   }

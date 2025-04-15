@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,6 +8,7 @@ import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
+import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/message.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
@@ -20,9 +23,11 @@ import 'package:mima_flutter/presentation/widgets/mima_text_field/mima_text_fiel
 class DetailChatScreen extends StatefulWidget {
   static const String pathName = '/detail_chat';
 
-  const DetailChatScreen({super.key, required this.withUserId});
+  const DetailChatScreen(
+      {super.key, required this.withUserId, required this.roomId});
 
   final String withUserId;
+  final String roomId;
 
   @override
   State<DetailChatScreen> createState() => _DetailChatScreenState();
@@ -31,6 +36,94 @@ class DetailChatScreen extends StatefulWidget {
 class _DetailChatScreenState extends State<DetailChatScreen> {
   final double _appbarHeight = 100.h;
   late TextEditingController _messageController;
+  Timer? _typingTimer;
+
+  void _onTextChanged(String value) {
+    if (_typingTimer?.isActive ?? false) _typingTimer?.cancel();
+
+    _typingTimer = Timer(const Duration(milliseconds: 200), () {
+      if (value.isNotEmpty) {
+        SocketService().textingMessage(
+          widget.roomId,
+          SocketService().currentUserId,
+        );
+      }
+    });
+  }
+
+  BorderRadius _getBorderRadius(List<Message> listMessage, int index) {
+    BorderRadius borderRadius = BorderRadius.circular(10.r);
+
+    if (listMessage[index].from == widget.withUserId) {
+      borderRadius = borderRadius.copyWith(
+        topLeft: Radius.circular(2.r),
+        bottomLeft: Radius.circular(2.r),
+      );
+
+      if (index == listMessage.length - 1) {
+        borderRadius = borderRadius.copyWith(
+          topLeft: Radius.circular(10.r),
+        );
+      } else if (index == 0) {
+        borderRadius = borderRadius.copyWith(
+          bottomLeft: Radius.circular(10.r),
+        );
+      } else if (index < listMessage.length - 1 &&
+          listMessage[index + 1].from != widget.withUserId &&
+          index > 0 &&
+          listMessage[index - 1].from != widget.withUserId) {
+        return borderRadius.copyWith(
+          topLeft: Radius.circular(10.r),
+          bottomLeft: Radius.circular(10.r),
+        );
+      } else if (index < listMessage.length - 1 &&
+          listMessage[index + 1].from != widget.withUserId) {
+        return borderRadius.copyWith(
+          topLeft: Radius.circular(10.r),
+        );
+      } else if (index > 0 &&
+          listMessage[index - 1].from != widget.withUserId) {
+        return borderRadius.copyWith(
+          bottomLeft: Radius.circular(10.r),
+        );
+      }
+    } else {
+      borderRadius = borderRadius.copyWith(
+        topRight: Radius.circular(2.r),
+        bottomRight: Radius.circular(2.r),
+      );
+
+      if (index == listMessage.length - 1) {
+        borderRadius = borderRadius.copyWith(
+          topRight: Radius.circular(10.r),
+        );
+      } else if (index == 0) {
+        borderRadius = borderRadius.copyWith(
+          bottomRight: Radius.circular(10.r),
+        );
+      } else if (index < listMessage.length - 1 &&
+          listMessage[index + 1].from == widget.withUserId &&
+          index > 0 &&
+          listMessage[index - 1].from == widget.withUserId) {
+        borderRadius = borderRadius.copyWith(
+          topRight: Radius.circular(10.r),
+          bottomRight: Radius.circular(10.r),
+        );
+      } else if (index < listMessage.length - 1 &&
+          listMessage[index + 1].from == widget.withUserId) {
+        borderRadius = borderRadius.copyWith(
+          topRight: Radius.circular(10.r),
+        );
+      } else if (index > 0 &&
+          listMessage[index - 1].from == widget.withUserId) {
+        borderRadius = borderRadius.copyWith(
+          bottomRight: Radius.circular(10.r),
+        );
+      }
+    }
+
+    return borderRadius;
+  }
 
   @override
   void initState() {
@@ -38,8 +131,14 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
 
     _messageController = TextEditingController();
 
-    context.read<ChatCubit>().getChatHistory(withUserId: widget.withUserId);
+    context.read<ChatCubit>().getChatHistory(roomId: widget.roomId);
     context.read<AccountCubit>().getAccountByUserId(widget.withUserId);
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
   }
 
   @override
@@ -62,7 +161,11 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
               spacing: 10.w,
               children: [
                 MimaIconButton(
-                  onPressed: () => context.pop(),
+                  onPressed: () {
+                    SocketService().leaveRoom(widget.roomId);
+
+                    context.pop();
+                  },
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.backIcon),
                   ),
@@ -88,7 +191,10 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
                   ),
                 ),
                 MimaIconButton(
-                  onPressed: () => context.pop(),
+                  onPressed: () {
+                    SocketService().leaveRoom(widget.roomId);
+                    context.pop();
+                  },
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.optionIcon),
                   ),
@@ -112,24 +218,43 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
                     reverse: true,
                     itemBuilder: (context, index) {
                       return Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment:
-                            reversedListMessage[index].from == widget.withUserId
-                                ? CrossAxisAlignment.end
-                                : CrossAxisAlignment.start,
+                        spacing: 10.w,
+                        mainAxisAlignment:
+                            reversedListMessage[index].from != widget.withUserId
+                                ? MainAxisAlignment.end
+                                : MainAxisAlignment.start,
                         children: [
                           Container(
-                            margin: EdgeInsets.symmetric(vertical: 2.h),
+                            margin: EdgeInsets.symmetric(vertical: 1.h),
                             padding: EdgeInsets.symmetric(
-                                vertical: 5.w, horizontal: 5.h),
-                            decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: context.secondary,
-                                  width: 1.0,
-                                ),
-                                borderRadius: BorderRadius.circular(5.r)),
-                            child:
-                                MimaText(text: reversedListMessage[index].text),
+                              vertical: 5.w,
+                              horizontal: 8.h,
+                            ),
+                            decoration: reversedListMessage[index].from ==
+                                    widget.withUserId
+                                ? BoxDecoration(
+                                    color: context.primary,
+                                    border: Border.all(
+                                      color: context.secondary,
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: _getBorderRadius(
+                                        reversedListMessage, index),
+                                  )
+                                : BoxDecoration(
+                                    color: context.secondary,
+                                    borderRadius: _getBorderRadius(
+                                        reversedListMessage, index),
+                                  ),
+                            child: MimaText(
+                              text: reversedListMessage[index].text,
+                              style: context.appTextTheme.bodySmall?.copyWith(
+                                color: reversedListMessage[index].from ==
+                                        widget.withUserId
+                                    ? context.secondary
+                                    : context.primary,
+                              ),
+                            ),
                           ),
                         ],
                       );
@@ -178,16 +303,23 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
                         minLines: 1,
                         maxLines: 5,
                         contentPadding: EdgeInsets.symmetric(
-                            horizontal: 12.w, vertical: 7.h),
+                          horizontal: 12.w,
+                          vertical: 7.h,
+                        ),
+                        onChanged: _onTextChanged,
                       ),
                     ),
                     MimaIconButton(
                       onPressed: () {
-                        context.read<ChatCubit>().sendMessage(
-                            to: widget.withUserId,
-                            text: _messageController.text);
+                        if (_messageController.text.isNotEmpty) {
+                          context.read<ChatCubit>().sendMessage(
+                                roomId: widget.roomId,
+                                to: widget.withUserId,
+                                text: _messageController.text,
+                              );
 
-                        _messageController.clear();
+                          _messageController.clear();
+                        }
                       },
                       icon: MimaIcon(
                         svgIcon: AppIcons.getIcon(AppIcons.sendIcon),
