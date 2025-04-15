@@ -21,6 +21,12 @@ pub_get:
 pod_install:
 	cd ios && pod install && cd ..
 
+pro_distribution:
+	firebase appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk \
+	--app 1:261545313312:android:d6cf7658e432733998e845 \
+	--testers "pmmdrg2605@gmail.com" \
+	--release-notes ""
+
 clean:
 	$(FLUTTER) clean && rm -rf pubspec.lock
 	cd ios && pod deintegrate && rm -rf ~/Library/Developer/Xcode/DerivedData
