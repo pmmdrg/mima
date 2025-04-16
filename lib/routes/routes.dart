@@ -120,7 +120,10 @@ class Routes {
             ),
             GoRoute(
               path: ContactScreen.pathName,
-              builder: (_, __) => const ContactScreen(),
+              builder: (_, __) => BlocProvider(
+                create: (_) => ListAccountCubit(),
+                child: const ContactScreen(),
+              ),
             ),
           ],
         ),

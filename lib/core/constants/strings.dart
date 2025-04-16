@@ -27,6 +27,7 @@ class AppStrings {
   static final String follow = 'follow'.tr();
   static final String follower = 'follower'.tr();
   static final String following = 'following'.tr();
+  static final String contact = 'contact'.tr();
 
   static String second(int second) => 'second'.plural(second);
   static String minute(int minute) => 'minute'.plural(minute);

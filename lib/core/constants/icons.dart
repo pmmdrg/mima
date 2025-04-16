@@ -24,6 +24,7 @@ class AppIcons {
   static const String informationIcon = 'information';
   static const String photoIcon = 'photo';
   static const String sendIcon = 'send';
+  static const String fireIcon = 'fire';
 
   static String getIcon(String icon) => '$_basePath$icon.svg';
 }

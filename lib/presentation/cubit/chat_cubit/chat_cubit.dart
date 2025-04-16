@@ -19,7 +19,6 @@ class ChatCubit extends BaseCubit<BaseState<List<Message>>>
   final GetChatHistoryUseCase _getChatHistoryUseCase =
       GetChatHistoryUseCase(_chatRepo);
 
-  final List<Message> _messages = [];
   final SocketService _socketService = SocketService();
 
   void sendMessage({
@@ -28,6 +27,8 @@ class ChatCubit extends BaseCubit<BaseState<List<Message>>>
     String text = '',
     List<String> files = const [],
   }) {
+    final List<Message> messages = [];
+
     safeEmit(state.copyWith(status: StateStatus.loading));
 
     _socketService.sendMessage(
@@ -47,22 +48,24 @@ class ChatCubit extends BaseCubit<BaseState<List<Message>>>
       createdAt: DateTime.now(),
     );
 
-    _messages.add(message);
+    messages.add(message);
 
     safeEmit(state.copyWith(
-      newValue: state.value..addAll(_messages),
+      newValue: state.value..addAll(messages),
       status: StateStatus.success,
     ));
   }
 
   void receiveMimaMessageHandler(dynamic data) {
+    final List<Message> messages = [];
+
     safeEmit(state.copyWith(status: StateStatus.loading));
 
     final Message message = MessageModel.fromJson(data).toEntity();
 
-    _messages.add(message);
+    messages.add(message);
     safeEmit(state.copyWith(
-      newValue: state.value..addAll(_messages),
+      newValue: state.value..addAll(messages),
       status: StateStatus.success,
     ));
   }
@@ -106,7 +109,7 @@ class SocketEventCubit extends BaseCubit<BaseState<Map<String, String>>> {
 }
 
 class ListChattedAccountCubit extends BaseCubit<BaseState<List<ChattedAccount>>>
-    with CubitMixin<List<ChattedAccount>> {
+    with ListCubitMixin<List<ChattedAccount>> {
   ListChattedAccountCubit()
       : super(BaseState(
           value: [],

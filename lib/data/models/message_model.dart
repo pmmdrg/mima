@@ -2,6 +2,7 @@ import 'package:mima_flutter/domain/entities/message.dart';
 
 class MessageModel {
   MessageModel(
+    this._id,
     this._roomId,
     this._from,
     this._to,
@@ -12,6 +13,7 @@ class MessageModel {
   );
 
   MessageModel.fromJson(Map<String, dynamic> json) {
+    _id = json['_id'] ?? '';
     _roomId = json['roomId'] ?? '';
     _from = json['from'] ?? '';
     _to = json['to'] ?? '';
@@ -28,6 +30,7 @@ class MessageModel {
   }
 
   MessageModel.fromEntity(Message entity) {
+    _id = entity.id;
     _seenUsers = entity.seenUsers;
     _from = entity.from;
     _to = entity.to;
@@ -37,6 +40,7 @@ class MessageModel {
     _createdAt = entity.createdAt;
   }
 
+  String? _id;
   String? _roomId;
   String? _from;
   String? _to;
@@ -44,6 +48,8 @@ class MessageModel {
   List<String>? _files;
   List<String>? _seenUsers;
   DateTime? _createdAt;
+
+  String get id => _id ?? '';
 
   String get roomId => _roomId ?? '';
 
@@ -68,6 +74,7 @@ class MessageModel {
       };
 
   Message toEntity() => Message(
+        id: id,
         roomId: roomId,
         from: from,
         to: to,

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
-import 'package:mima_flutter/core/networks/services/socket_service.dart';
+import 'package:mima_flutter/core/extensions/date_time_extension.dart';
+import 'package:mima_flutter/core/mixins/chat_mixin.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/chat_cubit/chat_cubit.dart';
-import 'package:mima_flutter/presentation/screens/chat/detail_chat_screen/detail_chat_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_avatar/mima_avatar.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
@@ -26,28 +26,7 @@ class InstantMessageScreen extends StatefulWidget {
 }
 
 class _InstantMessageScreenState extends State<InstantMessageScreen>
-    with AutomaticKeepAliveClientMixin {
-  void _handleTapUser(String roomId, String userId) {
-    SocketService().joinRoom(roomId);
-    context.push(
-      DetailChatScreen.pathName,
-      extra: {
-        'userId': userId,
-        'roomId': roomId,
-      },
-    );
-  }
-
-  String _createRoomId(String otherUserId) {
-    List<String> combineUserId = [SocketService().currentUserId, otherUserId];
-
-    combineUserId.sort();
-
-    final String roomId = combineUserId.join('_');
-
-    return roomId;
-  }
-
+    with AutomaticKeepAliveClientMixin, ChatMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -56,12 +35,15 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
     super.initState();
 
     context.read<ListAccountCubit>().getAllAccount();
-    context.read<ListChattedAccountCubit>().getChattedAccount();
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
+
+    print('co rebuild');
+
+    context.read<ListChattedAccountCubit>().getChattedAccount();
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -93,24 +75,28 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                       scrollDirection: Axis.horizontal,
                       itemBuilder: (context, index) {
                         final String roomId =
-                            _createRoomId(state.value[index].userId);
+                            createRoomId(state.value[index].userId);
 
                         return GestureDetector(
-                          onTap: () =>
-                              _handleTapUser(roomId, state.value[index].userId),
+                          onTap: () => handleTapUser(
+                              context, roomId, state.value[index].userId),
                           child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 5.w),
                             child: Column(
                               spacing: 2.h,
                               children: [
                                 MimaAvatar(
-                                  size: 50.h,
+                                  size: 50,
                                   avatarUrl: state.value[index].avatarUrl,
                                 ),
-                                MimaText(
-                                  text: state.value[index].displayName,
-                                  style: context.appTextTheme.bodySmall,
-                                )
+                                SizedBox(
+                                  width: 60.w,
+                                  child: MimaText(
+                                    text: state.value[index].displayName,
+                                    style: context.appTextTheme.bodySmall,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -125,23 +111,65 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                   BaseState<List<ChattedAccount>>>(
                 builder: (context, state) {
                   return Column(
+                    spacing: 15.h,
                     children: state.value
                         .map((account) => GestureDetector(
-                              onTap: () => _handleTapUser(
-                                _createRoomId(account.account.userId),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => handleTapUser(
+                                context,
+                                createRoomId(account.account.userId),
                                 account.account.userId,
                               ),
                               child: Row(
+                                spacing: 10.w,
                                 children: [
                                   MimaAvatar(
                                     avatarUrl: account.account.avatarUrl,
                                   ),
-                                  Column(
-                                    children: [
-                                      MimaText(
-                                          text: account.account.displayName),
-                                      MimaText(text: account.lastMessage.text),
-                                    ],
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        MimaText(
+                                          text: account.account.displayName,
+                                          style: context.appTextTheme.bodyMedium
+                                              ?.copyWith(
+                                                  fontWeight: FontWeight.w600),
+                                        ),
+                                        MimaText(
+                                          text: account.lastMessage.text,
+                                          style: account.lastMessage.seenUsers
+                                                  .contains(context
+                                                      .read<AuthCubit>()
+                                                      .state
+                                                      .value
+                                                      .userId)
+                                              ? context.appTextTheme.bodySmall
+                                              : context.appTextTheme.bodySmall
+                                                  ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w600),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  account.lastMessage.seenUsers.contains(context
+                                          .read<AuthCubit>()
+                                          .state
+                                          .value
+                                          .userId)
+                                      ? const SizedBox()
+                                      : MimaIcon(
+                                          size: 20.0,
+                                          svgIcon: AppIcons.getIcon(
+                                              AppIcons.fireIcon),
+                                        ),
+                                  MimaText(
+                                    text: account.lastMessage.createdAt
+                                        .formatMessageTime(),
+                                    style: context.appTextTheme.bodySmall,
                                   ),
                                 ],
                               ),

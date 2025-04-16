@@ -98,6 +98,7 @@ class ChattedAccountModel {
   Message get lastMessage =>
       _lastMessage ??
       Message(
+        id: '',
         roomId: '',
         from: '',
         to: '',

@@ -13,6 +13,7 @@ class SocketService {
   late Socket _socket;
   late String? _currentUserId;
   late ChatCubit _chatCubit;
+  late ListChattedAccountCubit _listChattedAccountCubit;
   late SocketEventCubit _socketEventCubit;
 
   Socket get socket => _socket;
@@ -21,11 +22,13 @@ class SocketService {
 
   void connectSocket(String accessToken, [String? userId]) {
     _chatCubit = ChatCubit();
+    _listChattedAccountCubit = ListChattedAccountCubit();
     _socketEventCubit = SocketEventCubit();
     _socket = io(
       EnvConfigs.apiUrl,
       OptionBuilder()
           .setTransports(['websocket'])
+          .enableForceNew()
           .disableAutoConnect()
           .setQuery({'token': 'Bearer $accessToken'})
           .build(),
@@ -48,12 +51,15 @@ class SocketService {
       disconnectSocket();
     }
 
+    _socket.dispose();
+
     connectSocket(accessToken, currentUserId);
   }
 
   void disconnectSocket() {
     _socket.disconnect();
-    _socket.dispose();
+    _socket.destroy();
+    _socket.close();
   }
 
   void sendMessage({
@@ -71,11 +77,13 @@ class SocketService {
     };
 
     _socket.emit(SocketEvents.sendMimaMessage, data);
+    _listChattedAccountCubit.getChattedAccount();
   }
 
   void onReceiveMessage() {
     _socket.on(SocketEvents.receiveMimaMessage, (data) {
       _chatCubit.receiveMimaMessageHandler(data);
+      _listChattedAccountCubit.getChattedAccount();
     });
   }
 

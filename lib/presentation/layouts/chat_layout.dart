@@ -47,7 +47,9 @@ class _ChatLayoutState extends State<ChatLayout> {
                 bottom: 8.h,
                 left: 16.w,
                 child: MimaText(
-                  text: AppStrings.instantMessage,
+                  text: isInstantMessageRoute
+                      ? AppStrings.instantMessage
+                      : AppStrings.contact,
                   style: context.appTextTheme.headlineMedium,
                 ),
               ),

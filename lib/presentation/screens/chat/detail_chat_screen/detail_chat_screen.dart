@@ -8,6 +8,7 @@ import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
+import 'package:mima_flutter/core/extensions/date_time_extension.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/message.dart';
@@ -35,6 +36,7 @@ class DetailChatScreen extends StatefulWidget {
 
 class _DetailChatScreenState extends State<DetailChatScreen> {
   final double _appbarHeight = 100.h;
+  late ScrollController _scrollController;
   late TextEditingController _messageController;
   Timer? _typingTimer;
 
@@ -125,11 +127,16 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
     return borderRadius;
   }
 
+  void _onScroll() {}
+
   @override
   void initState() {
     super.initState();
 
     _messageController = TextEditingController();
+    _scrollController = ScrollController();
+
+    _scrollController.addListener(_onScroll);
 
     context.read<ChatCubit>().getChatHistory(roomId: widget.roomId);
     context.read<AccountCubit>().getAccountByUserId(widget.withUserId);
@@ -138,6 +145,7 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
   @override
   void dispose() {
     _messageController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -217,46 +225,58 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
                   child: ListView.builder(
                     reverse: true,
                     itemBuilder: (context, index) {
+                      final List<Widget> rowItems = [
+                        Container(
+                          margin: EdgeInsets.symmetric(vertical: 1.h),
+                          padding: EdgeInsets.symmetric(
+                            vertical: 5.w,
+                            horizontal: 8.h,
+                          ),
+                          decoration: reversedListMessage[index].from ==
+                                  widget.withUserId
+                              ? BoxDecoration(
+                                  color: context.primary,
+                                  border: Border.all(
+                                    color: context.secondary,
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: _getBorderRadius(
+                                      reversedListMessage, index),
+                                )
+                              : BoxDecoration(
+                                  color: context.secondary,
+                                  borderRadius: _getBorderRadius(
+                                      reversedListMessage, index),
+                                ),
+                          child: MimaText(
+                            text: reversedListMessage[index].text,
+                            style: context.appTextTheme.bodySmall?.copyWith(
+                              color: reversedListMessage[index].from ==
+                                      widget.withUserId
+                                  ? context.secondary
+                                  : context.primary,
+                            ),
+                          ),
+                        ),
+                        MimaText(
+                          text: reversedListMessage[index]
+                              .createdAt
+                              .formatMessageTime(),
+                          style: context.appTextTheme.labelSmall
+                              ?.copyWith(color: AppColor.grey),
+                        ),
+                      ];
+
                       return Row(
                         spacing: 10.w,
                         mainAxisAlignment:
                             reversedListMessage[index].from != widget.withUserId
                                 ? MainAxisAlignment.end
                                 : MainAxisAlignment.start,
-                        children: [
-                          Container(
-                            margin: EdgeInsets.symmetric(vertical: 1.h),
-                            padding: EdgeInsets.symmetric(
-                              vertical: 5.w,
-                              horizontal: 8.h,
-                            ),
-                            decoration: reversedListMessage[index].from ==
-                                    widget.withUserId
-                                ? BoxDecoration(
-                                    color: context.primary,
-                                    border: Border.all(
-                                      color: context.secondary,
-                                      width: 1.0,
-                                    ),
-                                    borderRadius: _getBorderRadius(
-                                        reversedListMessage, index),
-                                  )
-                                : BoxDecoration(
-                                    color: context.secondary,
-                                    borderRadius: _getBorderRadius(
-                                        reversedListMessage, index),
-                                  ),
-                            child: MimaText(
-                              text: reversedListMessage[index].text,
-                              style: context.appTextTheme.bodySmall?.copyWith(
-                                color: reversedListMessage[index].from ==
-                                        widget.withUserId
-                                    ? context.secondary
-                                    : context.primary,
-                              ),
-                            ),
-                          ),
-                        ],
+                        children:
+                            reversedListMessage[index].from != widget.withUserId
+                                ? rowItems.reversed.toList()
+                                : rowItems,
                       );
                     },
                     itemCount: state.value.length,

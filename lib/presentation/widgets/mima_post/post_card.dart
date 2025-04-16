@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/hero_tags.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
-import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/core/extensions/date_time_extension.dart';
 import 'package:mima_flutter/domain/entities/post.dart';
@@ -25,7 +24,6 @@ class PostCard extends StatefulWidget {
 
 class _PostCardState extends State<PostCard> {
   late Post _postInfo;
-  late String _postedTimeAgo;
 
   @override
   void initState() {
@@ -36,22 +34,6 @@ class _PostCardState extends State<PostCard> {
 
   @override
   Widget build(BuildContext context) {
-    final Duration difference = DateTime.now().difference(_postInfo.createdAt);
-
-    if (difference.inSeconds == 0) {
-      _postedTimeAgo = AppStrings.now;
-    } else if (difference.inSeconds < 60) {
-      _postedTimeAgo = AppStrings.second(difference.inSeconds);
-    } else if (difference.inMinutes < 60) {
-      _postedTimeAgo = AppStrings.minute(difference.inMinutes);
-    } else if (difference.inHours < 24) {
-      _postedTimeAgo = AppStrings.hour(difference.inHours);
-    } else if (difference.inDays < 10) {
-      _postedTimeAgo = AppStrings.day(difference.inDays);
-    } else {
-      _postedTimeAgo = _postInfo.createdAt.formatWithTime();
-    }
-
     return Container(
       constraints: BoxConstraints(maxHeight: context.screenHeight / 1.2),
       width: context.screenWidth - 24.w,
@@ -108,7 +90,8 @@ class _PostCardState extends State<PostCard> {
                     ),
                     Expanded(
                       child: MimaText(
-                        text: _postedTimeAgo,
+                        text: _postInfo.createdAt
+                            .formatDifference(DateTime.now()),
                         textAlign: TextAlign.end,
                         style: context.appTextTheme.labelSmall
                             ?.copyWith(color: AppColor.grey),

@@ -36,9 +36,11 @@ class ListAccountCubit extends BaseCubit<BaseState<List<Account>>>
     with ListCubitMixin<List<Account>> {
   ListAccountCubit() : super(BaseState(value: [], status: StateStatus.initial));
 
-  AccountRepo accountRepo = AccountRepo(AccountApiService());
+  static final AccountRepo _accountRepo = AccountRepo(AccountApiService());
+
+  final GetAccountUseCase _getAccountUseCase = GetAccountUseCase(_accountRepo);
 
   void getAllAccount({int page = 1}) {
-    cubitHandler(accountRepo.getAll(page));
+    cubitHandler(_getAccountUseCase.execute(page));
   }
 }

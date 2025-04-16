@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 class Message extends Equatable {
   const Message({
+    this.id,
     required this.roomId,
     required this.from,
     required this.to,
@@ -11,6 +12,7 @@ class Message extends Equatable {
     required this.createdAt,
   });
 
+  final String? id;
   final String roomId;
   final String from;
   final String to;
@@ -21,5 +23,5 @@ class Message extends Equatable {
 
   @override
   List<Object?> get props =>
-      [roomId, from, to, text, files, seenUsers, createdAt];
+      [id, roomId, from, to, text, files, seenUsers, createdAt];
 }
