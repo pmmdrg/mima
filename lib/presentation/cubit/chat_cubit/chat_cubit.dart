@@ -4,7 +4,6 @@ import 'package:mima_flutter/core/networks/services/chat_api_service.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/data/models/message_model.dart';
 import 'package:mima_flutter/data/repositories/chat_repo.dart';
-import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/message.dart';
 import 'package:mima_flutter/domain/usecases/chat_usecase.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
@@ -51,7 +50,7 @@ class ChatCubit extends BaseCubit<BaseState<List<Message>>>
     messages.add(message);
 
     safeEmit(state.copyWith(
-      newValue: state.value..addAll(messages),
+      newValue: [...state.value, ...messages],
       status: StateStatus.success,
     ));
   }
@@ -65,7 +64,7 @@ class ChatCubit extends BaseCubit<BaseState<List<Message>>>
 
     messages.add(message);
     safeEmit(state.copyWith(
-      newValue: state.value..addAll(messages),
+      newValue: [...state.value, ...messages],
       status: StateStatus.success,
     ));
   }
@@ -87,7 +86,7 @@ class SocketEventCubit extends BaseCubit<BaseState<Map<String, String>>> {
     };
 
     safeEmit(state.copyWith(
-      newValue: state.value..addAll(fromPartner),
+      newValue: {...state.value, ...fromPartner},
       status: StateStatus.success,
     ));
   }
@@ -102,26 +101,8 @@ class SocketEventCubit extends BaseCubit<BaseState<Map<String, String>>> {
     };
 
     safeEmit(state.copyWith(
-      newValue: state.value..addAll(seenInfo),
+      newValue: {...state.value, ...seenInfo},
       status: StateStatus.success,
     ));
-  }
-}
-
-class ListChattedAccountCubit extends BaseCubit<BaseState<List<ChattedAccount>>>
-    with ListCubitMixin<List<ChattedAccount>> {
-  ListChattedAccountCubit()
-      : super(BaseState(
-          value: [],
-          status: StateStatus.initial,
-        ));
-
-  static final ChatRepo _chatRepo = ChatRepo(ChatApiService());
-
-  final GetChattedAccountUseCase _getChattedAccountUseCase =
-      GetChattedAccountUseCase(_chatRepo);
-
-  void getChattedAccount({int page = 1}) {
-    cubitHandler(_getChattedAccountUseCase.execute(page));
   }
 }

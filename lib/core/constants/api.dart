@@ -13,4 +13,5 @@ class ApiEndpoint {
   static const String post = '/posts';
   static const String account = '/accounts';
   static const String chat = '/chat';
+  static const String room = '/room';
 }

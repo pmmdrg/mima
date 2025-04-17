@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mima_flutter/core/configs/providers.dart';
 import 'package:mima_flutter/core/configs/themes.dart';
+import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/chat_cubit/chat_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
 import 'package:mima_flutter/routes/routes.dart';
 import 'package:provider/provider.dart';
 
@@ -15,23 +18,32 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  late final AuthCubit authCubit;
+  late final AuthCubit _authCubit;
   late final Routes _routes;
+  final ChatCubit _chatCubit = ChatCubit();
+  final ListRoomCubit _listRoomCubit = ListRoomCubit();
+  final SocketEventCubit _socketEventCubit = SocketEventCubit();
+  final SocketService _socketService = SocketService();
 
   @override
   void initState() {
     super.initState();
 
-    authCubit = AuthCubit();
-    _routes = Routes(authCubit);
+    _authCubit = AuthCubit();
+    _routes = Routes(_authCubit);
+    _socketService.setupCubit(
+      _chatCubit,
+      _listRoomCubit,
+      _socketEventCubit,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final ThemeProvider themeProvider = Provider.of<ThemeProvider>(context);
 
-    return BlocProvider(
-      create: (_) => authCubit,
+    return BlocProvider.value(
+      value: _authCubit,
       child: GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: MaterialApp.router(

@@ -1,0 +1,2 @@
+/Users/manpham/Project/mima-flutter/android/app/.cxx/RelWithDebInfo/4d6zn2m5/x86_64/CMakeFiles/edit_cache.dir
+/Users/manpham/Project/mima-flutter/android/app/.cxx/RelWithDebInfo/4d6zn2m5/x86_64/CMakeFiles/rebuild_cache.dir

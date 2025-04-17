@@ -17,10 +17,8 @@ extension DateTimeExtension on DateTime {
 
     if (difference.inHours < 24) {
       return '${localTime.hour.formatDateTimeUnit()}:${localTime.minute.formatDateTimeUnit()}';
-    } else if (difference.inDays < 8) {
-      return AppStrings.day(difference.inDays);
     } else {
-      return format();
+      return formatWithTime();
     }
   }
 

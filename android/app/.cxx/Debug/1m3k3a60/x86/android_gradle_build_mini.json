@@ -1,0 +1,20 @@
+{
+  "buildFiles": [
+    "/Users/manpham/fvm/versions/3.29.0/packages/flutter_tools/gradle/src/main/groovy/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/Users/manpham/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/Users/manpham/Project/mima-flutter/android/app/.cxx/Debug/1m3k3a60/x86",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/Users/manpham/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/Users/manpham/Project/mima-flutter/android/app/.cxx/Debug/1m3k3a60/x86",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {}
+}

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
-import 'package:mima_flutter/presentation/cubit/chat_cubit/chat_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/refresh_stream_cubit/refresh_stream_cubit.dart';
 import 'package:mima_flutter/presentation/layouts/chat_layout.dart';
@@ -112,7 +112,9 @@ class Routes {
               path: InstantMessageScreen.pathName,
               builder: (_, __) => MultiBlocProvider(
                 providers: [
-                  BlocProvider(create: (_) => ListChattedAccountCubit()),
+                  BlocProvider.value(
+                    value: SocketService().listRoomCubit,
+                  ),
                   BlocProvider(create: (_) => ListAccountCubit()),
                 ],
                 child: const InstantMessageScreen(),
@@ -151,9 +153,9 @@ class Routes {
 
             return MultiBlocProvider(
               providers: [
-                BlocProvider(create: (_) => ChatCubit()),
+                BlocProvider.value(value: SocketService().chatCubit),
                 BlocProvider(create: (_) => AccountCubit()),
-                BlocProvider(create: (_) => SocketEventCubit()),
+                BlocProvider.value(value: SocketService().socketEventCubit),
               ],
               child: DetailChatScreen(
                 withUserId: userId,

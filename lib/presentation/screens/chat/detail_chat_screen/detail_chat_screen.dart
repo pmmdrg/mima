@@ -62,15 +62,7 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
         bottomLeft: Radius.circular(2.r),
       );
 
-      if (index == listMessage.length - 1) {
-        borderRadius = borderRadius.copyWith(
-          topLeft: Radius.circular(10.r),
-        );
-      } else if (index == 0) {
-        borderRadius = borderRadius.copyWith(
-          bottomLeft: Radius.circular(10.r),
-        );
-      } else if (index < listMessage.length - 1 &&
+      if (index < listMessage.length - 1 &&
           listMessage[index + 1].from != widget.withUserId &&
           index > 0 &&
           listMessage[index - 1].from != widget.withUserId) {
@@ -89,21 +81,25 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
           bottomLeft: Radius.circular(10.r),
         );
       }
+
+      if (index == 0) {
+        borderRadius = borderRadius.copyWith(
+          bottomLeft: Radius.circular(10.r),
+        );
+      }
+
+      if (index == listMessage.length - 1) {
+        borderRadius = borderRadius.copyWith(
+          topLeft: Radius.circular(10.r),
+        );
+      }
     } else {
       borderRadius = borderRadius.copyWith(
         topRight: Radius.circular(2.r),
         bottomRight: Radius.circular(2.r),
       );
 
-      if (index == listMessage.length - 1) {
-        borderRadius = borderRadius.copyWith(
-          topRight: Radius.circular(10.r),
-        );
-      } else if (index == 0) {
-        borderRadius = borderRadius.copyWith(
-          bottomRight: Radius.circular(10.r),
-        );
-      } else if (index < listMessage.length - 1 &&
+      if (index < listMessage.length - 1 &&
           listMessage[index + 1].from == widget.withUserId &&
           index > 0 &&
           listMessage[index - 1].from == widget.withUserId) {
@@ -120,6 +116,18 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
           listMessage[index - 1].from == widget.withUserId) {
         borderRadius = borderRadius.copyWith(
           bottomRight: Radius.circular(10.r),
+        );
+      }
+
+      if (index == 0) {
+        borderRadius = borderRadius.copyWith(
+          bottomRight: Radius.circular(10.r),
+        );
+      }
+
+      if (index == listMessage.length - 1) {
+        borderRadius = borderRadius.copyWith(
+          topRight: Radius.circular(10.r),
         );
       }
     }
@@ -221,7 +229,7 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
             children: [
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(8.0),
+                  padding: EdgeInsets.only(left: 8.w, right: 8.w, bottom: 4.h),
                   child: ListView.builder(
                     reverse: true,
                     itemBuilder: (context, index) {

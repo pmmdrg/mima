@@ -1,0 +1,88 @@
+import 'package:mima_flutter/data/models/account_model.dart';
+import 'package:mima_flutter/domain/entities/account.dart';
+import 'package:mima_flutter/domain/entities/room.dart';
+
+class RoomModel {
+  RoomModel(
+    this._roomId,
+    this._roomName,
+    this._members,
+    this._type,
+    this._avatarUrl,
+    this._createdBy,
+    this._createdAt,
+  );
+
+  RoomModel.fromJson(Map<String, dynamic> json) {
+    _roomId = json['_id'] ?? '';
+    _roomName = json['roomName'] ?? '';
+    _members = json['memberIds']?.isNotEmpty
+        ? json['memberIds']
+            .map((member) => AccountModel.fromJson(member).toEntity())
+            .toList()
+        : <Account>[];
+    _type = json['type'] ?? '';
+    _avatarUrl = json['avatarUrl'] ?? '';
+    _createdBy = AccountModel.fromJson(json['createdBy']).toEntity();
+    _createdAt = json['createdAt'] != null
+        ? DateTime.tryParse(json['createdAt']) ?? DateTime.now()
+        : DateTime.now();
+  }
+
+  RoomModel.fromEntity(Room entity) {
+    _roomId = entity.roomId;
+    _roomName = entity.roomName;
+    _members = List<Account>.from(entity.members);
+    _type = entity.type;
+    _avatarUrl = entity.avatarUrl;
+    _createdBy = entity.createdBy;
+    _createdAt = entity.createdAt;
+  }
+
+  String? _roomId;
+  String? _roomName;
+  List<Account>? _members;
+  String? _type;
+  String? _avatarUrl;
+  Account? _createdBy;
+  DateTime? _createdAt;
+
+  String get roomId => _roomId ?? '';
+
+  String get roomName => _roomName ?? '';
+
+  List<Account> get members => _members ?? <Account>[];
+
+  String get type => _type ?? '';
+
+  String get avatarUrl => _avatarUrl ?? '';
+
+  Account get createdBy =>
+      _createdBy ??
+      const Account(accountId: '', userId: '', avatarUrl: '', biography: '');
+
+  DateTime get createdAt => _createdAt ?? DateTime.now();
+
+  Map<String, dynamic> toJson() => {
+        'roomName': _roomName,
+        'memberIds': _members != null
+            ? _members!
+                .map((account) => AccountModel.fromEntity(account).toJson())
+                .toList()
+            : [],
+        'type': _type,
+        'avatarUrl': _avatarUrl,
+        'imageUrl': _avatarUrl,
+        'createdBy': _createdBy?.userId,
+      };
+
+  Room toEntity() => Room(
+        roomId: roomId,
+        roomName: roomName,
+        members: members,
+        type: type,
+        avatarUrl: avatarUrl,
+        createdBy: createdBy,
+        createdAt: createdAt,
+      );
+}

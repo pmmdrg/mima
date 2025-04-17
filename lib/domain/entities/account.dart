@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:mima_flutter/domain/entities/message.dart';
 
 class Account extends Equatable {
   const Account({
@@ -27,17 +26,4 @@ class Account extends Equatable {
         avatarUrl,
         biography,
       ];
-}
-
-class ChattedAccount extends Equatable {
-  const ChattedAccount({
-    required this.account,
-    required this.lastMessage,
-  });
-
-  final Account account;
-  final Message lastMessage;
-
-  @override
-  List<Object?> get props => [account, lastMessage];
 }

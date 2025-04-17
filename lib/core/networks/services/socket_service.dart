@@ -1,6 +1,7 @@
 import 'package:mima_flutter/core/configs/env_configs.dart';
 import 'package:mima_flutter/core/configs/socket_events.dart';
 import 'package:mima_flutter/presentation/cubit/chat_cubit/chat_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
 class SocketService {
@@ -13,17 +14,30 @@ class SocketService {
   late Socket _socket;
   late String? _currentUserId;
   late ChatCubit _chatCubit;
-  late ListChattedAccountCubit _listChattedAccountCubit;
+  late ListRoomCubit _listRoomCubit;
   late SocketEventCubit _socketEventCubit;
 
   Socket get socket => _socket;
 
   String get currentUserId => _currentUserId ?? '';
 
+  ChatCubit get chatCubit => _chatCubit;
+
+  ListRoomCubit get listRoomCubit => _listRoomCubit;
+
+  SocketEventCubit get socketEventCubit => _socketEventCubit;
+
+  void setupCubit(
+    ChatCubit chatCubit,
+    ListRoomCubit listRoomCubit,
+    SocketEventCubit socketEventCubit,
+  ) {
+    _chatCubit = chatCubit;
+    _listRoomCubit = listRoomCubit;
+    _socketEventCubit = socketEventCubit;
+  }
+
   void connectSocket(String accessToken, [String? userId]) {
-    _chatCubit = ChatCubit();
-    _listChattedAccountCubit = ListChattedAccountCubit();
-    _socketEventCubit = SocketEventCubit();
     _socket = io(
       EnvConfigs.apiUrl,
       OptionBuilder()
@@ -38,6 +52,12 @@ class SocketService {
     _socket.connect();
     _socket.onConnect((_) {
       print('Socket Connected');
+
+      _listRoomCubit.getRoomByUserId(userId: currentUserId);
+
+      for (final room in _listRoomCubit.state.value) {
+        joinRoom(room.roomId);
+      }
 
       onReceiveMessage();
       onPartnerTextingMessage();
@@ -77,13 +97,13 @@ class SocketService {
     };
 
     _socket.emit(SocketEvents.sendMimaMessage, data);
-    _listChattedAccountCubit.getChattedAccount();
+    _listRoomCubit.getAllRoom();
   }
 
   void onReceiveMessage() {
     _socket.on(SocketEvents.receiveMimaMessage, (data) {
       _chatCubit.receiveMimaMessageHandler(data);
-      _listChattedAccountCubit.getChattedAccount();
+      _listRoomCubit.getAllRoom();
     });
   }
 

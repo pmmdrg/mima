@@ -1,0 +1,20 @@
+{
+  "buildFiles": [
+    "/Users/manpham/fvm/versions/3.29.2/packages/flutter_tools/gradle/src/main/groovy/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/Users/manpham/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/Users/manpham/Project/mima-flutter/android/app/.cxx/RelWithDebInfo/3q61z6o5/armeabi-v7a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/Users/manpham/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/Users/manpham/Project/mima-flutter/android/app/.cxx/RelWithDebInfo/3q61z6o5/armeabi-v7a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {}
+}

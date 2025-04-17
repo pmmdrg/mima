@@ -39,7 +39,7 @@ class _ContactScreenState extends State<ContactScreen> with ChatMixin {
                   children: state.value
                       .map((account) => GestureDetector(
                             behavior: HitTestBehavior.opaque,
-                            onTap: () => handleTapUser(
+                            onTap: () => handleTapRoom(
                               context,
                               createRoomId(account.userId),
                               account.userId,

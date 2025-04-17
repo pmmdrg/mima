@@ -22,18 +22,24 @@ mixin CubitMixin<T> on BaseCubit<BaseState<T>> {
 }
 
 mixin ListCubitMixin<T extends List> on BaseCubit<BaseState<T>> {
-  Future<void> cubitHandler(Future<T> emitState) async {
+  Future<void> cubitHandler(Future<T> emitState,
+      {bool addToPrevState = false}) async {
     safeEmit(state.copyWith(
       status: StateStatus.loading,
     ));
 
-    T newState = await emitState;
+    final T newState = await emitState;
+    T stateToEmit = state.value;
 
-    state.value.addAll(newState);
+    if (addToPrevState) {
+      stateToEmit.addAll(newState);
+    } else {
+      stateToEmit = newState;
+    }
 
     try {
       safeEmit(state.copyWith(
-        newValue: state.value,
+        newValue: stateToEmit,
         status: StateStatus.success,
       ));
     } catch (error) {
