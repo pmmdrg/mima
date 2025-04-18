@@ -10,6 +10,7 @@
   "instantMessage": "Tin nhắn tức thời",
   "email": "Email",
   "password": "Mật khẩu",
+  "confirmPassword": "Mật khẩu xác nhận",
   "login": "Đăng nhập",
   "emailAndPasswordCanNotBeEmpty": "Email và mật khẩu không được để trống",
   "canNotLogin": "Không thể đăng nhập",

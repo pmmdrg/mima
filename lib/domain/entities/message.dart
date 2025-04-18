@@ -1,27 +1,29 @@
 import 'package:equatable/equatable.dart';
+import 'package:mima_flutter/domain/entities/account.dart';
+import 'package:mima_flutter/domain/entities/room.dart';
 
 class Message extends Equatable {
   const Message({
-    this.id,
-    required this.roomId,
-    required this.from,
-    required this.to,
+    required this.messageId,
+    required this.room,
+    required this.sender,
+    this.mentions = const [],
     required this.text,
     this.files = const [],
-    this.seenUsers = const [],
+    this.accountSeens = const [],
     required this.createdAt,
   });
 
-  final String? id;
-  final String roomId;
-  final String from;
-  final String to;
+  final String messageId;
+  final Room room;
+  final Account sender;
+  final List<Account> mentions;
   final String text;
   final List<String> files;
-  final List<String> seenUsers;
+  final List<Account> accountSeens;
   final DateTime createdAt;
 
   @override
   List<Object?> get props =>
-      [id, roomId, from, to, text, files, seenUsers, createdAt];
+      [messageId, room, sender, mentions, text, files, accountSeens, createdAt];
 }

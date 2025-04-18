@@ -12,14 +12,14 @@ class SocketService {
   factory SocketService() => _instance;
 
   late Socket _socket;
-  late String? _currentUserId;
+  late String? _currentAccountId;
   late ChatCubit _chatCubit;
   late ListRoomCubit _listRoomCubit;
   late SocketEventCubit _socketEventCubit;
 
   Socket get socket => _socket;
 
-  String get currentUserId => _currentUserId ?? '';
+  String get currentAccountId => _currentAccountId ?? '';
 
   ChatCubit get chatCubit => _chatCubit;
 
@@ -37,7 +37,7 @@ class SocketService {
     _socketEventCubit = socketEventCubit;
   }
 
-  void connectSocket(String accessToken, [String? userId]) {
+  void connectSocket(String accessToken, [String? accountId]) {
     _socket = io(
       EnvConfigs.apiUrl,
       OptionBuilder()
@@ -47,13 +47,13 @@ class SocketService {
           .setQuery({'token': 'Bearer $accessToken'})
           .build(),
     );
-    _currentUserId = userId ?? _currentUserId;
+    _currentAccountId = accountId ?? _currentAccountId;
 
     _socket.connect();
     _socket.onConnect((_) {
       print('Socket Connected');
 
-      _listRoomCubit.getRoomByUserId(userId: currentUserId);
+      _listRoomCubit.getRoomByAccountId(accountId: currentAccountId);
 
       for (final room in _listRoomCubit.state.value) {
         joinRoom(room.roomId);
@@ -66,14 +66,14 @@ class SocketService {
     _socket.onDisconnect((_) => print('Socket Disconnected'));
   }
 
-  void reconnectSocket(String accessToken, [String? currentUserId]) {
+  void reconnectSocket(String accessToken, [String? currentAccountId]) {
     if (_socket.connected) {
       disconnectSocket();
     }
 
     _socket.dispose();
 
-    connectSocket(accessToken, currentUserId);
+    connectSocket(accessToken, currentAccountId);
   }
 
   void disconnectSocket() {
@@ -84,47 +84,48 @@ class SocketService {
 
   void sendMessage({
     required String roomId,
-    required String to,
+    List<String> mentionIds = const [],
     String text = '',
     List<String> files = const [],
+    List<String> accountSeenIds = const [],
   }) {
     final Map<String, dynamic> data = {
       'roomId': roomId,
-      'from': _currentUserId,
-      'to': to,
+      'mentionIds': mentionIds,
       'text': text,
       'files': files,
+      'accountSeenIds': accountSeenIds,
     };
 
     _socket.emit(SocketEvents.sendMimaMessage, data);
-    _listRoomCubit.getAllRoom();
+    _listRoomCubit.getRoomByAccountId(accountId: currentAccountId);
   }
 
   void onReceiveMessage() {
     _socket.on(SocketEvents.receiveMimaMessage, (data) {
       _chatCubit.receiveMimaMessageHandler(data);
-      _listRoomCubit.getAllRoom();
+      _listRoomCubit.getRoomByAccountId(accountId: currentAccountId);
     });
   }
 
   void joinRoom(String roomId) {
     _socket.emit(SocketEvents.joinMimaRoom, {
       'roomId': roomId,
-      'joinedUser': _currentUserId,
+      'joinedUser': _currentAccountId,
     });
   }
 
   void leaveRoom(String roomId) {
     _socket.emit(SocketEvents.leaveMimaRoom, {
       'roomId': roomId,
-      'leftUser': _currentUserId,
+      'leftUser': _currentAccountId,
     });
   }
 
-  void textingMessage(String roomId, String textingUser) {
+  void textingMessage(String roomId) {
     _socket.emit(SocketEvents.textingMessage, {
       'roomId': roomId,
-      'textingUser': textingUser,
+      'textingUser': _currentAccountId,
     });
   }
 
@@ -134,11 +135,11 @@ class SocketService {
     });
   }
 
-  void seenMessage(String roomId, String messageId, String seenUser) {
+  void seenMessage(String roomId, String messageId) {
     _socket.emit(SocketEvents.seenMimaMessage, {
       'roomId': roomId,
       'messageId': messageId,
-      'seenUser': seenUser,
+      'seenUser': _currentAccountId,
     });
   }
 

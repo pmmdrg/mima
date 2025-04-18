@@ -12,13 +12,6 @@ class AccountApiService extends BaseApiService {
     );
   }
 
-  Future<AccountModel?> getAccountByUserId(String userId) async {
-    return await get(
-      endpoint: '${ApiEndpoint.account}/user/$userId',
-      fromJson: (json) => AccountModel.fromJson(json),
-    );
-  }
-
   Future<AccountModel?> getAccountById(String accountId) async {
     return await get(
       endpoint: '${ApiEndpoint.account}/$accountId',

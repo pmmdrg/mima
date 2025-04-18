@@ -19,9 +19,10 @@ class RoomApiService extends BaseApiService {
     );
   }
 
-  Future<List<RoomModel>?> getRoomByUserId(String userId, int page) async {
+  Future<List<RoomModel>?> getRoomByAccountId(
+      String accountId, int page) async {
     return await get(
-      endpoint: '${ApiEndpoint.room}/user/$userId?page=$page',
+      endpoint: '${ApiEndpoint.room}/account/$accountId?page=$page',
       fromJson: (json) => (json['data'] as List)
           .map((element) => RoomModel.fromJson(element))
           .toList(),

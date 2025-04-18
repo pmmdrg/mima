@@ -31,14 +31,16 @@ class ChatCubit extends BaseCubit<BaseState<List<Message>>>
     safeEmit(state.copyWith(status: StateStatus.loading));
 
     _socketService.sendMessage(
-      roomId: roomId,
-      to: to,
+      roomId: room.roomId,
+      mentionIds: ,
       text: text,
       files: files,
+      accountSeenIds:
     );
 
     final Message message = Message(
-      roomId: roomId,
+      messageId: ,
+      room: room,
       from: _socketService.currentUserId,
       to: to,
       text: text,

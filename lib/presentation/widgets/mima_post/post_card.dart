@@ -77,10 +77,10 @@ class _PostCardState extends State<PostCard> {
                               ),
                       ),
                     ),
-                    InkWell(
+                    GestureDetector(
                       onTap: () => context.push(
                         ProfileScreen.pathName,
-                        extra: _postInfo.userId,
+                        extra: _postInfo.account.accountId,
                       ),
                       child: MimaText(
                         text: _postInfo.account.username,

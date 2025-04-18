@@ -1,5 +1,7 @@
 import 'package:mima_flutter/data/models/account_model.dart';
+import 'package:mima_flutter/data/models/message_model.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
+import 'package:mima_flutter/domain/entities/message.dart';
 import 'package:mima_flutter/domain/entities/room.dart';
 
 class RoomModel {
@@ -10,6 +12,7 @@ class RoomModel {
     this._type,
     this._avatarUrl,
     this._createdBy,
+    this._lastMessage,
     this._createdAt,
   );
 
@@ -24,6 +27,7 @@ class RoomModel {
     _type = json['type'] ?? '';
     _avatarUrl = json['avatarUrl'] ?? '';
     _createdBy = AccountModel.fromJson(json['createdBy']).toEntity();
+    _lastMessage = MessageModel.fromJson(json['lastMessageId']).toEntity();
     _createdAt = json['createdAt'] != null
         ? DateTime.tryParse(json['createdAt']) ?? DateTime.now()
         : DateTime.now();
@@ -36,6 +40,7 @@ class RoomModel {
     _type = entity.type;
     _avatarUrl = entity.avatarUrl;
     _createdBy = entity.createdBy;
+    _lastMessage = entity.lastMessage;
     _createdAt = entity.createdAt;
   }
 
@@ -45,6 +50,7 @@ class RoomModel {
   String? _type;
   String? _avatarUrl;
   Account? _createdBy;
+  Message? _lastMessage;
   DateTime? _createdAt;
 
   String get roomId => _roomId ?? '';
@@ -58,8 +64,9 @@ class RoomModel {
   String get avatarUrl => _avatarUrl ?? '';
 
   Account get createdBy =>
-      _createdBy ??
-      const Account(accountId: '', userId: '', avatarUrl: '', biography: '');
+      _createdBy ?? const Account(accountId: '', avatarUrl: '', biography: '');
+
+  Message? get lastMessage => _lastMessage;
 
   DateTime get createdAt => _createdAt ?? DateTime.now();
 
@@ -72,8 +79,8 @@ class RoomModel {
             : [],
         'type': _type,
         'avatarUrl': _avatarUrl,
-        'imageUrl': _avatarUrl,
-        'createdBy': _createdBy?.userId,
+        'createdBy': _createdBy?.accountId,
+        'lastMessageId': _lastMessage?.messageId,
       };
 
   Room toEntity() => Room(
@@ -84,5 +91,6 @@ class RoomModel {
         avatarUrl: avatarUrl,
         createdBy: createdBy,
         createdAt: createdAt,
+        lastMessage: lastMessage,
       );
 }

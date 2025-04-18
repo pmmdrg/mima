@@ -5,34 +5,32 @@ import 'package:mima_flutter/domain/entities/post.dart';
 class PostModel {
   PostModel(
     this._postId,
-    this._userId,
     this._account,
     this._content,
     this._imageUrl,
-    this._listLike,
-    this._listComment,
-    this._listRepost,
+    this._accountLikeds,
+    this._accountCommenteds,
+    this._accountReposteds,
     this._createdAt,
   );
 
   PostModel.fromJson(Map<String, dynamic> json) {
     _postId = json['_id'] ?? '';
-    _userId = json['userId'] ?? '';
-    _account = AccountModel.fromJson(json['account']).toEntity();
+    _account = AccountModel.fromJson(json['accountId']).toEntity();
     _content = json['content'] ?? '';
     _imageUrl = json['imageUrl'] ?? '';
-    _listLike = json['listLike']?.isNotEmpty
-        ? json['listLike']
+    _accountLikeds = json['_accountLikedIds']?.isNotEmpty
+        ? json['_accountLikedIds']
             ?.map((account) => AccountModel.fromJson(account).toEntity())
             .toList()
         : <Account>[];
-    _listComment = json['listComment']?.isNotEmpty
-        ? json['listComment']
+    _accountCommenteds = json[' _accountCommentedIds']?.isNotEmpty
+        ? json[' _accountCommentedIds']
             ?.map((account) => AccountModel.fromJson(account).toEntity())
             .toList()
         : <Account>[];
-    _listRepost = json['listRepost']?.isNotEmpty
-        ? json['listRepost']
+    _accountReposteds = json['_accountRepostedIds ']?.isNotEmpty
+        ? json['_accountRepostedIds ']
             ?.map((account) => AccountModel.fromJson(account).toEntity())
             .toList()
         : <Account>[];
@@ -43,63 +41,57 @@ class PostModel {
 
   PostModel.fromEntity(Post entity) {
     _postId = entity.postId;
-    _userId = entity.userId;
     _account = entity.account;
     _content = entity.content;
     _imageUrl = entity.imageUrl;
-    _listLike = List<Account>.from(entity.listLike);
-    _listComment = List<Account>.from(entity.listComment);
-    _listRepost = List<Account>.from(entity.listRepost);
+    _accountLikeds = List<Account>.from(entity.accountLikeds);
+    _accountCommenteds = List<Account>.from(entity.accountCommenteds);
+    _accountReposteds = List<Account>.from(entity.accountReposteds);
     _createdAt = entity.createdAt;
   }
 
   String? _postId;
-  String? _userId;
   Account? _account;
   String? _content;
   String? _imageUrl;
-  List<Account>? _listLike;
-  List<Account>? _listComment;
-  List<Account>? _listRepost;
+  List<Account>? _accountLikeds;
+  List<Account>? _accountCommenteds;
+  List<Account>? _accountReposteds;
   DateTime? _createdAt;
 
   String get postId => _postId ?? '';
 
-  String get userId => _userId ?? '';
-
   Account get account =>
-      _account ??
-      const Account(accountId: '', userId: '', avatarUrl: '', biography: '');
+      _account ?? const Account(accountId: '', avatarUrl: '', biography: '');
 
   String get content => _content ?? '';
 
   String get imageUrl => _imageUrl ?? '';
 
-  List<Account> get listLike => _listLike ?? <Account>[];
+  List<Account> get accountLikeds => _accountLikeds ?? <Account>[];
 
-  List<Account> get listComment => _listComment ?? <Account>[];
+  List<Account> get accountCommenteds => _accountCommenteds ?? <Account>[];
 
-  List<Account> get listRepost => _listRepost ?? <Account>[];
+  List<Account> get accountReposteds => _accountReposteds ?? <Account>[];
 
   DateTime get createdAt => _createdAt ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
-        'userId': _userId,
-        'account': _account?.accountId,
+        'accountId': _account?.accountId,
         'content': _content,
         'imageUrl': _imageUrl,
-        'listLike': _listLike != null
-            ? _listLike!
+        'accountLikedIds ': _accountLikeds != null
+            ? _accountLikeds!
                 .map((account) => AccountModel.fromEntity(account).toJson())
                 .toList()
             : [],
-        'listComment': _listComment != null
-            ? _listComment!
+        'accountCommentedIds': _accountCommenteds != null
+            ? _accountCommenteds!
                 .map((account) => AccountModel.fromEntity(account).toJson())
                 .toList()
             : [],
-        'listRepost': _listRepost != null
-            ? _listRepost!
+        'accountRepostedIds': _accountReposteds != null
+            ? _accountReposteds!
                 .map((account) => AccountModel.fromEntity(account).toJson())
                 .toList()
             : [],
@@ -107,13 +99,12 @@ class PostModel {
 
   Post toEntity() => Post(
         postId: postId,
-        userId: userId,
         account: account,
         content: content,
         imageUrl: imageUrl,
-        listLike: listLike,
-        listComment: listComment,
-        listRepost: listRepost,
+        accountLikeds: accountLikeds,
+        accountCommenteds: accountCommenteds,
+        accountReposteds: accountReposteds,
         createdAt: createdAt,
       );
 }

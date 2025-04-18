@@ -4,42 +4,39 @@ import 'package:mima_flutter/domain/entities/account.dart';
 class Post extends Equatable {
   const Post({
     required this.postId,
-    required this.userId,
     required this.account,
     required this.content,
     required this.imageUrl,
-    this.listLike = const [],
-    this.listComment = const [],
-    this.listRepost = const [],
+    this.accountLikeds = const [],
+    this.accountCommenteds = const [],
+    this.accountReposteds = const [],
     required this.createdAt,
   });
 
   final String postId;
-  final String userId;
   final Account account;
   final String content;
   final String imageUrl;
-  final List<Account> listLike;
-  final List<Account> listComment;
-  final List<Account> listRepost;
+  final List<Account> accountLikeds;
+  final List<Account> accountCommenteds;
+  final List<Account> accountReposteds;
   final DateTime createdAt;
 
-  int get likeCount => listLike.length;
+  int get likeCount => accountLikeds.length;
 
-  int get commentCount => listComment.length;
+  int get commentCount => accountCommenteds.length;
 
-  int get repostCount => listRepost.length;
+  int get repostCount => accountReposteds.length;
 
   @override
   List<Object?> get props => [
         postId,
-        userId,
         account,
         content,
         imageUrl,
-        listLike,
-        listComment,
-        listRepost,
+        accountLikeds,
+        accountCommenteds,
+        accountReposteds,
         createdAt
       ];
 }

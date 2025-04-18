@@ -19,6 +19,13 @@ class PostApiService extends BaseApiService {
     );
   }
 
+  Future<PostModel?> getPostByAccountId(String accountId) async {
+    return await get(
+      endpoint: '${ApiEndpoint.post}/account/$accountId',
+      fromJson: (json) => PostModel.fromJson(json),
+    );
+  }
+
   Future<PostModel?> createPost(PostModel data) async {
     return await post(
       endpoint: ApiEndpoint.post,

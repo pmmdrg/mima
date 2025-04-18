@@ -177,11 +177,7 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
               spacing: 10.w,
               children: [
                 MimaIconButton(
-                  onPressed: () {
-                    SocketService().leaveRoom(widget.roomId);
-
-                    context.pop();
-                  },
+                  onPressed: () => context.pop(),
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.backIcon),
                   ),

@@ -5,7 +5,7 @@ import 'package:mima_flutter/data/models/message_model.dart';
 class ChatApiService extends BaseApiService {
   Future<List<MessageModel>?> getChatHistory(int page, String roomId) async {
     return await get(
-      endpoint: '${ApiEndpoint.chat}/history/$roomId?page=$page',
+      endpoint: '${ApiEndpoint.message}/history/$roomId?page=$page',
       fromJson: (json) => (json['data'] as List)
           .map((element) => MessageModel.fromJson(element))
           .toList(),

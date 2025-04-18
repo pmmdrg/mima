@@ -10,6 +10,7 @@
   "instantMessage": "Instant Message",
   "email": "Email",
   "password": "Password",
+  "confirmPassword": "Confirm Password",
   "login": "Login",
   "emailAndPasswordCanNotBeEmpty": "Email and password can not be empty",
   "canNotLogin": "Can not login",

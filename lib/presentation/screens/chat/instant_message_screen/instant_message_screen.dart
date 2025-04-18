@@ -6,6 +6,7 @@ import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/core/extensions/date_time_extension.dart';
 import 'package:mima_flutter/core/mixins/chat_mixin.dart';
+import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/room.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
@@ -68,17 +69,16 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
               Container(
                 margin: EdgeInsets.symmetric(vertical: 12.h),
                 height: 75.h,
-                child: BlocBuilder<ListAccountCubit, BaseState<List<Account>>>(
+                child: BlocBuilder<ListRoomCubit, BaseState<List<Room>>>(
                   builder: (context, state) {
                     return ListView.builder(
                       scrollDirection: Axis.horizontal,
                       itemBuilder: (context, index) {
-                        final String roomId =
-                            createRoomId(state.value[index].userId);
-
                         return GestureDetector(
                           onTap: () => handleTapRoom(
-                              context, roomId, state.value[index].userId),
+                            context,
+                            state.value[index].roomId,
+                          ),
                           child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 5.w),
                             child: Column(
@@ -91,7 +91,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                                 SizedBox(
                                   width: 60.w,
                                   child: MimaText(
-                                    text: state.value[index].displayName,
+                                    text: state.value[index].roomName,
                                     style: context.appTextTheme.bodySmall,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -115,14 +115,13 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                               behavior: HitTestBehavior.opaque,
                               onTap: () => handleTapRoom(
                                 context,
-                                context.read<RoomCubit>().createRoom(),
-                                account.account.userId,
+                                room.roomId,
                               ),
                               child: Row(
                                 spacing: 10.w,
                                 children: [
                                   MimaAvatar(
-                                    avatarUrl: account.account.avatarUrl,
+                                    avatarUrl: room.avatarUrl,
                                   ),
                                   Expanded(
                                     child: Column(
@@ -131,13 +130,13 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                                           CrossAxisAlignment.start,
                                       children: [
                                         MimaText(
-                                          text: account.account.displayName,
+                                          text: room.roomName,
                                           style: context.appTextTheme.bodyMedium
                                               ?.copyWith(
                                                   fontWeight: FontWeight.w600),
                                         ),
                                         MimaText(
-                                          text: account.lastMessage.from ==
+                                          text: room.lastMessage.from ==
                                                   account.account.userId
                                               ? account.lastMessage.text
                                               : '${AppStrings.you}: ${account.lastMessage.text}',
@@ -157,7 +156,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                                       ],
                                     ),
                                   ),
-                                  account.lastMessage.seenUsers.contains(context
+                                  room.lastMessage.seenUsers.contains(context
                                           .read<AuthCubit>()
                                           .state
                                           .value

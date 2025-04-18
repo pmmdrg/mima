@@ -13,6 +13,7 @@ class AppStrings {
   static final String instantMessage = 'instantMessage'.tr();
   static final String email = 'email'.tr();
   static final String password = 'password'.tr();
+  static final String confirmPassword = 'confirmPassword'.tr();
   static final String login = 'login'.tr();
   static final String emailAndPasswordCanNotBeEmpty =
       'emailAndPasswordCanNotBeEmpty'.tr();

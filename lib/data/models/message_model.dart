@@ -1,86 +1,112 @@
+import 'package:mima_flutter/data/models/account_model.dart';
+import 'package:mima_flutter/data/models/room_model.dart';
+import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/message.dart';
+import 'package:mima_flutter/domain/entities/room.dart';
 
 class MessageModel {
   MessageModel(
-    this._id,
-    this._roomId,
-    this._from,
-    this._to,
+    this._messageId,
+    this._room,
+    this._sender,
+    this._mentions,
     this._text,
     this._files,
-    this._seenUsers,
+    this._accountSeens,
     this._createdAt,
   );
 
   MessageModel.fromJson(Map<String, dynamic> json) {
-    _id = json['_id'] ?? '';
-    _roomId = json['roomId'] ?? '';
-    _from = json['from'] ?? '';
-    _to = json['to'] ?? '';
+    _messageId = json['_id'] ?? '';
+    _room = RoomModel.fromJson(json['roomId']).toEntity();
+    _sender = AccountModel.fromJson(json['senderId']).toEntity();
+    _mentions = json['mentionIds']?.isNotEmpty
+        ? json['mentionIds']
+            .map((account) => AccountModel.fromJson(account).toEntity())
+            .toList()
+        : <Account>[];
     _text = json['text'] ?? '';
     _files = json['files']?.isNotEmpty
         ? json['files']?.map((file) => file.toString()).toList()
         : <String>[];
-    _seenUsers = json['seenUsers']?.isNotEmpty
-        ? json['seenUsers']?.map((user) => user.toString()).toList()
-        : <String>[];
+    _accountSeens = json['accountSeenIds']?.isNotEmpty
+        ? json['accountSeenIds']
+            ?.map((account) => AccountModel.fromJson(account).toEntity())
+            .toList()
+        : <Account>[];
     _createdAt = json['createdAt'] != null
         ? DateTime.tryParse(json['createdAt']) ?? DateTime.now()
         : DateTime.now();
   }
 
   MessageModel.fromEntity(Message entity) {
-    _id = entity.id;
-    _seenUsers = entity.seenUsers;
-    _from = entity.from;
-    _to = entity.to;
+    _messageId = entity.messageId;
+    _accountSeens = entity.accountSeens;
+    _sender = entity.sender;
+    _mentions = List<Account>.from(entity.mentions);
     _text = entity.text;
     _files = entity.files;
-    _roomId = entity.roomId;
+    _room = entity.room;
     _createdAt = entity.createdAt;
   }
 
-  String? _id;
-  String? _roomId;
-  String? _from;
-  String? _to;
+  String? _messageId;
+  Room? _room;
+  Account? _sender;
+  List<Account>? _mentions;
   String? _text;
   List<String>? _files;
-  List<String>? _seenUsers;
+  List<Account>? _accountSeens;
   DateTime? _createdAt;
 
-  String get id => _id ?? '';
+  String get messageId => _messageId ?? '';
 
-  String get roomId => _roomId ?? '';
+  Room get room =>
+      _room ??
+      Room(
+        roomId: '',
+        roomName: '',
+        type: '',
+        avatarUrl: '',
+        createdBy: const Account(accountId: '', avatarUrl: '', biography: ''),
+        createdAt: DateTime.now(),
+        lastMessage: null,
+      );
 
-  String get from => _from ?? '';
+  Account get sender =>
+      _sender ?? const Account(accountId: '', avatarUrl: '', biography: '');
 
-  String get to => _to ?? '';
+  List<Account> get mentions => _mentions ?? [];
 
   String get text => _text ?? '';
 
   List<String> get files => _files ?? [];
 
-  List<String> get seenUsers => _seenUsers ?? [];
+  List<Account> get accountSeens => _accountSeens ?? [];
 
   DateTime get createdAt => _createdAt ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
-        'roomId': _roomId,
-        'from': _from,
-        'to': _to,
+        'roomId': _room?.roomId,
+        'senderId': _sender?.accountId,
+        'mentionIds': _mentions?.isNotEmpty == true
+            ? _mentions!.map((account) => account.accountId).toList()
+            : [],
         'text': _text,
         'files': _files,
+        'accountSeenIds': _accountSeens?.isNotEmpty == true
+            ? _accountSeens!.map((account) => account.accountId).toList()
+            : [],
       };
 
   Message toEntity() => Message(
-        id: id,
-        roomId: roomId,
-        from: from,
-        to: to,
+        messageId: messageId,
+        room: room,
+        sender: sender,
+        mentions: mentions,
         text: text,
         files: files,
-        seenUsers: seenUsers,
+        accountSeens: accountSeens,
         createdAt: createdAt,
       );
 }

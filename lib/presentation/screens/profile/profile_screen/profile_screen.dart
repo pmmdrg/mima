@@ -18,9 +18,9 @@ import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 class ProfileScreen extends StatefulWidget {
   static const String pathName = '/profile';
 
-  const ProfileScreen({super.key, required this.userId});
+  const ProfileScreen({super.key, required this.accountId});
 
-  final String userId;
+  final String accountId;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -39,7 +39,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
     _tabController = TabController(length: 2, vsync: this);
 
-    context.read<AccountCubit>().getAccountByUserId(widget.userId);
+    context.read<AccountCubit>().getAccountByAccountId(widget.accountId);
   }
 
   @override
