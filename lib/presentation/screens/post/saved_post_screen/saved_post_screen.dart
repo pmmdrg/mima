@@ -4,7 +4,8 @@ import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.d
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
 class SavedPostScreen extends StatefulWidget {
-  static const String pathName = '/saved_posts';
+  static const String path = '/saved_posts';
+  static const String location = '/saved_posts';
 
   const SavedPostScreen({super.key});
 
@@ -23,7 +24,7 @@ class _SavedPostScreenState extends State<SavedPostScreen>
 
     return PopScope(
       onPopInvokedWithResult: (_, __) {
-        context.go(HomeScreen.pathName);
+        context.go(HomeScreen.location);
       },
       child: const Center(
         child: MimaText(

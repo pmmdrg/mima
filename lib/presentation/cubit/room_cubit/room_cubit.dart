@@ -40,14 +40,14 @@ class ListRoomCubit extends BaseCubit<BaseState<List<Room>>>
   static final RoomRepo _roomRepo = RoomRepo(RoomApiService());
 
   final GetRoomUseCase _getRoomUseCase = GetRoomUseCase(_roomRepo);
-  final GetRoomByUserIdUseCase _getRoomByUserIdUseCase =
-      GetRoomByUserIdUseCase(_roomRepo);
+  final GetRoomByAccountIdUseCase _getRoomByAccountIdUseCase =
+      GetRoomByAccountIdUseCase(_roomRepo);
 
   void getAllRoom({int page = 1}) {
     cubitHandler(_getRoomUseCase.execute(page));
   }
 
-  void getRoomByUserId({required String userId, int page = 1}) {
-    cubitHandler(_getRoomByUserIdUseCase.execute(userId, page));
+  void getRoomByAccountId({required String accountId, int page = 1}) {
+    cubitHandler(_getRoomByAccountIdUseCase.execute(accountId, page));
   }
 }

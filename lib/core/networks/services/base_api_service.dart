@@ -59,8 +59,12 @@ class BaseApiService {
                 return handler.resolve(clonedRequest);
               }
 
+              await authCubit.logout();
+
               return handler.reject(error);
             } catch (_) {
+              await authCubit.logout();
+
               return handler.reject(error);
             }
           }
@@ -74,10 +78,18 @@ class BaseApiService {
 
   Future<T?> get<T>({
     required String endpoint,
+    Map<String, dynamic> queries = const {},
+    String params = '',
     required T Function(dynamic json) fromJson,
   }) async {
     try {
-      final response = await _dio.get(endpoint);
+      String queryString = queries.entries
+          .map((query) =>
+              '${Uri.encodeComponent(query.key)}=${Uri.encodeComponent(query.value.toString())}')
+          .join('&');
+      String urlWithQueryAndParam =
+          '$endpoint${params.isNotEmpty ? '/$params' : ''}${queryString.isNotEmpty ? '?$queryString' : ''}';
+      final response = await _dio.get(urlWithQueryAndParam);
       return _handleResponse(response, fromJson);
     } catch (error) {
       throw Exception('${ApiError.fetchError} $error');
@@ -99,11 +111,13 @@ class BaseApiService {
 
   Future<T?> update<T>({
     required String endpoint,
+    String params = '',
     Map<String, dynamic>? body,
     required T Function(dynamic json) fromJson,
   }) async {
     try {
-      final response = await _dio.put(endpoint, data: body);
+      final response = await _dio
+          .put(params.isNotEmpty ? '$endpoint/$params' : endpoint, data: body);
       return _handleResponse(response, fromJson);
     } catch (error) {
       throw Exception('${ApiError.editError} $error');
@@ -112,10 +126,12 @@ class BaseApiService {
 
   Future<T?> delete<T>({
     required String endpoint,
+    String params = '',
     required T Function(dynamic json) fromJson,
   }) async {
     try {
-      final response = await _dio.delete(endpoint);
+      final response =
+          await _dio.delete(params.isNotEmpty ? '$endpoint/$params' : endpoint);
       return _handleResponse(response, fromJson);
     } catch (error) {
       throw Exception('${ApiError.deleteError} $error');

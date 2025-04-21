@@ -13,10 +13,13 @@ class UserCubit extends BaseCubit<BaseState<User?>> with CubitMixin<User?> {
 
   final GetUserByIdUseCase _getUserByIdUseCase = GetUserByIdUseCase(_userRepo);
   final CreateUserUseCase _createUserUseCase = CreateUserUseCase(_userRepo);
-  final UpdateUserUseCase _updateUserUseCase = UpdateUserUseCase(_userRepo);
+  final UpdateUserPasswordUseCase _updateUserPasswordUseCase =
+      UpdateUserPasswordUseCase(_userRepo);
+  final UpdateUserAccountIdUseCase _updateUserAccountIdUseCase =
+      UpdateUserAccountIdUseCase(_userRepo);
   final DeleteUserUseCase _deleteUserUseCase = DeleteUserUseCase(_userRepo);
 
-  void getUserByUserId(String userId) {
+  void getUserById(String userId) {
     cubitHandler(_getUserByIdUseCase.execute(userId));
   }
 
@@ -24,8 +27,12 @@ class UserCubit extends BaseCubit<BaseState<User?>> with CubitMixin<User?> {
     cubitHandler(_createUserUseCase.execute(entity));
   }
 
-  void updateUser(String userId, User entity) {
-    cubitHandler(_updateUserUseCase.execute(entity, userId));
+  void updateUserPassword(String userId, User entity) {
+    cubitHandler(_updateUserPasswordUseCase.execute(entity, userId));
+  }
+
+  void updateUserAccountId(String userId, User entity) {
+    cubitHandler(_updateUserAccountIdUseCase.execute(entity, userId));
   }
 
   void deleteUser(String userId) {

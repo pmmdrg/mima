@@ -79,7 +79,7 @@ class _PostCardState extends State<PostCard> {
                     ),
                     GestureDetector(
                       onTap: () => context.push(
-                        ProfileScreen.pathName,
+                        ProfileScreen.location,
                         extra: _postInfo.account.accountId,
                       ),
                       child: MimaText(
@@ -114,7 +114,7 @@ class _PostCardState extends State<PostCard> {
           widget.postInfo.imageUrl.isNotEmpty
               ? GestureDetector(
                   onTap: () => context.push(
-                    ViewFullImageScreen.pathName,
+                    ViewFullImageScreen.location,
                     extra: widget.postInfo.imageUrl,
                   ),
                   child: Hero(

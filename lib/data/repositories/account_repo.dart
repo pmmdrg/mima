@@ -8,12 +8,6 @@ class AccountRepo extends BaseRepo<Account> {
 
   final AccountApiService _accountApiService;
 
-  Future<Account?> getByUserId(String id) async {
-    final AccountModel? data = await _accountApiService.getAccountByUserId(id);
-
-    return data?.toEntity();
-  }
-
   @override
   Future<Account?> getById(String id) async {
     final AccountModel? data = await _accountApiService.getAccountById(id);

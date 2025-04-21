@@ -5,7 +5,8 @@ import 'package:mima_flutter/data/models/room_model.dart';
 class RoomApiService extends BaseApiService {
   Future<List<RoomModel>?> getAllRoom(int page) async {
     return await get(
-      endpoint: '${ApiEndpoint.room}?page=$page',
+      endpoint: ApiEndpoint.room,
+      queries: {'page': page},
       fromJson: (json) => (json['data'] as List)
           .map((element) => RoomModel.fromJson(element))
           .toList(),
@@ -14,7 +15,8 @@ class RoomApiService extends BaseApiService {
 
   Future<RoomModel?> getRoomById(String roomId) async {
     return await get(
-      endpoint: '${ApiEndpoint.room}/$roomId',
+      endpoint: ApiEndpoint.room,
+      params: roomId,
       fromJson: (json) => RoomModel.fromJson(json),
     );
   }
@@ -22,7 +24,9 @@ class RoomApiService extends BaseApiService {
   Future<List<RoomModel>?> getRoomByAccountId(
       String accountId, int page) async {
     return await get(
-      endpoint: '${ApiEndpoint.room}/account/$accountId?page=$page',
+      endpoint: '${ApiEndpoint.room}/account',
+      params: accountId,
+      queries: {'page': page},
       fromJson: (json) => (json['data'] as List)
           .map((element) => RoomModel.fromJson(element))
           .toList(),
@@ -39,7 +43,8 @@ class RoomApiService extends BaseApiService {
 
   Future<RoomModel?> editRoom(String roomId, RoomModel data) async {
     return await update(
-      endpoint: '${ApiEndpoint.room}/$roomId',
+      endpoint: ApiEndpoint.room,
+      params: roomId,
       body: data.toJson(),
       fromJson: (json) => RoomModel.fromJson(json),
     );
@@ -47,7 +52,8 @@ class RoomApiService extends BaseApiService {
 
   Future<RoomModel?> deleteRoom(String roomId) async {
     return await delete(
-      endpoint: '${ApiEndpoint.room}/$roomId',
+      endpoint: ApiEndpoint.room,
+      params: roomId,
       fromJson: (json) => RoomModel.fromJson(json),
     );
   }

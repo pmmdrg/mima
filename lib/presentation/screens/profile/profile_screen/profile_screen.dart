@@ -16,7 +16,8 @@ import 'package:mima_flutter/presentation/widgets/mima_card/mima_card.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
 class ProfileScreen extends StatefulWidget {
-  static const String pathName = '/profile';
+  static const String path = '/profile';
+  static const String location = '/profile';
 
   const ProfileScreen({super.key, required this.accountId});
 
@@ -54,7 +55,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     super.build(context);
 
     return PopScope(
-      onPopInvokedWithResult: (_, __) => context.go(HomeScreen.pathName),
+      onPopInvokedWithResult: (_, __) => context.go(HomeScreen.location),
       child: NestedScrollView(
         headerSliverBuilder: (context, _) => [
           SliverAppBar(
@@ -106,8 +107,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                       Row(
                         spacing: 10.w,
                         children: [
-                          state.value?.userId ==
-                                  context.read<AuthCubit>().state.value.userId
+                          state.value?.accountId ==
+                                  context
+                                      .read<AuthCubit>()
+                                      .state
+                                      .value
+                                      .accountId
                               ? MimaButton(
                                   width: 120.0,
                                   variant: MimaButtonVariant.outlined,

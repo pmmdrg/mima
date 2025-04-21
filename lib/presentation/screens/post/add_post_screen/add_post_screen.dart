@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
 class AddPostScreen extends StatefulWidget {
-  static const String pathName = '/add_post';
+  static const String path = '/add_post';
+  static const String location = '/add_post';
 
   const AddPostScreen({super.key});
 

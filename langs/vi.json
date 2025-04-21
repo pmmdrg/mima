@@ -29,5 +29,15 @@
   "follower": "Người theo dõi",
   "following": "Đang theo dõi",
   "contact": "Danh bạ",
-  "you": "Bạn"
+  "you": "Bạn",
+  "doNotHaveAnAccount": "Chưa có tài khoản",
+  "alreadyHaveAccount": "Đã có tài khoản",
+  "register": "Đăng ký",
+  "whatShouldWeCallYou": "Chúng tôi nên gọi bạn thế nào",
+  "howPeopleCanFindYou": "Mọi người có thể tìm được bạn thế nào",
+  "continue": "Tiếp tục",
+  "finish": "Hoàn tất",
+  "nameForDisplayInMima": "Tên hiển thị trong Mima",
+  "username": "Tên người dùng (duy nhất)",
+  "canNotBeEmpty": "không được để trống"
 }

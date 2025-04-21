@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/configs/storage_keys.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
@@ -11,6 +12,8 @@ import 'package:mima_flutter/core/utils/app_utils.dart';
 import 'package:mima_flutter/domain/entities/auth.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
+import 'package:mima_flutter/presentation/screens/auth/register_screen.dart';
+import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_button/mima_button.dart';
 import 'package:mima_flutter/presentation/widgets/mima_check_box/mima_check_box.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
@@ -20,7 +23,8 @@ import 'package:mima_flutter/presentation/widgets/mima_text_field/mima_text_fiel
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginScreen extends StatefulWidget {
-  static const String pathName = '/login';
+  static const String path = '/login';
+  static const String location = '/login';
 
   const LoginScreen({super.key});
 
@@ -87,6 +91,10 @@ class _LoginScreenState extends State<LoginScreen> {
               if (state.status == StateStatus.error &&
                   state.message?.isNotEmpty == true) {
                 AppUtils.showOverlayEntry(context, state.message!);
+              } else if (state.status == StateStatus.success &&
+                  state.value.isLoggedIn == true &&
+                  state.value.accountId.isNotEmpty) {
+                context.push(HomeScreen.location);
               }
             },
             builder: (context, state) {
@@ -181,14 +189,42 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                     onPressed: () {
-                      _saveRememberEmail();
+                      if (_emailController.text.isNotEmpty) {
+                        _saveRememberEmail();
 
-                      context.read<AuthCubit>().login(
-                            _emailController.text,
-                            _passwordController.text,
-                          );
+                        if (_passwordController.text.isNotEmpty) {
+                          context.read<AuthCubit>().login(
+                                _emailController.text,
+                                _passwordController.text,
+                              );
+                        } else {
+                          AppUtils.showOverlayEntry(context,
+                              '${AppStrings.password} ${AppStrings.canNotBeEmpty}');
+                        }
+                      } else {
+                        AppUtils.showOverlayEntry(context,
+                            '${AppStrings.email} ${AppStrings.canNotBeEmpty}');
+                      }
                     },
                   ),
+                  SizedBox(
+                    height: 40.h,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 5.w,
+                    children: [
+                      MimaText(text: '${AppStrings.doNotHaveAnAccount}?'),
+                      GestureDetector(
+                        onTap: () => context.push(RegisterScreen.location),
+                        child: MimaText(
+                          text: AppStrings.register,
+                          style: context.appTextTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                      )
+                    ],
+                  )
                 ],
               );
             },

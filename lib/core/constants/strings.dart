@@ -30,6 +30,16 @@ class AppStrings {
   static final String following = 'following'.tr();
   static final String contact = 'contact'.tr();
   static final String you = 'you'.tr();
+  static final String doNotHaveAnAccount = 'doNotHaveAnAccount'.tr();
+  static final String alreadyHaveAccount = 'alreadyHaveAccount'.tr();
+  static final String register = 'register'.tr();
+  static final String whatShouldWeCallYou = 'whatShouldWeCallYou'.tr();
+  static final String howPeopleCanFindYou = 'howPeopleCanFindYou'.tr();
+  static final String continueStr = 'continue'.tr();
+  static final String finish = 'finish'.tr();
+  static final String nameForDisplayInMima = 'nameForDisplayInMima'.tr();
+  static final String username = 'username'.tr();
+  static final String canNotBeEmpty = 'canNotBeEmpty'.tr();
 
   static String second(int second) => 'second'.plural(second);
   static String minute(int minute) => 'minute'.plural(minute);

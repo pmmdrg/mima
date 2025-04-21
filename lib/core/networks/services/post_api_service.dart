@@ -5,7 +5,8 @@ import 'package:mima_flutter/data/models/post_model.dart';
 class PostApiService extends BaseApiService {
   Future<List<PostModel>?> getAllPost(int page) async {
     return await get(
-      endpoint: '${ApiEndpoint.post}?page=$page',
+      endpoint: ApiEndpoint.post,
+      queries: {'page': page},
       fromJson: (json) => (json['data'] as List)
           .map((element) => PostModel.fromJson(element))
           .toList(),
@@ -14,14 +15,16 @@ class PostApiService extends BaseApiService {
 
   Future<PostModel?> getPostById(String postId) async {
     return await get(
-      endpoint: '${ApiEndpoint.post}/$postId',
+      endpoint: ApiEndpoint.post,
+      params: postId,
       fromJson: (json) => PostModel.fromJson(json),
     );
   }
 
   Future<PostModel?> getPostByAccountId(String accountId) async {
     return await get(
-      endpoint: '${ApiEndpoint.post}/account/$accountId',
+      endpoint: '${ApiEndpoint.post}/account',
+      params: accountId,
       fromJson: (json) => PostModel.fromJson(json),
     );
   }
@@ -36,7 +39,8 @@ class PostApiService extends BaseApiService {
 
   Future<PostModel?> editPost(String postId, PostModel data) async {
     return await update(
-      endpoint: '${ApiEndpoint.post}/$postId',
+      endpoint: ApiEndpoint.post,
+      params: postId,
       body: data.toJson(),
       fromJson: (json) => PostModel.fromJson(json),
     );
@@ -44,7 +48,8 @@ class PostApiService extends BaseApiService {
 
   Future<PostModel?> deletePost(String postId) async {
     return await delete(
-      endpoint: '${ApiEndpoint.post}/$postId',
+      endpoint: ApiEndpoint.post,
+      params: postId,
       fromJson: (json) => PostModel.fromJson(json),
     );
   }

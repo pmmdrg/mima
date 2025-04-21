@@ -21,13 +21,13 @@ class GetRoomByIdUseCase {
   }
 }
 
-class GetRoomByUserIdUseCase {
-  const GetRoomByUserIdUseCase(this._roomRepo);
+class GetRoomByAccountIdUseCase {
+  const GetRoomByAccountIdUseCase(this._roomRepo);
 
   final RoomRepo _roomRepo;
 
-  Future<List<Room>> execute(String userId, int page) async {
-    return await _roomRepo.getByUserId(userId, page);
+  Future<List<Room>> execute(String accountId, int page) async {
+    return await _roomRepo.getByAccountId(accountId, page);
   }
 }
 

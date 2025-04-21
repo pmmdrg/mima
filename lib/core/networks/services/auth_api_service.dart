@@ -1,6 +1,5 @@
 import 'package:mima_flutter/core/constants/api.dart';
 import 'package:mima_flutter/core/networks/services/base_api_service.dart';
-import 'package:mima_flutter/data/models/user_model.dart';
 
 class AuthApiService extends BaseApiService {
   Future<Map<String, dynamic>?> login(String email, String password) async {
@@ -14,16 +13,23 @@ class AuthApiService extends BaseApiService {
     );
   }
 
-  Future<UserModel?> register(
-      String email, String password, String confirmPassword) async {
+  Future<Map<String, dynamic>?> register(
+    String email,
+    String password,
+    String confirmPassword,
+  ) async {
     return await post(
-        endpoint: '${ApiEndpoint.auth}/register',
-        body: {
-          'email': email,
-          'password': password,
-          'confirmPassword': confirmPassword
-        },
-        fromJson: (json) => UserModel.fromJson(json));
+      endpoint: '${ApiEndpoint.auth}/register',
+      body: {
+        'email': email,
+        'password': password,
+        'confirmPassword': confirmPassword
+      },
+      fromJson: (json) => {
+        'accessToken': json['accessToken'],
+        'refreshToken': json['refreshToken'],
+      },
+    );
   }
 
   Future<String?> refreshAccessToken(String refreshToken) async {

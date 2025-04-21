@@ -7,13 +7,14 @@ import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/refresh_stream_cubit/refresh_stream_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/user_cubit/user_cubit.dart';
 import 'package:mima_flutter/presentation/layouts/chat_layout.dart';
 import 'package:mima_flutter/presentation/layouts/main_layout.dart';
+import 'package:mima_flutter/presentation/screens/auth/add_account_screen.dart';
 import 'package:mima_flutter/presentation/screens/auth/forgot_password_screen.dart';
 import 'package:mima_flutter/presentation/screens/auth/login_screen.dart';
 import 'package:mima_flutter/presentation/screens/auth/register_screen.dart';
 import 'package:mima_flutter/presentation/screens/chat/contact_screen/contact_screen.dart';
-import 'package:mima_flutter/presentation/screens/chat/detail_chat_screen/detail_chat_screen.dart';
 import 'package:mima_flutter/presentation/screens/chat/instant_message_screen/instant_message_screen.dart';
 import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
 import 'package:mima_flutter/presentation/screens/home/search_screen/search_screen.dart';
@@ -36,134 +37,143 @@ class Routes {
     router = GoRouter(
       refreshListenable: RefreshStreamCubit(authCubit.stream),
       redirect: (context, state) {
-        if ((state.matchedLocation == LoginScreen.pathName &&
-                authCubit.state.value.isLoggedIn &&
-                authCubit.state.value.userId.isNotEmpty) &&
+        if (!authCubit.state.value.isLoggedIn &&
+            state.matchedLocation != RegisterScreen.location &&
             authCubit.state.status != StateStatus.loading) {
-          return HomeScreen.pathName;
-        } else if ((!authCubit.state.value.isLoggedIn ||
-                authCubit.state.value.userId.isEmpty) &&
-            authCubit.state.status != StateStatus.loading) {
-          return LoginScreen.pathName;
+          return LoginScreen.location;
         }
 
         return null;
       },
       debugLogDiagnostics: true,
-      initialLocation: HomeScreen.pathName,
+      initialLocation: HomeScreen.location,
       navigatorKey: _rootNavigatorKey,
       errorBuilder: (_, __) => const Scaffold(),
       routes: <RouteBase>[
         GoRoute(
-          path: LoginScreen.pathName,
+          path: LoginScreen.path,
           builder: (_, __) => const LoginScreen(),
           routes: [
             GoRoute(
-              path: ForgotPasswordScreen.pathName,
+              path: ForgotPasswordScreen.path,
               builder: (_, __) => const ForgotPasswordScreen(),
             ),
           ],
         ),
         GoRoute(
-          path: RegisterScreen.pathName,
+          path: RegisterScreen.path,
           builder: (_, __) => const RegisterScreen(),
+          routes: [
+            GoRoute(
+              path: AddAccountScreen.path,
+              builder: (_, __) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => AccountCubit()),
+                  BlocProvider(create: (_) => UserCubit()),
+                ],
+                child: const AddAccountScreen(),
+              ),
+            ),
+          ],
         ),
         ShellRoute(
           builder: (_, __, child) => MainLayout(child: child),
           routes: <RouteBase>[
             GoRoute(
-              path: HomeScreen.pathName,
+              path: HomeScreen.path,
               builder: (_, __) => BlocProvider(
                 create: (_) => ListPostCubit(),
                 child: const HomeScreen(),
               ),
             ),
             GoRoute(
-              path: NotificationScreen.pathName,
+              path: NotificationScreen.path,
               builder: (_, __) => const NotificationScreen(),
             ),
             GoRoute(
-              path: ProfileScreen.pathName,
+              path: ProfileScreen.path,
               builder: (_, state) {
-                String userId = state.extra.toString();
+                String accountId = state.extra.toString();
 
                 return BlocProvider(
                   create: (_) => AccountCubit(),
                   child: ProfileScreen(
-                    userId: userId,
+                    accountId: accountId,
                   ),
                 );
               },
             ),
             GoRoute(
-              path: SavedPostScreen.pathName,
+              path: SavedPostScreen.path,
               builder: (_, __) => const SavedPostScreen(),
             ),
           ],
         ),
         GoRoute(
-          path: SearchScreen.pathName,
+          path: SearchScreen.path,
           builder: (_, __) => const SearchScreen(),
         ),
         ShellRoute(
-          builder: (_, __, child) => ChatLayout(child: child),
-          routes: [
-            GoRoute(
-              path: InstantMessageScreen.pathName,
-              builder: (_, __) => MultiBlocProvider(
-                providers: [
-                  BlocProvider.value(
-                    value: SocketService().listRoomCubit,
-                  ),
-                  BlocProvider(create: (_) => ListAccountCubit()),
-                ],
-                child: const InstantMessageScreen(),
+            builder: (_, __, child) => ChatLayout(child: child),
+            routes: [
+              GoRoute(
+                path: InstantMessageScreen.path,
+                builder: (_, __) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider.value(
+                      value: SocketService().listRoomCubit,
+                    ),
+                    BlocProvider(create: (_) => ListAccountCubit()),
+                  ],
+                  child: const InstantMessageScreen(),
+                ),
               ),
-            ),
-            GoRoute(
-              path: ContactScreen.pathName,
-              builder: (_, __) => BlocProvider(
-                create: (_) => ListAccountCubit(),
-                child: const ContactScreen(),
+              GoRoute(
+                path: ContactScreen.path,
+                builder: (_, __) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider(create: (_) => ListAccountCubit()),
+                    BlocProvider.value(value: SocketService().listRoomCubit)
+                  ],
+                  child: const ContactScreen(),
+                ),
               ),
-            ),
-          ],
-        ),
+            ]),
         GoRoute(
-          path: AddPostScreen.pathName,
+          path: AddPostScreen.path,
           builder: (_, __) => const AddPostScreen(),
         ),
         GoRoute(
-          path: ViewFullImageScreen.pathName,
+          path: ViewFullImageScreen.path,
           builder: (_, state) => ViewFullImageScreen(
             imageUrl: state.extra != null ? state.extra.toString() : '',
           ),
         ),
-        GoRoute(
-          path: DetailChatScreen.pathName,
-          builder: (context, state) {
-            final bool isNonNullableMap =
-                state.extra != null && state.extra is Map<String, String>;
-            final String userId = isNonNullableMap
-                ? (state.extra as Map<String, String>)['userId'].toString()
-                : '';
-            final String roomId = isNonNullableMap
-                ? (state.extra as Map<String, String>)['roomId'].toString()
-                : '';
-
-            return MultiBlocProvider(
-              providers: [
-                BlocProvider.value(value: SocketService().chatCubit),
-                BlocProvider(create: (_) => AccountCubit()),
-                BlocProvider.value(value: SocketService().socketEventCubit),
-              ],
-              child: DetailChatScreen(
-                withUserId: userId,
-                roomId: roomId,
-              ),
-            );
-          },
-        ),
+        // GoRoute(
+        //   path: DetailChatScreen.pathName,
+        //   builder: (context, state) {
+        //     final bool isNonNullableMap =
+        //         state.extra != null && state.extra is Map<String, String>;
+        //     final String userId = isNonNullableMap
+        //         ? (state.extra as Map<String, String>)['userId'].toString()
+        //         : '';
+        //     final String roomId = isNonNullableMap
+        //         ? (state.extra as Map<String, String>)['roomId'].toString()
+        //         : '';
+        //
+        //     return MultiBlocProvider(
+        //       providers: [
+        //         BlocProvider.value(value: SocketService().chatCubit),
+        //         BlocProvider(create: (_) => AccountCubit()),
+        //         BlocProvider.value(value: SocketService().socketEventCubit),
+        //       ],
+        //       child: DetailChatScreen(
+        //         withUserId: userId,
+        //         roomId: roomId,
+        //       ),
+        //     );
+        //   },
+        // ),
       ],
     );
   }

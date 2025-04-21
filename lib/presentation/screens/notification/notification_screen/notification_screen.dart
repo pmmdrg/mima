@@ -4,7 +4,8 @@ import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.d
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
 class NotificationScreen extends StatefulWidget {
-  static const String pathName = '/notifications';
+  static const String path = '/notifications';
+  static const String location = '/view_full_image';
 
   const NotificationScreen({super.key});
 
@@ -23,7 +24,7 @@ class _NotificationScreenState extends State<NotificationScreen>
 
     return PopScope(
       onPopInvokedWithResult: (_, __) {
-        context.go(HomeScreen.pathName);
+        context.go(HomeScreen.location);
       },
       child: const Center(
         child: MimaText(

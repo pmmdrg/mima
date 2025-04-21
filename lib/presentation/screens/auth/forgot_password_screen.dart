@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:mima_flutter/presentation/screens/auth/login_screen.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
-  static const String pathName = '/forgot_password';
+  static const String path = 'forgot_password';
+  static const String location = '${LoginScreen.path}/$path';
 
   const ForgotPasswordScreen({super.key});
 

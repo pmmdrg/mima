@@ -1,5 +1,4 @@
 import 'package:mima_flutter/data/repositories/auth_repo.dart';
-import 'package:mima_flutter/domain/entities/user.dart';
 
 class LoginUseCase {
   const LoginUseCase(this._authRepo);
@@ -16,9 +15,12 @@ class RegisterUseCase {
 
   final AuthRepo _authRepo;
 
-  Future<User?> execute(
-      String email, String password, String confirmPassword) async {
-    return await _authRepo.register(email, password, confirmPassword);
+  Future<void> execute(
+    String email,
+    String password,
+    String confirmPassword,
+  ) async {
+    await _authRepo.register(email, password, confirmPassword);
   }
 }
 

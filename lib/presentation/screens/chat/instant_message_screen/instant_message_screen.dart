@@ -7,12 +7,9 @@ import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/core/extensions/date_time_extension.dart';
 import 'package:mima_flutter/core/mixins/chat_mixin.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
-import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/room.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
-import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
-import 'package:mima_flutter/presentation/cubit/chat_cubit/chat_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
 import 'package:mima_flutter/presentation/widgets/mima_avatar/mima_avatar.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
@@ -20,7 +17,8 @@ import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text_field/mima_text_field.dart';
 
 class InstantMessageScreen extends StatefulWidget {
-  static const String pathName = '/instant_message';
+  static const String path = '/instant_message';
+  static const String location = '/instant_message';
 
   const InstantMessageScreen({super.key});
 
@@ -135,43 +133,54 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                                               ?.copyWith(
                                                   fontWeight: FontWeight.w600),
                                         ),
-                                        MimaText(
-                                          text: room.lastMessage.from ==
-                                                  account.account.userId
-                                              ? account.lastMessage.text
-                                              : '${AppStrings.you}: ${account.lastMessage.text}',
-                                          style: account.lastMessage.seenUsers
-                                                  .contains(context
-                                                      .read<AuthCubit>()
-                                                      .state
-                                                      .value
-                                                      .userId)
-                                              ? context.appTextTheme.bodySmall
-                                              : context.appTextTheme.bodySmall
-                                                  ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w600),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
+                                        room.lastMessage == null
+                                            ? const SizedBox()
+                                            : MimaText(
+                                                text: room.lastMessage!.sender
+                                                            .accountId ==
+                                                        SocketService()
+                                                            .currentAccountId
+                                                    ? room.lastMessage!.text
+                                                    : '${AppStrings.you}: ${room.lastMessage!.text}',
+                                                style: room.lastMessage!
+                                                        .accountSeens
+                                                        .contains(context
+                                                            .read<
+                                                                AccountCubit>()
+                                                            .state
+                                                            .value)
+                                                    ? context
+                                                        .appTextTheme.bodySmall
+                                                    : context
+                                                        .appTextTheme.bodySmall
+                                                        ?.copyWith(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w600),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
                                       ],
                                     ),
                                   ),
-                                  room.lastMessage.seenUsers.contains(context
-                                          .read<AuthCubit>()
-                                          .state
-                                          .value
-                                          .userId)
+                                  room.lastMessage?.accountSeens.contains(
+                                              context
+                                                  .read<AccountCubit>()
+                                                  .state
+                                                  .value) ==
+                                          true
                                       ? const SizedBox()
                                       : MimaIcon(
                                           size: 20.0,
                                           svgIcon: AppIcons.getIcon(
                                               AppIcons.fireIcon),
                                         ),
-                                  MimaText(
-                                    text: account.lastMessage.createdAt
-                                        .formatMessageTime(),
-                                    style: context.appTextTheme.bodySmall,
-                                  ),
+                                  room.lastMessage == null
+                                      ? const SizedBox()
+                                      : MimaText(
+                                          text: room.lastMessage!.createdAt
+                                              .formatMessageTime(),
+                                          style: context.appTextTheme.bodySmall,
+                                        ),
                                 ],
                               ),
                             ))

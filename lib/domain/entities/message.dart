@@ -4,7 +4,8 @@ import 'package:mima_flutter/domain/entities/room.dart';
 
 class Message extends Equatable {
   const Message({
-    required this.messageId,
+    this.messageId,
+    this.tempMessageId,
     required this.room,
     required this.sender,
     this.mentions = const [],
@@ -14,7 +15,8 @@ class Message extends Equatable {
     required this.createdAt,
   });
 
-  final String messageId;
+  final String? messageId;
+  final String? tempMessageId;
   final Room room;
   final Account sender;
   final List<Account> mentions;
@@ -24,6 +26,15 @@ class Message extends Equatable {
   final DateTime createdAt;
 
   @override
-  List<Object?> get props =>
-      [messageId, room, sender, mentions, text, files, accountSeens, createdAt];
+  List<Object?> get props => [
+        tempMessageId,
+        messageId,
+        room,
+        sender,
+        mentions,
+        text,
+        files,
+        accountSeens,
+        createdAt
+      ];
 }

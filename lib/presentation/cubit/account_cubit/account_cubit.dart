@@ -14,8 +14,6 @@ class AccountCubit extends BaseCubit<BaseState<Account?>>
 
   final GetAccountByIdUseCase _getAccountByIdUseCase =
       GetAccountByIdUseCase(_accountRepo);
-  final GetAccountByUserIdUseCase _getAccountByUserIdUseCase =
-      GetAccountByUserIdUseCase(_accountRepo);
   final CreateAccountUseCase _createAccountUseCase =
       CreateAccountUseCase(_accountRepo);
   final UpdateAccountUseCase _updateAccountUseCase =
@@ -27,8 +25,16 @@ class AccountCubit extends BaseCubit<BaseState<Account?>>
     cubitHandler(_getAccountByIdUseCase.execute(accountId));
   }
 
-  void getAccountByUserId(String userId) {
-    cubitHandler(_getAccountByUserIdUseCase.execute(userId));
+  void createAccount(Account entity) {
+    cubitHandler(_createAccountUseCase.execute(entity));
+  }
+
+  void updateAccount(Account entity, String accountId) {
+    cubitHandler(_updateAccountUseCase.execute(entity, accountId));
+  }
+
+  void deleteAccount(String accountId) {
+    cubitHandler(_deleteAccountUseCase.execute(accountId));
   }
 }
 

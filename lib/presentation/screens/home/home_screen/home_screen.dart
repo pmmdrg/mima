@@ -8,7 +8,8 @@ import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
 import 'package:mima_flutter/presentation/widgets/mima_post/mima_post.dart';
 
 class HomeScreen extends StatefulWidget {
-  static const String pathName = '/';
+  static const String path = '/';
+  static const String location = '/';
 
   const HomeScreen({super.key});
 

@@ -31,13 +31,23 @@ class CreateUserUseCase {
   }
 }
 
-class UpdateUserUseCase {
-  const UpdateUserUseCase(this._userRepo);
+class UpdateUserAccountIdUseCase {
+  const UpdateUserAccountIdUseCase(this._userRepo);
 
   final UserRepo _userRepo;
 
   Future<User?> execute(User entity, String userId) async {
-    return await _userRepo.update(entity, userId);
+    return await _userRepo.updateAccountId(entity, userId);
+  }
+}
+
+class UpdateUserPasswordUseCase {
+  const UpdateUserPasswordUseCase(this._userRepo);
+
+  final UserRepo _userRepo;
+
+  Future<User?> execute(User entity, String userId) async {
+    return await _userRepo.updatePassword(entity, userId);
   }
 }
 

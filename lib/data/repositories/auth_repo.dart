@@ -1,7 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mima_flutter/core/networks/services/auth_api_service.dart';
-import 'package:mima_flutter/data/models/user_model.dart';
-import 'package:mima_flutter/domain/entities/user.dart';
 
 class AuthRepo {
   AuthRepo(this._authApiService);
@@ -22,12 +20,22 @@ class AuthRepo {
     }
   }
 
-  Future<User?> register(
-      String email, String password, String confirmPassword) async {
-    final UserModel? data =
+  Future<void> register(
+    String email,
+    String password,
+    String confirmPassword,
+  ) async {
+    final Map<String, dynamic>? data =
         await _authApiService.register(email, password, confirmPassword);
 
-    return data?.toEntity();
+    if (data != null) {
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+
+      await secureStorage.deleteAll();
+      await secureStorage.write(key: 'accessToken', value: data['accessToken']);
+      await secureStorage.write(
+          key: 'refreshToken', value: data['refreshToken']);
+    }
   }
 
   Future<void> refreshAccessToken(String refreshToken) async {

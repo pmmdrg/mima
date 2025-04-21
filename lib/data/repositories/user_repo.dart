@@ -8,6 +8,20 @@ class UserRepo extends BaseRepo<User> {
 
   final UserApiService _userApiService;
 
+  Future<User?> updatePassword(User entity, String userId) async {
+    final UserModel? data = await _userApiService.editUserPassword(
+        userId, UserModel.fromEntity(entity));
+
+    return data?.toEntity();
+  }
+
+  Future<User?> updateAccountId(User entity, String userId) async {
+    final UserModel? data = await _userApiService.editUserAccountId(
+        userId, UserModel.fromEntity(entity));
+
+    return data?.toEntity();
+  }
+
   @override
   Future<User?> create(User entity) async {
     final UserModel? data =
@@ -38,10 +52,7 @@ class UserRepo extends BaseRepo<User> {
   }
 
   @override
-  Future<User?> update(User entity, String userId) async {
-    final UserModel? data =
-        await _userApiService.editUser(userId, UserModel.fromEntity(entity));
-
-    return data?.toEntity();
+  Future<User?> update(User entity, String id) async {
+    return await null;
   }
 }

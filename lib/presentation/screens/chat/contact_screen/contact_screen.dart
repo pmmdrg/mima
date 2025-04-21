@@ -11,7 +11,8 @@ import 'package:mima_flutter/presentation/widgets/mima_avatar/mima_avatar.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
 class ContactScreen extends StatefulWidget {
-  static const String pathName = '/contact';
+  static const String path = '/contact';
+  static const String location = '/contact';
 
   const ContactScreen({super.key});
 

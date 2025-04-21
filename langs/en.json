@@ -29,5 +29,15 @@
   "follower": "Follower",
   "following": "Following",
   "contact": "Contact",
-  "you": "You"
+  "you": "You",
+  "doNotHaveAnAccount": "Don't have an account",
+  "alreadyHaveAccount": "Already have account",
+  "register": "Register",
+  "whatShouldWeCallYou": "What Should We Call You",
+  "howPeopleCanFindYou": "How People Can Find You",
+  "continue": "Continue",
+  "finish": "Finish",
+  "nameForDisplayInMima": "Name for display in Mima",
+  "username": "Username (unique)",
+  "canNotBeEmpty": "can not be empty"
 }

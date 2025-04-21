@@ -8,9 +8,9 @@ class RoomRepo extends BaseRepo<Room> {
 
   final RoomApiService _roomApiService;
 
-  Future<List<Room>> getByUserId(String id, int page) async {
+  Future<List<Room>> getByAccountId(String id, int page) async {
     final List<RoomModel>? data =
-        await _roomApiService.getRoomByUserId(id, page);
+        await _roomApiService.getRoomByAccountId(id, page);
 
     return data?.map((room) => room.toEntity()).toList() ?? [];
   }

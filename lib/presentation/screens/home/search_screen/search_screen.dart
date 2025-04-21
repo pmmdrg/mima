@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
 class SearchScreen extends StatefulWidget {
-  static const String pathName = '/search';
+  static const String path = '/search';
+  static const String location = '/search';
 
   const SearchScreen({super.key});
 

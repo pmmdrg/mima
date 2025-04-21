@@ -33,14 +33,22 @@ class MainLayout extends StatefulWidget {
 class _MainLayoutState extends State<MainLayout> {
   final double _bottomAppBarHeight = 50.h;
   final double _appbarHeight = 120.h;
+  late String accountId;
+
+  @override
+  void initState() {
+    super.initState();
+
+    accountId = context.read<AuthCubit>().state.value.accountId;
+  }
 
   @override
   Widget build(BuildContext context) {
     String currentRoute = GoRouter.of(context).state.path.toString();
-    bool isHomeRoute = currentRoute == HomeScreen.pathName;
-    bool isProfileRoute = currentRoute == ProfileScreen.pathName;
-    bool isNotificationRoute = currentRoute == NotificationScreen.pathName;
-    bool isSavedPostRoute = currentRoute == SavedPostScreen.pathName;
+    bool isHomeRoute = currentRoute == HomeScreen.path;
+    bool isProfileRoute = currentRoute == ProfileScreen.path;
+    bool isNotificationRoute = currentRoute == NotificationScreen.path;
+    bool isSavedPostRoute = currentRoute == SavedPostScreen.path;
 
     return Scaffold(
       appBar: PreferredSize(
@@ -90,7 +98,7 @@ class _MainLayoutState extends State<MainLayout> {
                       IgnorePointer(
                         ignoring: isProfileRoute,
                         child: MimaIconButton(
-                          onPressed: () => context.push(SearchScreen.pathName),
+                          onPressed: () => context.push(SearchScreen.location),
                           icon: MimaIcon(
                             svgIcon: AppIcons.getIcon(AppIcons.searchIcon),
                           ),
@@ -100,7 +108,7 @@ class _MainLayoutState extends State<MainLayout> {
                         ignoring: isProfileRoute,
                         child: MimaIconButton(
                           onPressed: () {
-                            context.push(InstantMessageScreen.pathName);
+                            context.push(InstantMessageScreen.location);
                           },
                           icon: MimaIcon(
                             svgIcon:
@@ -133,14 +141,14 @@ class _MainLayoutState extends State<MainLayout> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 MimaIconButton(
-                  onPressed: () => context.go(HomeScreen.pathName),
+                  onPressed: () => context.go(HomeScreen.location),
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.homeIcon),
                     color: isHomeRoute ? context.secondary : AppColor.grey,
                   ),
                 ),
                 MimaIconButton(
-                  onPressed: () => context.go(SavedPostScreen.pathName),
+                  onPressed: () => context.go(SavedPostScreen.location),
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.savedPostIcon),
                     color: isSavedPostRoute ? context.secondary : AppColor.grey,
@@ -148,7 +156,7 @@ class _MainLayoutState extends State<MainLayout> {
                 ),
                 const SizedBox(width: 48),
                 MimaIconButton(
-                  onPressed: () => context.go(NotificationScreen.pathName),
+                  onPressed: () => context.go(NotificationScreen.location),
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.notificationIcon),
                     color:
@@ -157,11 +165,9 @@ class _MainLayoutState extends State<MainLayout> {
                 ),
                 MimaIconButton(
                   onPressed: () {
-                    final String userId =
-                        context.read<AuthCubit>().state.value.userId;
                     context.go(
-                      ProfileScreen.pathName,
-                      extra: userId,
+                      ProfileScreen.location,
+                      extra: accountId,
                     );
                   },
                   icon: MimaIcon(
@@ -179,7 +185,7 @@ class _MainLayoutState extends State<MainLayout> {
         shape: CircleBorder(
           side: BorderSide(color: context.secondary, width: 1),
         ),
-        onPressed: () => context.push(AddPostScreen.pathName),
+        onPressed: () => context.push(AddPostScreen.location),
         child: MimaIcon(svgIcon: AppIcons.getIcon(AppIcons.addIcon)),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,

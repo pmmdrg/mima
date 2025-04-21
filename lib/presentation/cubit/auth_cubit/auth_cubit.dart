@@ -6,9 +6,12 @@ import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/mixins/cubit_mixin.dart';
 import 'package:mima_flutter/core/networks/services/auth_api_service.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
+import 'package:mima_flutter/core/networks/services/user_api_service.dart';
 import 'package:mima_flutter/core/utils/app_utils.dart';
 import 'package:mima_flutter/data/repositories/auth_repo.dart';
+import 'package:mima_flutter/data/repositories/user_repo.dart';
 import 'package:mima_flutter/domain/entities/auth.dart';
+import 'package:mima_flutter/domain/entities/user.dart';
 import 'package:mima_flutter/domain/usecases/auth_usecase.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
@@ -21,6 +24,7 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
         ));
 
   static final AuthRepo _authRepo = AuthRepo(AuthApiService());
+  static final UserRepo _userRepo = UserRepo(UserApiService());
 
   final LoginUseCase _loginUseCase = LoginUseCase(_authRepo);
   final RegisterUseCase _registerUseCase = RegisterUseCase(_authRepo);
@@ -47,18 +51,28 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
             await _secureStorage.read(key: 'accessToken') ?? '';
         final Map<String, dynamic> userData =
             AppUtils.extractUserData(accessToken);
-        final Auth newAuthState = Auth(
-          isLoggedIn: true,
-          userId: userData['userId'],
-          role: userData['role'] == 'admin' ? Role.admin : Role.user,
-        );
+        final User? user = await _userRepo.getById(userData['userId']);
 
-        SocketService().connectSocket(accessToken, userData['userId']);
+        if (user != null && user.accountId.isNotEmpty) {
+          final Auth newAuthState = Auth(
+            isLoggedIn: true,
+            accountId: user.accountId,
+            role: userData['role'] == 'admin' ? Role.admin : Role.user,
+          );
 
-        safeEmit(state.copyWith(
-          newValue: newAuthState,
-          status: StateStatus.success,
-        ));
+          SocketService().connectSocket(accessToken, user.accountId);
+
+          safeEmit(state.copyWith(
+            newValue: newAuthState,
+            status: StateStatus.success,
+          ));
+        } else {
+          safeEmit(state.copyWith(
+            status: StateStatus.error,
+            message:
+                '${AppStrings.canNotLogin}. ${AppStrings.somethingWentWrong}',
+          ));
+        }
       } catch (error) {
         safeEmit(state.copyWith(
           status: StateStatus.error,
@@ -70,7 +84,10 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
   }
 
   Future<void> register(
-      String email, String password, String confirmPassword) async {
+    String email,
+    String password,
+    String confirmPassword,
+  ) async {
     if (password != confirmPassword) {
       safeEmit(state.copyWith(
         status: StateStatus.error,
@@ -80,7 +97,18 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
       try {
         await _registerUseCase.execute(email, password, confirmPassword);
 
+        final String accessToken =
+            await _secureStorage.read(key: 'accessToken') ?? '';
+        final Map<String, dynamic> userData =
+            AppUtils.extractUserData(accessToken);
+
+        final Auth newAuthState = Auth(
+          isLoggedIn: true,
+          role: userData['role'] == 'admin' ? Role.admin : Role.user,
+        );
+
         safeEmit(state.copyWith(
+          newValue: newAuthState,
           status: StateStatus.success,
         ));
       } catch (error) {

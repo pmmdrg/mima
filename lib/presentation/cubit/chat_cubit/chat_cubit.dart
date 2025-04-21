@@ -22,39 +22,38 @@ class ChatCubit extends BaseCubit<BaseState<List<Message>>>
 
   void sendMessage({
     required String roomId,
-    required String to,
     String text = '',
     List<String> files = const [],
+    List<String> mentionIds = const [],
+    List<String> accountSeenIds = const [],
   }) {
     final List<Message> messages = [];
 
     safeEmit(state.copyWith(status: StateStatus.loading));
 
     _socketService.sendMessage(
-      roomId: room.roomId,
-      mentionIds: ,
+      roomId: roomId,
+      mentionIds: mentionIds,
       text: text,
       files: files,
-      accountSeenIds:
+      accountSeenIds: accountSeenIds,
     );
 
-    final Message message = Message(
-      messageId: ,
-      room: room,
-      from: _socketService.currentUserId,
-      to: to,
-      text: text,
-      files: files,
-      seenUsers: const [],
-      createdAt: DateTime.now(),
-    );
-
-    messages.add(message);
-
-    safeEmit(state.copyWith(
-      newValue: [...state.value, ...messages],
-      status: StateStatus.success,
-    ));
+    // final Message message = Message(
+    //   // room: room,
+    //   sender: _socketService.currentAccountId,
+    //   text: text,
+    //   files: files,
+    //   accountSeens: const [],
+    //   createdAt: DateTime.now(),
+    // );
+    //
+    // messages.add(message);
+    //
+    // safeEmit(state.copyWith(
+    //   newValue: [...state.value, ...messages],
+    //   status: StateStatus.success,
+    // ));
   }
 
   void receiveMimaMessageHandler(dynamic data) {

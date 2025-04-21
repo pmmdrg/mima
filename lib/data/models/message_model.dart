@@ -6,6 +6,7 @@ import 'package:mima_flutter/domain/entities/room.dart';
 
 class MessageModel {
   MessageModel(
+    this._tempMessageId,
     this._messageId,
     this._room,
     this._sender,
@@ -18,6 +19,7 @@ class MessageModel {
 
   MessageModel.fromJson(Map<String, dynamic> json) {
     _messageId = json['_id'] ?? '';
+    _tempMessageId = json['tempMessageId'] ?? '';
     _room = RoomModel.fromJson(json['roomId']).toEntity();
     _sender = AccountModel.fromJson(json['senderId']).toEntity();
     _mentions = json['mentionIds']?.isNotEmpty
@@ -41,6 +43,7 @@ class MessageModel {
 
   MessageModel.fromEntity(Message entity) {
     _messageId = entity.messageId;
+    _tempMessageId = entity.tempMessageId;
     _accountSeens = entity.accountSeens;
     _sender = entity.sender;
     _mentions = List<Account>.from(entity.mentions);
@@ -50,6 +53,7 @@ class MessageModel {
     _createdAt = entity.createdAt;
   }
 
+  String? _tempMessageId;
   String? _messageId;
   Room? _room;
   Account? _sender;
@@ -58,6 +62,8 @@ class MessageModel {
   List<String>? _files;
   List<Account>? _accountSeens;
   DateTime? _createdAt;
+
+  String get tempMessageId => _tempMessageId ?? '';
 
   String get messageId => _messageId ?? '';
 
@@ -87,6 +93,7 @@ class MessageModel {
   DateTime get createdAt => _createdAt ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
+        'tempMessageId': _tempMessageId,
         'roomId': _room?.roomId,
         'senderId': _sender?.accountId,
         'mentionIds': _mentions?.isNotEmpty == true
@@ -100,6 +107,7 @@ class MessageModel {
       };
 
   Message toEntity() => Message(
+        tempMessageId: tempMessageId,
         messageId: messageId,
         room: room,
         sender: sender,

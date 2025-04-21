@@ -28,8 +28,8 @@ class _ChatLayoutState extends State<ChatLayout> {
   @override
   Widget build(BuildContext context) {
     String currentRoute = GoRouter.of(context).state.path.toString();
-    bool isInstantMessageRoute = currentRoute == InstantMessageScreen.pathName;
-    bool isContactRoute = currentRoute == ContactScreen.pathName;
+    bool isInstantMessageRoute = currentRoute == InstantMessageScreen.path;
+    bool isContactRoute = currentRoute == ContactScreen.path;
 
     return Scaffold(
       appBar: PreferredSize(
@@ -58,7 +58,7 @@ class _ChatLayoutState extends State<ChatLayout> {
                 right: 16.w,
                 child: MimaIconButton(
                   onPressed: () {
-                    context.go(HomeScreen.pathName);
+                    context.go(HomeScreen.location);
                   },
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.homeIcon),
@@ -80,7 +80,7 @@ class _ChatLayoutState extends State<ChatLayout> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 MimaIconButton(
-                  onPressed: () => context.go(InstantMessageScreen.pathName),
+                  onPressed: () => context.go(InstantMessageScreen.location),
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.instantMessageIcon),
                     color: isInstantMessageRoute
@@ -89,7 +89,7 @@ class _ChatLayoutState extends State<ChatLayout> {
                   ),
                 ),
                 MimaIconButton(
-                  onPressed: () => context.go(ContactScreen.pathName),
+                  onPressed: () => context.go(ContactScreen.location),
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.userIcon),
                     color: isContactRoute ? context.secondary : AppColor.grey,

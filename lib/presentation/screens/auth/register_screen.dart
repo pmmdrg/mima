@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
 import 'package:mima_flutter/core/constants/images.dart';
@@ -10,6 +11,8 @@ import 'package:mima_flutter/core/utils/app_utils.dart';
 import 'package:mima_flutter/domain/entities/auth.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
+import 'package:mima_flutter/presentation/screens/auth/add_account_screen.dart';
+import 'package:mima_flutter/presentation/screens/auth/login_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_button/mima_button.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
 import 'package:mima_flutter/presentation/widgets/mima_loading/mima_loading.dart';
@@ -17,7 +20,8 @@ import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text_field/mima_text_field.dart';
 
 class RegisterScreen extends StatefulWidget {
-  static const String pathName = '/register';
+  static const String path = '/register';
+  static const String location = '/register';
 
   const RegisterScreen({super.key});
 
@@ -61,6 +65,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
               if (state.status == StateStatus.error &&
                   state.message?.isNotEmpty == true) {
                 AppUtils.showOverlayEntry(context, state.message!);
+              } else if (state.status == StateStatus.success &&
+                  state.value.isLoggedIn == true) {
+                context.push(AddAccountScreen.location);
               }
             },
             builder: (context, state) {
@@ -154,19 +161,51 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: state.status == StateStatus.loading
                         ? const MimaLoading()
                         : MimaText(
-                            text: AppStrings.login,
+                            text: AppStrings.register,
                             style: context.appTextTheme.bodyMedium?.copyWith(
                               color: context.primary,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                     onPressed: () {
-                      context.read<AuthCubit>().login(
-                            _emailController.text,
-                            _passwordController.text,
-                          );
+                      if (_emailController.text.isNotEmpty &&
+                          _passwordController.text.isNotEmpty &&
+                          _confirmPasswordController.text.isNotEmpty) {
+                        if (_passwordController.text !=
+                            _confirmPasswordController.text) {
+                          AppUtils.showOverlayEntry(
+                              context, AppStrings.confirmPasswordDoesNotMatch);
+                        } else {
+                          context.read<AuthCubit>().register(
+                                _emailController.text,
+                                _passwordController.text,
+                                _confirmPasswordController.text,
+                              );
+                        }
+                      } else {
+                        AppUtils.showOverlayEntry(context,
+                            '${AppStrings.email}, ${AppStrings.password} and ${AppStrings.confirmPassword} ${AppStrings.canNotBeEmpty}');
+                      }
                     },
                   ),
+                  SizedBox(
+                    height: 40.h,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 5.w,
+                    children: [
+                      MimaText(text: '${AppStrings.alreadyHaveAccount}?'),
+                      GestureDetector(
+                        onTap: () => context.push(LoginScreen.location),
+                        child: MimaText(
+                          text: AppStrings.login,
+                          style: context.appTextTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                      )
+                    ],
+                  )
                 ],
               );
             },

@@ -8,7 +8,8 @@ import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
 import 'package:photo_view/photo_view.dart';
 
 class ViewFullImageScreen extends StatelessWidget {
-  static const String pathName = '/view_full_image';
+  static const String path = '/view_full_image';
+  static const String location = '/view_full_image';
 
   const ViewFullImageScreen({super.key, required this.imageUrl});
 

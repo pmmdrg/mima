@@ -21,16 +21,6 @@ class GetAccountByIdUseCase {
   }
 }
 
-class GetAccountByUserIdUseCase {
-  const GetAccountByUserIdUseCase(this._accountRepo);
-
-  final AccountRepo _accountRepo;
-
-  Future<Account?> execute(String userId) async {
-    return await _accountRepo.getByUserId(userId);
-  }
-}
-
 class CreateAccountUseCase {
   const CreateAccountUseCase(this._accountRepo);
 
