@@ -8,7 +8,7 @@ class PostApiService extends BaseApiService {
       endpoint: ApiEndpoint.post,
       queries: {'page': page},
       fromJson: (json) => (json['data'] as List)
-          .map((element) => PostModel.fromJson(element))
+          .map<PostModel>((element) => PostModel.fromJson(element))
           .toList(),
     );
   }

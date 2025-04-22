@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
-import 'package:mima_flutter/core/mixins/chat_mixin.dart';
+import 'package:mima_flutter/core/networks/services/socket_service.dart';
+import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/room.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
+import 'package:mima_flutter/presentation/screens/chat/detail_chat_screen/detail_chat_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_avatar/mima_avatar.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
@@ -20,7 +24,7 @@ class ContactScreen extends StatefulWidget {
   State<ContactScreen> createState() => _ContactScreenState();
 }
 
-class _ContactScreenState extends State<ContactScreen> with ChatMixin {
+class _ContactScreenState extends State<ContactScreen> {
   @override
   void initState() {
     super.initState();
@@ -34,38 +38,54 @@ class _ContactScreenState extends State<ContactScreen> with ChatMixin {
       body: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 8.w),
-          child: BlocBuilder<ListRoomCubit, BaseState<List<Room>>>(
-            builder: (context, state) {
+          child: BlocBuilder<ListAccountCubit, BaseState<List<Account>>>(
+            builder: (context, listAccountState) {
               return Column(
                   spacing: 10.h,
-                  children: state.value
-                      .map((room) => GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => handleTapRoom(
-                              context,
-                              room.roomId,
-                            ),
-                            child: Row(
-                              spacing: 10.w,
-                              children: [
-                                MimaAvatar(
-                                  avatarUrl: room.avatarUrl,
-                                ),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      MimaText(
-                                        text: room.roomName,
-                                        style: context.appTextTheme.bodyMedium
-                                            ?.copyWith(
-                                                fontWeight: FontWeight.w600),
-                                      ),
-                                    ],
+                  children: listAccountState.value
+                      .map((account) =>
+                          BlocListener<RoomCubit, BaseState<Room?>>(
+                            listener: (context, roomState) {
+                              if (roomState.status == StateStatus.success &&
+                                  roomState.value != null) {
+                                context.push(DetailChatScreen.location,
+                                    extra: roomState.value);
+                              }
+                            },
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                context.read<RoomCubit>().getOrCreateRoom(
+                                      SocketService().currentAccountId,
+                                      account.accountId,
+                                    );
+                              },
+                              child: Row(
+                                spacing: 10.w,
+                                children: [
+                                  MimaAvatar(
+                                    avatarUrl: account.avatarUrl,
                                   ),
-                                ),
-                              ],
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        MimaText(
+                                          text: account.accountId ==
+                                                  SocketService()
+                                                      .currentAccountId
+                                              ? '${account.displayName} (${AppStrings.you})'
+                                              : account.displayName,
+                                          style: context.appTextTheme.bodyMedium
+                                              ?.copyWith(
+                                                  fontWeight: FontWeight.w600),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ))
                       .toList());

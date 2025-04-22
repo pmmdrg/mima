@@ -19,3 +19,5 @@ enum DragDirection { none, up, down, left, right }
 enum Role { admin, user }
 
 enum TimeUnit { second, minute, hour, day }
+
+enum RoomType { personal, group }

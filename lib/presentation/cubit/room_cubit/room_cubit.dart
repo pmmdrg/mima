@@ -12,12 +12,19 @@ class RoomCubit extends BaseCubit<BaseState<Room?>> with CubitMixin<Room?> {
   static final RoomRepo _roomRepo = RoomRepo(RoomApiService());
 
   final GetRoomByIdUseCase _getRoomByIdUseCase = GetRoomByIdUseCase(_roomRepo);
+  final GetOrCreateRoomUseCase _getOrCreateRoomUseCase =
+      GetOrCreateRoomUseCase(_roomRepo);
   final CreateRoomUseCase _createRoomUseCase = CreateRoomUseCase(_roomRepo);
   final UpdateRoomUseCase _updateRoomUseCase = UpdateRoomUseCase(_roomRepo);
   final DeleteRoomUseCase _deleteRoomUseCase = DeleteRoomUseCase(_roomRepo);
 
   void getRoomByRoomId(String roomId) {
     cubitHandler(_getRoomByIdUseCase.execute(roomId));
+  }
+
+  void getOrCreateRoom(String selfAccountId, String opponentAccountId) {
+    cubitHandler(
+        _getOrCreateRoomUseCase.execute(selfAccountId, opponentAccountId));
   }
 
   void createRoom(Room entity) {

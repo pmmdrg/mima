@@ -8,7 +8,7 @@ class RoomApiService extends BaseApiService {
       endpoint: ApiEndpoint.room,
       queries: {'page': page},
       fromJson: (json) => (json['data'] as List)
-          .map((element) => RoomModel.fromJson(element))
+          .map<RoomModel>((element) => RoomModel.fromJson(element))
           .toList(),
     );
   }
@@ -28,8 +28,17 @@ class RoomApiService extends BaseApiService {
       params: accountId,
       queries: {'page': page},
       fromJson: (json) => (json['data'] as List)
-          .map((element) => RoomModel.fromJson(element))
+          .map<RoomModel>((element) => RoomModel.fromJson(element))
           .toList(),
+    );
+  }
+
+  Future<RoomModel?> getRoomOrCreateRoom(
+      String selfAccountId, String opponentAccountId) async {
+    return await get(
+      endpoint: '${ApiEndpoint.room}/accounts',
+      queries: {'self': selfAccountId, 'opponent': opponentAccountId},
+      fromJson: (json) => RoomModel.fromJson(json),
     );
   }
 

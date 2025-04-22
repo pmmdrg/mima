@@ -3,10 +3,10 @@ import 'package:mima_flutter/domain/entities/account.dart';
 
 class Post extends Equatable {
   const Post({
-    required this.postId,
-    required this.account,
-    required this.content,
-    required this.imageUrl,
+    this.postId = '',
+    this.account = const Account(),
+    this.content = '',
+    this.imageUrl = '',
     this.accountLikeds = const [],
     this.accountCommenteds = const [],
     this.accountReposteds = const [],

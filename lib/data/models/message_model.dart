@@ -24,16 +24,18 @@ class MessageModel {
     _sender = AccountModel.fromJson(json['senderId']).toEntity();
     _mentions = json['mentionIds']?.isNotEmpty
         ? json['mentionIds']
-            .map((account) => AccountModel.fromJson(account).toEntity())
+            .map<Account>(
+                (account) => AccountModel.fromJson(account).toEntity())
             .toList()
         : <Account>[];
     _text = json['text'] ?? '';
     _files = json['files']?.isNotEmpty
-        ? json['files']?.map((file) => file.toString()).toList()
+        ? json['files']?.map<String>((file) => file.toString()).toList()
         : <String>[];
     _accountSeens = json['accountSeenIds']?.isNotEmpty
         ? json['accountSeenIds']
-            ?.map((account) => AccountModel.fromJson(account).toEntity())
+            ?.map<Account>(
+                (account) => AccountModel.fromJson(account).toEntity())
             .toList()
         : <Account>[];
     _createdAt = json['createdAt'] != null
@@ -67,20 +69,9 @@ class MessageModel {
 
   String get messageId => _messageId ?? '';
 
-  Room get room =>
-      _room ??
-      Room(
-        roomId: '',
-        roomName: '',
-        type: '',
-        avatarUrl: '',
-        createdBy: const Account(accountId: '', avatarUrl: '', biography: ''),
-        createdAt: DateTime.now(),
-        lastMessage: null,
-      );
+  Room get room => _room ?? Room(createdAt: DateTime.now());
 
-  Account get sender =>
-      _sender ?? const Account(accountId: '', avatarUrl: '', biography: '');
+  Account get sender => _sender ?? const Account();
 
   List<Account> get mentions => _mentions ?? [];
 

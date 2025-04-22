@@ -8,7 +8,7 @@ class UserApiService extends BaseApiService {
       endpoint: ApiEndpoint.user,
       queries: {'page': page},
       fromJson: (json) => (json['data'] as List)
-          .map((element) => UserModel.fromJson(element))
+          .map<UserModel>((element) => UserModel.fromJson(element))
           .toList(),
     );
   }

@@ -111,21 +111,21 @@ class SocketService {
   void joinRoom(String roomId) {
     _socket.emit(SocketEvents.joinMimaRoom, {
       'roomId': roomId,
-      'joinedUser': _currentAccountId,
+      'joinedAccount': _currentAccountId,
     });
   }
 
   void leaveRoom(String roomId) {
     _socket.emit(SocketEvents.leaveMimaRoom, {
       'roomId': roomId,
-      'leftUser': _currentAccountId,
+      'leftAccount': _currentAccountId,
     });
   }
 
   void textingMessage(String roomId) {
     _socket.emit(SocketEvents.textingMessage, {
       'roomId': roomId,
-      'textingUser': _currentAccountId,
+      'textingAccount': _currentAccountId,
     });
   }
 
@@ -139,7 +139,7 @@ class SocketService {
     _socket.emit(SocketEvents.seenMimaMessage, {
       'roomId': roomId,
       'messageId': messageId,
-      'seenUser': _currentAccountId,
+      'accountSeenId': _currentAccountId,
     });
   }
 

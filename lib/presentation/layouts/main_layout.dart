@@ -31,8 +31,8 @@ class MainLayout extends StatefulWidget {
 }
 
 class _MainLayoutState extends State<MainLayout> {
-  final double _bottomAppBarHeight = 50.h;
-  final double _appbarHeight = 120.h;
+  final double _bottomAppBarHeight = 60.h;
+  final double _appbarHeight = 100.h;
   late String accountId;
 
   @override
@@ -154,7 +154,7 @@ class _MainLayoutState extends State<MainLayout> {
                     color: isSavedPostRoute ? context.secondary : AppColor.grey,
                   ),
                 ),
-                const SizedBox(width: 48),
+                SizedBox(width: 48.w),
                 MimaIconButton(
                   onPressed: () => context.go(NotificationScreen.location),
                   icon: MimaIcon(
@@ -183,7 +183,7 @@ class _MainLayoutState extends State<MainLayout> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: context.primary,
         shape: CircleBorder(
-          side: BorderSide(color: context.secondary, width: 1),
+          side: BorderSide(color: context.secondary, width: 1.0),
         ),
         onPressed: () => context.push(AddPostScreen.location),
         child: MimaIcon(svgIcon: AppIcons.getIcon(AppIcons.addIcon)),

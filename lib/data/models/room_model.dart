@@ -1,3 +1,4 @@
+import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/data/models/account_model.dart';
 import 'package:mima_flutter/data/models/message_model.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
@@ -21,13 +22,15 @@ class RoomModel {
     _roomName = json['roomName'] ?? '';
     _members = json['memberIds']?.isNotEmpty
         ? json['memberIds']
-            .map((member) => AccountModel.fromJson(member).toEntity())
+            .map<Account>((member) => AccountModel.fromJson(member).toEntity())
             .toList()
         : <Account>[];
-    _type = json['type'] ?? '';
+    _type = json['type'] == 'group' ? RoomType.group : RoomType.personal;
     _avatarUrl = json['avatarUrl'] ?? '';
     _createdBy = AccountModel.fromJson(json['createdBy']).toEntity();
-    _lastMessage = MessageModel.fromJson(json['lastMessageId']).toEntity();
+    _lastMessage = json['lastMessageId'] == null
+        ? null
+        : MessageModel.fromJson(json['lastMessageId']).toEntity();
     _createdAt = json['createdAt'] != null
         ? DateTime.tryParse(json['createdAt']) ?? DateTime.now()
         : DateTime.now();
@@ -47,7 +50,7 @@ class RoomModel {
   String? _roomId;
   String? _roomName;
   List<Account>? _members;
-  String? _type;
+  RoomType? _type;
   String? _avatarUrl;
   Account? _createdBy;
   Message? _lastMessage;
@@ -59,12 +62,11 @@ class RoomModel {
 
   List<Account> get members => _members ?? <Account>[];
 
-  String get type => _type ?? '';
+  RoomType get type => _type ?? RoomType.personal;
 
   String get avatarUrl => _avatarUrl ?? '';
 
-  Account get createdBy =>
-      _createdBy ?? const Account(accountId: '', avatarUrl: '', biography: '');
+  Account get createdBy => _createdBy ?? const Account();
 
   Message? get lastMessage => _lastMessage;
 
@@ -77,7 +79,7 @@ class RoomModel {
                 .map((account) => AccountModel.fromEntity(account).toJson())
                 .toList()
             : [],
-        'type': _type,
+        'type': _type == RoomType.group ? 'group' : 'personal',
         'avatarUrl': _avatarUrl,
         'createdBy': _createdBy?.accountId,
         'lastMessageId': _lastMessage?.messageId,

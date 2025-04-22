@@ -40,6 +40,7 @@ class AppStrings {
   static final String nameForDisplayInMima = 'nameForDisplayInMima'.tr();
   static final String username = 'username'.tr();
   static final String canNotBeEmpty = 'canNotBeEmpty'.tr();
+  static final String likedPosts = 'likedPosts'.tr();
 
   static String second(int second) => 'second'.plural(second);
   static String minute(int minute) => 'minute'.plural(minute);

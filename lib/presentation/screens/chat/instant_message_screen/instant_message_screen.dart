@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/core/extensions/date_time_extension.dart';
-import 'package:mima_flutter/core/mixins/chat_mixin.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
+import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/room.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
+import 'package:mima_flutter/presentation/screens/chat/detail_chat_screen/detail_chat_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_avatar/mima_avatar.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
@@ -27,7 +29,7 @@ class InstantMessageScreen extends StatefulWidget {
 }
 
 class _InstantMessageScreenState extends State<InstantMessageScreen>
-    with AutomaticKeepAliveClientMixin, ChatMixin {
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -67,41 +69,52 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
               Container(
                 margin: EdgeInsets.symmetric(vertical: 12.h),
                 height: 75.h,
-                child: BlocBuilder<ListRoomCubit, BaseState<List<Room>>>(
-                  builder: (context, state) {
-                    return ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder: (context, index) {
-                        return GestureDetector(
-                          onTap: () => handleTapRoom(
-                            context,
-                            state.value[index].roomId,
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 5.w),
-                            child: Column(
-                              spacing: 2.h,
-                              children: [
-                                MimaAvatar(
-                                  size: 50,
-                                  avatarUrl: state.value[index].avatarUrl,
-                                ),
-                                SizedBox(
-                                  width: 60.w,
-                                  child: MimaText(
-                                    text: state.value[index].roomName,
-                                    style: context.appTextTheme.bodySmall,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                      itemCount: state.value.length,
-                    );
+                child: BlocListener<RoomCubit, BaseState<Room?>>(
+                  listener: (context, state) {
+                    if (state.status == StateStatus.success &&
+                        state.value != null) {
+                      context.push(DetailChatScreen.location,
+                          extra: state.value!);
+                    }
                   },
+                  child:
+                      BlocBuilder<ListAccountCubit, BaseState<List<Account>>>(
+                    builder: (context, state) {
+                      return ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemBuilder: (context, index) {
+                          return GestureDetector(
+                            onTap: () {
+                              context.read<RoomCubit>().getOrCreateRoom(
+                                  SocketService().currentAccountId,
+                                  state.value[index].accountId);
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 5.w),
+                              child: Column(
+                                spacing: 2.h,
+                                children: [
+                                  MimaAvatar(
+                                    size: 50,
+                                    avatarUrl: state.value[index].avatarUrl,
+                                  ),
+                                  SizedBox(
+                                    width: 60.w,
+                                    child: MimaText(
+                                      text: state.value[index].displayName,
+                                      style: context.appTextTheme.bodySmall,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                        itemCount: state.value.length,
+                      );
+                    },
+                  ),
                 ),
               ),
               BlocBuilder<ListRoomCubit, BaseState<List<Room>>>(
@@ -111,15 +124,16 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                     children: state.value
                         .map((room) => GestureDetector(
                               behavior: HitTestBehavior.opaque,
-                              onTap: () => handleTapRoom(
-                                context,
-                                room.roomId,
-                              ),
+                              onTap: () {
+                                context.push(DetailChatScreen.location,
+                                    extra: room);
+                              },
                               child: Row(
                                 spacing: 10.w,
                                 children: [
                                   MimaAvatar(
-                                    avatarUrl: room.avatarUrl,
+                                    avatarUrl: room.getConversationAvatarUrl(
+                                        SocketService().currentAccountId),
                                   ),
                                   Expanded(
                                     child: Column(
@@ -128,7 +142,8 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                                           CrossAxisAlignment.start,
                                       children: [
                                         MimaText(
-                                          text: room.roomName,
+                                          text: room.getConversationName(
+                                              SocketService().currentAccountId),
                                           style: context.appTextTheme.bodyMedium
                                               ?.copyWith(
                                                   fontWeight: FontWeight.w600),

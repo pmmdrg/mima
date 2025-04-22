@@ -1,15 +1,16 @@
 import 'package:equatable/equatable.dart';
+import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/domain/entities/account.dart';
 import 'package:mima_flutter/domain/entities/message.dart';
 
 class Room extends Equatable {
   const Room({
-    required this.roomId,
-    required this.roomName,
+    this.roomId = '',
+    this.roomName = '',
     this.members = const [],
-    required this.type,
-    required this.avatarUrl,
-    required this.createdBy,
+    this.type = RoomType.personal,
+    this.avatarUrl = '',
+    this.createdBy = const Account(),
     required this.createdAt,
     this.lastMessage,
   });
@@ -17,13 +18,33 @@ class Room extends Equatable {
   final String roomId;
   final String roomName;
   final List<Account> members;
-  final String type;
+  final RoomType type;
   final String avatarUrl;
   final Account createdBy;
   final DateTime createdAt;
   final Message? lastMessage;
 
   int get memberCount => members.length;
+
+  String getConversationName(String selfAccountId) {
+    if (type == RoomType.personal) {
+      return members
+          .firstWhere((member) => member.accountId != selfAccountId)
+          .displayName;
+    } else {
+      return roomName;
+    }
+  }
+
+  String getConversationAvatarUrl(String selfAccountId) {
+    if (type == RoomType.personal) {
+      return members
+          .firstWhere((member) => member.accountId != selfAccountId)
+          .avatarUrl;
+    } else {
+      return avatarUrl;
+    }
+  }
 
   @override
   List<Object?> get props =>

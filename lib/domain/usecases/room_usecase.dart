@@ -31,6 +31,16 @@ class GetRoomByAccountIdUseCase {
   }
 }
 
+class GetOrCreateRoomUseCase {
+  const GetOrCreateRoomUseCase(this._roomRepo);
+
+  final RoomRepo _roomRepo;
+
+  Future<Room?> execute(String selfAccountId, String opponentAccountId) async {
+    return await _roomRepo.getOrCreateRoom(selfAccountId, opponentAccountId);
+  }
+}
+
 class CreateRoomUseCase {
   const CreateRoomUseCase(this._roomRepo);
 

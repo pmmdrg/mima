@@ -9,7 +9,7 @@ class ChatApiService extends BaseApiService {
       params: roomId,
       queries: {'page': page},
       fromJson: (json) => (json['data'] as List)
-          .map((element) => MessageModel.fromJson(element))
+          .map<MessageModel>((element) => MessageModel.fromJson(element))
           .toList(),
     );
   }

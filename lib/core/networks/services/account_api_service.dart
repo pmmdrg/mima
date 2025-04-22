@@ -8,7 +8,7 @@ class AccountApiService extends BaseApiService {
       endpoint: ApiEndpoint.account,
       queries: {'page': page},
       fromJson: (json) => (json['data'] as List)
-          .map((element) => AccountModel.fromJson(element))
+          .map<AccountModel>((element) => AccountModel.fromJson(element))
           .toList(),
     );
   }

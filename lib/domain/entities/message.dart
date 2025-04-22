@@ -4,19 +4,19 @@ import 'package:mima_flutter/domain/entities/room.dart';
 
 class Message extends Equatable {
   const Message({
-    this.messageId,
-    this.tempMessageId,
+    this.messageId = '',
+    this.tempMessageId = '',
     required this.room,
-    required this.sender,
+    this.sender = const Account(),
     this.mentions = const [],
-    required this.text,
+    this.text = '',
     this.files = const [],
     this.accountSeens = const [],
     required this.createdAt,
   });
 
-  final String? messageId;
-  final String? tempMessageId;
+  final String messageId;
+  final String tempMessageId;
   final Room room;
   final Account sender;
   final List<Account> mentions;

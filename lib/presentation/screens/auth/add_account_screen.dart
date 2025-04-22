@@ -65,6 +65,7 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: BlocBuilder<UserCubit, BaseState<User?>>(
         builder: (context, userState) {
           return BlocConsumer<AccountCubit, BaseState<Account?>>(

@@ -114,13 +114,11 @@ class _ProfileScreenState extends State<ProfileScreen>
                                       .value
                                       .accountId
                               ? MimaButton(
-                                  width: 120.0,
                                   variant: MimaButtonVariant.outlined,
                                   onPressed: () {},
                                   child: MimaText(text: AppStrings.editProfile),
                                 )
                               : MimaButton(
-                                  width: 120.0,
                                   variant: MimaButtonVariant.filled,
                                   onPressed: () {},
                                   child: MimaText(
@@ -129,11 +127,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                                   ),
                                 ),
                           MimaButton(
-                            width: 120.0,
                             variant: MimaButtonVariant.outlined,
                             onPressed: () {},
-                            child: const Center(
-                              child: MimaText(text: 'Liked Posts'),
+                            child: Center(
+                              child: MimaText(text: AppStrings.likedPosts),
                             ),
                           ),
                         ],

@@ -90,6 +90,7 @@ class BaseApiService {
       String urlWithQueryAndParam =
           '$endpoint${params.isNotEmpty ? '/$params' : ''}${queryString.isNotEmpty ? '?$queryString' : ''}';
       final response = await _dio.get(urlWithQueryAndParam);
+
       return _handleResponse(response, fromJson);
     } catch (error) {
       throw Exception('${ApiError.fetchError} $error');

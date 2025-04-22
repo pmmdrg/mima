@@ -15,6 +15,14 @@ class RoomRepo extends BaseRepo<Room> {
     return data?.map((room) => room.toEntity()).toList() ?? [];
   }
 
+  Future<Room?> getOrCreateRoom(
+      String selfAccountId, String opponentAccountId) async {
+    final RoomModel? data = await _roomApiService.getRoomOrCreateRoom(
+        selfAccountId, opponentAccountId);
+
+    return data?.toEntity();
+  }
+
   @override
   Future<Room?> create(Room entity) async {
     final RoomModel? data =

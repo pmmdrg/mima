@@ -21,17 +21,20 @@ class PostModel {
     _imageUrl = json['imageUrl'] ?? '';
     _accountLikeds = json['_accountLikedIds']?.isNotEmpty
         ? json['_accountLikedIds']
-            ?.map((account) => AccountModel.fromJson(account).toEntity())
+            ?.map<Account>(
+                (account) => AccountModel.fromJson(account).toEntity())
             .toList()
         : <Account>[];
     _accountCommenteds = json[' _accountCommentedIds']?.isNotEmpty
         ? json[' _accountCommentedIds']
-            ?.map((account) => AccountModel.fromJson(account).toEntity())
+            ?.map<Account>(
+                (account) => AccountModel.fromJson(account).toEntity())
             .toList()
         : <Account>[];
     _accountReposteds = json['_accountRepostedIds ']?.isNotEmpty
         ? json['_accountRepostedIds ']
-            ?.map((account) => AccountModel.fromJson(account).toEntity())
+            ?.map<Account>(
+                (account) => AccountModel.fromJson(account).toEntity())
             .toList()
         : <Account>[];
     _createdAt = json['createdAt'] != null
@@ -61,8 +64,7 @@ class PostModel {
 
   String get postId => _postId ?? '';
 
-  Account get account =>
-      _account ?? const Account(accountId: '', avatarUrl: '', biography: '');
+  Account get account => _account ?? const Account();
 
   String get content => _content ?? '';
 
