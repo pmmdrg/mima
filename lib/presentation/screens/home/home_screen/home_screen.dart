@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mima_flutter/core/utils/app_utils.dart';
-import 'package:mima_flutter/domain/entities/post.dart';
+import 'package:mima_flutter/domain/entities/post/post.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
 import 'package:mima_flutter/presentation/widgets/mima_post/mima_post.dart';

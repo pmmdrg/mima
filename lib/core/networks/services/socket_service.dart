@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:mima_flutter/core/configs/env_configs.dart';
 import 'package:mima_flutter/core/configs/socket_events.dart';
 import 'package:mima_flutter/presentation/cubit/chat_cubit/chat_cubit.dart';
@@ -51,19 +52,27 @@ class SocketService {
 
     _socket.connect();
     _socket.onConnect((_) {
-      print('Socket Connected');
+      if (kDebugMode) {
+        print('Socket Connected');
+      }
 
       _listRoomCubit.getRoomByAccountId(accountId: currentAccountId);
 
       for (final room in _listRoomCubit.state.value) {
-        joinRoom(room.roomId);
+        if (room.roomId != null) {
+          joinRoom(room.roomId!);
+        }
       }
 
       onReceiveMessage();
       onPartnerTextingMessage();
       onPartnerSeenMessage();
     });
-    _socket.onDisconnect((_) => print('Socket Disconnected'));
+    _socket.onDisconnect((_) {
+      if (kDebugMode) {
+        print('Socket Disconnected');
+      }
+    });
   }
 
   void reconnectSocket(String accessToken, [String? currentAccountId]) {

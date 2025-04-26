@@ -1,5 +1,5 @@
 import 'package:mima_flutter/data/repositories/chat_repo.dart';
-import 'package:mima_flutter/domain/entities/message.dart';
+import 'package:mima_flutter/domain/entities/message/message.dart';
 
 class GetChatHistoryUseCase {
   GetChatHistoryUseCase(this._chatRepo);

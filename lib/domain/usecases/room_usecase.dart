@@ -1,5 +1,5 @@
 import 'package:mima_flutter/data/repositories/room_repo.dart';
-import 'package:mima_flutter/domain/entities/room.dart';
+import 'package:mima_flutter/domain/entities/room/room.dart';
 
 class GetRoomUseCase {
   const GetRoomUseCase(this._roomRepo);

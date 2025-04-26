@@ -93,7 +93,7 @@ class BaseApiService {
 
       return _handleResponse(response, fromJson);
     } catch (error) {
-      throw Exception('${ApiError.fetchError} $error');
+      throw Exception(error);
     }
   }
 
@@ -106,7 +106,7 @@ class BaseApiService {
       final response = await _dio.post(endpoint, data: body);
       return _handleResponse(response, fromJson);
     } catch (error) {
-      throw Exception('${ApiError.createError} $error');
+      throw Exception(error);
     }
   }
 
@@ -121,7 +121,7 @@ class BaseApiService {
           .put(params.isNotEmpty ? '$endpoint/$params' : endpoint, data: body);
       return _handleResponse(response, fromJson);
     } catch (error) {
-      throw Exception('${ApiError.editError} $error');
+      throw Exception(error);
     }
   }
 
@@ -135,7 +135,7 @@ class BaseApiService {
           await _dio.delete(params.isNotEmpty ? '$endpoint/$params' : endpoint);
       return _handleResponse(response, fromJson);
     } catch (error) {
-      throw Exception('${ApiError.deleteError} $error');
+      throw Exception(error);
     }
   }
 
@@ -147,7 +147,13 @@ class BaseApiService {
 
       return fromJson(response.data);
     } else {
-      throw Exception('${ApiError.apiError} ${response.statusCode}');
+      try {
+        throw ApiError(response.statusCode ?? 500, response.data['code'],
+            response.data['message'] ?? 'UnknownError');
+      } catch (_) {
+        throw ApiError(
+            response.statusCode ?? 500, 'UNKNOWN', 'Unexpected Error');
+      }
     }
   }
 }

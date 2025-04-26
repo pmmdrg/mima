@@ -24,6 +24,7 @@ class AppStrings {
   static final String search = 'search'.tr();
   static final String unknownUser = 'unknownUser'.tr();
   static final String unknownUsername = 'unknownUsername'.tr();
+  static final String unknownConversation = 'unknownConversation'.tr();
   static final String editProfile = 'editProfile'.tr();
   static final String follow = 'follow'.tr();
   static final String follower = 'follower'.tr();

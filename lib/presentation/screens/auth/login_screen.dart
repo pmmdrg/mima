@@ -9,7 +9,7 @@ import 'package:mima_flutter/core/constants/images.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/core/utils/app_utils.dart';
-import 'package:mima_flutter/domain/entities/auth.dart';
+import 'package:mima_flutter/domain/entities/auth/auth.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/screens/auth/register_screen.dart';
@@ -93,8 +93,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 AppUtils.showOverlayEntry(context, state.message!);
               } else if (state.status == StateStatus.success &&
                   state.value.isLoggedIn == true &&
-                  state.value.accountId.isNotEmpty) {
-                context.push(HomeScreen.location);
+                  state.value.accountId?.isNotEmpty == true) {
+                context.go(HomeScreen.location);
               }
             },
             builder: (context, state) {

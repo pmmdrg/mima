@@ -1,4 +1,4 @@
-import 'package:mima_flutter/domain/entities/user.dart';
+import 'package:mima_flutter/domain/entities/user/user.dart';
 
 class UserModel {
   UserModel(
@@ -10,11 +10,11 @@ class UserModel {
   );
 
   UserModel.fromJson(Map<String, dynamic> json) {
-    _userId = json['_id'] ?? '';
-    _email = json['email'] ?? '';
-    _password = json['password'] ?? '';
-    _accountId = json['accountId'] ?? '';
-    _role = json['role'] ?? '';
+    _userId = json['_id'];
+    _email = json['email'];
+    _password = json['password'];
+    _accountId = json['accountId'];
+    _role = json['role'];
   }
 
   UserModel.fromEntity(User entity) {
@@ -31,16 +31,6 @@ class UserModel {
   String? _accountId;
   String? _role;
 
-  String get userId => _userId ?? '';
-
-  String get email => _email ?? '';
-
-  String get password => _password ?? '';
-
-  String get accountId => _accountId ?? '';
-
-  String get role => _role ?? '';
-
   Map<String, dynamic> toJson() => {
         'email': _email,
         'password': _password,
@@ -49,10 +39,10 @@ class UserModel {
       };
 
   User toEntity() => User(
-        userId: userId,
-        email: email,
-        password: password,
-        accountId: accountId,
-        role: role,
+        userId: _userId,
+        email: _email,
+        password: _password,
+        accountId: _accountId,
+        role: _role,
       );
 }

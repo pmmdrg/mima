@@ -39,7 +39,7 @@ class _MainLayoutState extends State<MainLayout> {
   void initState() {
     super.initState();
 
-    accountId = context.read<AuthCubit>().state.value.accountId;
+    accountId = context.read<AuthCubit>().state.value.accountId ?? '';
   }
 
   @override

@@ -1,7 +1,7 @@
 import 'package:mima_flutter/core/networks/services/user_api_service.dart';
 import 'package:mima_flutter/data/models/user_model.dart';
 import 'package:mima_flutter/data/repositories/base_repo.dart';
-import 'package:mima_flutter/domain/entities/user.dart';
+import 'package:mima_flutter/domain/entities/user/user.dart';
 
 class UserRepo extends BaseRepo<User> {
   UserRepo(this._userApiService);

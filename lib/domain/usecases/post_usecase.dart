@@ -1,5 +1,5 @@
 import 'package:mima_flutter/data/repositories/post_repo.dart';
-import 'package:mima_flutter/domain/entities/post.dart';
+import 'package:mima_flutter/domain/entities/post/post.dart';
 
 class GetPostUseCase {
   const GetPostUseCase(this._postRepo);

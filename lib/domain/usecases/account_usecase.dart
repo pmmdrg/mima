@@ -1,5 +1,5 @@
 import 'package:mima_flutter/data/repositories/account_repo.dart';
-import 'package:mima_flutter/domain/entities/account.dart';
+import 'package:mima_flutter/domain/entities/account/account.dart';
 
 class GetAccountUseCase {
   const GetAccountUseCase(this._accountRepo);

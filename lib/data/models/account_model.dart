@@ -1,4 +1,4 @@
-import 'package:mima_flutter/domain/entities/account.dart';
+import 'package:mima_flutter/domain/entities/account/account.dart';
 
 class AccountModel {
   AccountModel(
@@ -10,11 +10,11 @@ class AccountModel {
   );
 
   AccountModel.fromJson(Map<String, dynamic> json) {
-    _accountId = json['_id'] ?? '';
-    _username = json['username'] ?? '';
-    _displayName = json['displayName'] ?? '';
-    _avatarUrl = json['avatarUrl'] ?? '';
-    _biography = json['biography'] ?? '';
+    _accountId = json['_id'];
+    _username = json['username'];
+    _displayName = json['displayName'];
+    _avatarUrl = json['avatarUrl'];
+    _biography = json['biography'];
   }
 
   AccountModel.fromEntity(Account entity) {
@@ -31,16 +31,6 @@ class AccountModel {
   String? _avatarUrl;
   String? _biography;
 
-  String get accountId => _accountId ?? '';
-
-  String get username => _username ?? '';
-
-  String get displayName => _displayName ?? '';
-
-  String get avatarUrl => _avatarUrl ?? '';
-
-  String get biography => _biography ?? '';
-
   Map<String, dynamic> toJson() => {
         'username': _username,
         'displayName': _displayName,
@@ -49,10 +39,10 @@ class AccountModel {
       };
 
   Account toEntity() => Account(
-        accountId: accountId,
-        username: username,
-        displayName: displayName,
-        avatarUrl: avatarUrl,
-        biography: biography,
+        accountId: _accountId,
+        username: _username,
+        displayName: _displayName,
+        avatarUrl: _avatarUrl,
+        biography: _biography,
       );
 }

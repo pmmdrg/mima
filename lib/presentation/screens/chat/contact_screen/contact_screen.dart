@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
-import 'package:mima_flutter/domain/entities/account.dart';
-import 'package:mima_flutter/domain/entities/room.dart';
+import 'package:mima_flutter/domain/entities/account/account.dart';
+import 'package:mima_flutter/domain/entities/room/room.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
@@ -55,10 +55,12 @@ class _ContactScreenState extends State<ContactScreen> {
                             child: GestureDetector(
                               behavior: HitTestBehavior.opaque,
                               onTap: () {
-                                context.read<RoomCubit>().getOrCreateRoom(
-                                      SocketService().currentAccountId,
-                                      account.accountId,
-                                    );
+                                if (account.accountId != null) {
+                                  context.read<RoomCubit>().getOrCreateRoom(
+                                        SocketService().currentAccountId,
+                                        account.accountId!,
+                                      );
+                                }
                               },
                               child: Row(
                                 spacing: 10.w,
@@ -76,7 +78,8 @@ class _ContactScreenState extends State<ContactScreen> {
                                                   SocketService()
                                                       .currentAccountId
                                               ? '${account.displayName} (${AppStrings.you})'
-                                              : account.displayName,
+                                              : account.displayName ??
+                                                  AppStrings.unknownUser,
                                           style: context.appTextTheme.bodyMedium
                                               ?.copyWith(
                                                   fontWeight: FontWeight.w600),

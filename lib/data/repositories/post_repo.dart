@@ -1,7 +1,7 @@
 import 'package:mima_flutter/core/networks/services/post_api_service.dart';
 import 'package:mima_flutter/data/models/post_model.dart';
 import 'package:mima_flutter/data/repositories/base_repo.dart';
-import 'package:mima_flutter/domain/entities/post.dart';
+import 'package:mima_flutter/domain/entities/post/post.dart';
 
 class PostRepo extends BaseRepo<Post> {
   PostRepo(this._postApiService);

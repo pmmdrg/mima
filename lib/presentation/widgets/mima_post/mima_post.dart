@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
-import 'package:mima_flutter/domain/entities/post.dart';
+import 'package:mima_flutter/domain/entities/post/post.dart';
 import 'package:mima_flutter/presentation/widgets/mima_loading/mima_loading.dart';
 import 'package:mima_flutter/presentation/widgets/mima_post/post_card.dart';
 

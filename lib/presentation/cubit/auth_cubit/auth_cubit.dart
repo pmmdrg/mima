@@ -10,8 +10,8 @@ import 'package:mima_flutter/core/networks/services/user_api_service.dart';
 import 'package:mima_flutter/core/utils/app_utils.dart';
 import 'package:mima_flutter/data/repositories/auth_repo.dart';
 import 'package:mima_flutter/data/repositories/user_repo.dart';
-import 'package:mima_flutter/domain/entities/auth.dart';
-import 'package:mima_flutter/domain/entities/user.dart';
+import 'package:mima_flutter/domain/entities/auth/auth.dart';
+import 'package:mima_flutter/domain/entities/user/user.dart';
 import 'package:mima_flutter/domain/usecases/auth_usecase.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
@@ -53,10 +53,10 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
             AppUtils.extractUserData(accessToken);
         final User? user = await _userRepo.getById(userData['userId']);
 
-        if (user != null && user.accountId.isNotEmpty) {
+        if (user?.accountId?.isNotEmpty == true) {
           final Auth newAuthState = Auth(
             isLoggedIn: true,
-            accountId: user.accountId,
+            accountId: user!.accountId,
             role: userData['role'] == 'admin' ? Role.admin : Role.user,
           );
 

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
-import 'package:mima_flutter/domain/entities/room.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
@@ -40,7 +39,7 @@ class Routes {
     router = GoRouter(
       refreshListenable: RefreshStreamCubit(authCubit.stream),
       redirect: (context, state) {
-        if (!authCubit.state.value.isLoggedIn &&
+        if (!(authCubit.state.value.isLoggedIn ?? false) &&
             state.matchedLocation != RegisterScreen.location &&
             authCubit.state.status != StateStatus.loading) {
           return LoginScreen.location;
@@ -127,7 +126,8 @@ class Routes {
                       value: SocketService().listRoomCubit,
                     ),
                     BlocProvider(create: (_) => ListAccountCubit()),
-                    BlocProvider(create: (_) => RoomCubit())
+                    BlocProvider(create: (_) => RoomCubit()),
+                    BlocProvider(create: (_) => AccountCubit()),
                   ],
                   child: const InstantMessageScreen(),
                 ),
@@ -156,18 +156,17 @@ class Routes {
         GoRoute(
           path: DetailChatScreen.path,
           builder: (context, state) {
-            final Room room = state.extra is Room
-                ? state.extra as Room
-                : Room(createdAt: DateTime.now());
+            final String roomId =
+                state.extra is String ? state.extra.toString() : '';
 
             return MultiBlocProvider(
               providers: [
+                BlocProvider(create: (_) => RoomCubit()),
                 BlocProvider.value(value: SocketService().chatCubit),
-                BlocProvider(create: (_) => AccountCubit()),
                 BlocProvider.value(value: SocketService().socketEventCubit),
               ],
               child: DetailChatScreen(
-                room: room,
+                roomId: roomId,
               ),
             );
           },

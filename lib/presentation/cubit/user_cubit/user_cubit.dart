@@ -1,7 +1,7 @@
 import 'package:mima_flutter/core/mixins/cubit_mixin.dart';
 import 'package:mima_flutter/core/networks/services/user_api_service.dart';
 import 'package:mima_flutter/data/repositories/user_repo.dart';
-import 'package:mima_flutter/domain/entities/user.dart';
+import 'package:mima_flutter/domain/entities/user/user.dart';
 import 'package:mima_flutter/domain/usecases/user_usecase.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';

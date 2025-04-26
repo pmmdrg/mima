@@ -1,7 +1,7 @@
 import 'package:mima_flutter/core/networks/services/room_api_service.dart';
 import 'package:mima_flutter/data/models/room_model.dart';
 import 'package:mima_flutter/data/repositories/base_repo.dart';
-import 'package:mima_flutter/domain/entities/room.dart';
+import 'package:mima_flutter/domain/entities/room/room.dart';
 
 class RoomRepo extends BaseRepo<Room> {
   RoomRepo(this._roomApiService);

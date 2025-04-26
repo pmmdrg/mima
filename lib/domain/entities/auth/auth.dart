@@ -3,14 +3,14 @@ import 'package:mima_flutter/core/constants/other_constants.dart';
 
 class Auth extends Equatable {
   const Auth({
-    this.isLoggedIn = false,
-    this.accountId = '',
-    this.role = Role.user,
+    this.isLoggedIn,
+    this.accountId,
+    this.role,
   });
 
-  final bool isLoggedIn;
-  final String accountId;
-  final Role role;
+  final bool? isLoggedIn;
+  final String? accountId;
+  final Role? role;
 
   Auth copyWith({
     bool? isLoggedIn,

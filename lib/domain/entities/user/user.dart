@@ -9,11 +9,11 @@ class User extends Equatable {
     this.role = '',
   });
 
-  final String userId;
-  final String email;
-  final String password;
-  final String accountId;
-  final String role;
+  final String? userId;
+  final String? email;
+  final String? password;
+  final String? accountId;
+  final String? role;
 
   User copyWith({
     String? userId,

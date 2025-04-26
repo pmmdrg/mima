@@ -1,5 +1,5 @@
 import 'package:mima_flutter/data/repositories/user_repo.dart';
-import 'package:mima_flutter/domain/entities/user.dart';
+import 'package:mima_flutter/domain/entities/user/user.dart';
 
 class GetUserUseCase {
   const GetUserUseCase(this._userRepo);

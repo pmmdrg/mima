@@ -7,8 +7,8 @@ import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/core/utils/app_utils.dart';
-import 'package:mima_flutter/domain/entities/account.dart';
-import 'package:mima_flutter/domain/entities/user.dart';
+import 'package:mima_flutter/domain/entities/account/account.dart';
+import 'package:mima_flutter/domain/entities/user/user.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/user_cubit/user_cubit.dart';
@@ -70,12 +70,14 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
         builder: (context, userState) {
           return BlocConsumer<AccountCubit, BaseState<Account?>>(
               listener: (context, accountState) async {
-            if (accountState.value?.accountId?.isNotEmpty == true &&
-                userState.value?.userId.isNotEmpty == true) {
+            String? accountId = accountState.value?.accountId;
+            String? userId = userState.value?.userId;
+
+            if (accountId?.isNotEmpty == true && userId?.isNotEmpty == true) {
               context.read<UserCubit>().updateUserAccountId(
-                  userState.value!.userId,
+                  userId!,
                   userState.value!.copyWith(
-                    accountId: accountState.value!.accountId!,
+                    accountId: accountId,
                   ));
 
               if (userState.status == StateStatus.success) {

@@ -7,8 +7,8 @@ import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/core/extensions/date_time_extension.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
-import 'package:mima_flutter/domain/entities/account.dart';
-import 'package:mima_flutter/domain/entities/room.dart';
+import 'package:mima_flutter/domain/entities/account/account.dart';
+import 'package:mima_flutter/domain/entities/room/room.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
@@ -38,7 +38,9 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
     super.initState();
 
     context.read<ListAccountCubit>().getAllAccount();
-    context.read<ListRoomCubit>().getAllRoom();
+    context
+        .read<ListRoomCubit>()
+        .getRoomByAccountId(accountId: SocketService().currentAccountId);
   }
 
   @override
@@ -72,9 +74,9 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                 child: BlocListener<RoomCubit, BaseState<Room?>>(
                   listener: (context, state) {
                     if (state.status == StateStatus.success &&
-                        state.value != null) {
+                        state.value?.roomId != null) {
                       context.push(DetailChatScreen.location,
-                          extra: state.value!);
+                          extra: state.value!.roomId);
                     }
                   },
                   child:
@@ -85,9 +87,11 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                         itemBuilder: (context, index) {
                           return GestureDetector(
                             onTap: () {
-                              context.read<RoomCubit>().getOrCreateRoom(
-                                  SocketService().currentAccountId,
-                                  state.value[index].accountId);
+                              if (state.value[index].accountId != null) {
+                                context.read<RoomCubit>().getOrCreateRoom(
+                                    SocketService().currentAccountId,
+                                    state.value[index].accountId!);
+                              }
                             },
                             child: Padding(
                               padding: EdgeInsets.symmetric(horizontal: 5.w),
@@ -101,7 +105,8 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                                   SizedBox(
                                     width: 60.w,
                                     child: MimaText(
-                                      text: state.value[index].displayName,
+                                      text: state.value[index].displayName ??
+                                          AppStrings.unknownUser,
                                       style: context.appTextTheme.bodySmall,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -126,7 +131,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                               behavior: HitTestBehavior.opaque,
                               onTap: () {
                                 context.push(DetailChatScreen.location,
-                                    extra: room);
+                                    extra: room.roomId);
                               },
                               child: Row(
                                 spacing: 10.w,
@@ -143,27 +148,31 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                                       children: [
                                         MimaText(
                                           text: room.getConversationName(
-                                              SocketService().currentAccountId),
+                                                  SocketService()
+                                                      .currentAccountId) ??
+                                              AppStrings.unknownConversation,
                                           style: context.appTextTheme.bodyMedium
                                               ?.copyWith(
                                                   fontWeight: FontWeight.w600),
                                         ),
-                                        room.lastMessage == null
+                                        room.lastMessage == null ||
+                                                room.lastMessage?.text == null
                                             ? const SizedBox()
                                             : MimaText(
                                                 text: room.lastMessage!.sender
-                                                            .accountId ==
+                                                            ?.accountId ==
                                                         SocketService()
                                                             .currentAccountId
-                                                    ? room.lastMessage!.text
+                                                    ? room.lastMessage!.text!
                                                     : '${AppStrings.you}: ${room.lastMessage!.text}',
                                                 style: room.lastMessage!
-                                                        .accountSeens
-                                                        .contains(context
-                                                            .read<
-                                                                AccountCubit>()
-                                                            .state
-                                                            .value)
+                                                            .accountSeens
+                                                            ?.contains(context
+                                                                .read<
+                                                                    AccountCubit>()
+                                                                .state
+                                                                .value) ==
+                                                        true
                                                     ? context
                                                         .appTextTheme.bodySmall
                                                     : context
@@ -177,7 +186,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                                       ],
                                     ),
                                   ),
-                                  room.lastMessage?.accountSeens.contains(
+                                  room.lastMessage?.accountSeens?.contains(
                                               context
                                                   .read<AccountCubit>()
                                                   .state

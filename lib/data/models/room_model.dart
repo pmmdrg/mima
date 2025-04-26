@@ -1,9 +1,9 @@
 import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/data/models/account_model.dart';
 import 'package:mima_flutter/data/models/message_model.dart';
-import 'package:mima_flutter/domain/entities/account.dart';
-import 'package:mima_flutter/domain/entities/message.dart';
-import 'package:mima_flutter/domain/entities/room.dart';
+import 'package:mima_flutter/domain/entities/account/account.dart';
+import 'package:mima_flutter/domain/entities/message/message.dart';
+import 'package:mima_flutter/domain/entities/room/room.dart';
 
 class RoomModel {
   RoomModel(
@@ -18,28 +18,30 @@ class RoomModel {
   );
 
   RoomModel.fromJson(Map<String, dynamic> json) {
-    _roomId = json['_id'] ?? '';
-    _roomName = json['roomName'] ?? '';
-    _members = json['memberIds']?.isNotEmpty
-        ? json['memberIds']
-            .map<Account>((member) => AccountModel.fromJson(member).toEntity())
-            .toList()
-        : <Account>[];
-    _type = json['type'] == 'group' ? RoomType.group : RoomType.personal;
-    _avatarUrl = json['avatarUrl'] ?? '';
-    _createdBy = AccountModel.fromJson(json['createdBy']).toEntity();
-    _lastMessage = json['lastMessageId'] == null
-        ? null
-        : MessageModel.fromJson(json['lastMessageId']).toEntity();
-    _createdAt = json['createdAt'] != null
-        ? DateTime.tryParse(json['createdAt']) ?? DateTime.now()
-        : DateTime.now();
+    _roomId = json['_id'];
+    _roomName = json['roomName'];
+    _members = json['memberIds']
+        ?.map<Account>((member) => AccountModel.fromJson(member).toEntity())
+        .toList();
+    _type = json['type'] == 'group'
+        ? RoomType.group
+        : json['type'] == 'personal'
+            ? RoomType.personal
+            : null;
+    _avatarUrl = json['avatarUrl'];
+    _createdBy = json['createdBy'] != null
+        ? AccountModel.fromJson(json['createdBy']).toEntity()
+        : null;
+    _lastMessage = json['lastMessageId'] != null
+        ? MessageModel.fromJson(json['lastMessageId']).toEntity()
+        : null;
+    _createdAt = DateTime.tryParse(json['createdAt'] ?? '');
   }
 
   RoomModel.fromEntity(Room entity) {
     _roomId = entity.roomId;
     _roomName = entity.roomName;
-    _members = List<Account>.from(entity.members);
+    _members = entity.members;
     _type = entity.type;
     _avatarUrl = entity.avatarUrl;
     _createdBy = entity.createdBy;
@@ -56,29 +58,11 @@ class RoomModel {
   Message? _lastMessage;
   DateTime? _createdAt;
 
-  String get roomId => _roomId ?? '';
-
-  String get roomName => _roomName ?? '';
-
-  List<Account> get members => _members ?? <Account>[];
-
-  RoomType get type => _type ?? RoomType.personal;
-
-  String get avatarUrl => _avatarUrl ?? '';
-
-  Account get createdBy => _createdBy ?? const Account();
-
-  Message? get lastMessage => _lastMessage;
-
-  DateTime get createdAt => _createdAt ?? DateTime.now();
-
   Map<String, dynamic> toJson() => {
         'roomName': _roomName,
-        'memberIds': _members != null
-            ? _members!
-                .map((account) => AccountModel.fromEntity(account).toJson())
-                .toList()
-            : [],
+        'memberIds': _members
+            ?.map((account) => AccountModel.fromEntity(account).toJson())
+            .toList(),
         'type': _type == RoomType.group ? 'group' : 'personal',
         'avatarUrl': _avatarUrl,
         'createdBy': _createdBy?.accountId,
@@ -86,13 +70,13 @@ class RoomModel {
       };
 
   Room toEntity() => Room(
-        roomId: roomId,
-        roomName: roomName,
-        members: members,
-        type: type,
-        avatarUrl: avatarUrl,
-        createdBy: createdBy,
-        createdAt: createdAt,
-        lastMessage: lastMessage,
+        roomId: _roomId,
+        roomName: _roomName,
+        members: _members,
+        type: _type,
+        avatarUrl: _avatarUrl,
+        createdBy: _createdBy,
+        createdAt: _createdAt,
+        lastMessage: _lastMessage,
       );
 }

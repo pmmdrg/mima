@@ -4,9 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/hero_tags.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
+import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/core/extensions/date_time_extension.dart';
-import 'package:mima_flutter/domain/entities/post.dart';
+import 'package:mima_flutter/domain/entities/post/post.dart';
 import 'package:mima_flutter/presentation/screens/media/view_full_image_screen/view_full_image_screen.dart';
 import 'package:mima_flutter/presentation/screens/profile/profile_screen/profile_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_icon_button/mima_icon_button.dart';
@@ -57,16 +58,18 @@ class _PostCardState extends State<PostCard> {
                       height: 32.h,
                       width: 32.w,
                       padding: EdgeInsets.all(
-                        _postInfo.account.avatarUrl.isNotEmpty ? 2.0 : 5.0,
+                        _postInfo.account?.avatarUrl?.isNotEmpty == true
+                            ? 2.0
+                            : 5.0,
                       ),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16.r),
                         border: Border.all(color: context.secondary),
                       ),
                       child: ClipOval(
-                        child: _postInfo.account.avatarUrl.isNotEmpty
+                        child: _postInfo.account?.avatarUrl?.isNotEmpty == true
                             ? Image.network(
-                                _postInfo.account.avatarUrl,
+                                _postInfo.account!.avatarUrl!,
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => MimaIcon(
                                   svgIcon: AppIcons.getIcon(AppIcons.userIcon),
@@ -80,12 +83,23 @@ class _PostCardState extends State<PostCard> {
                     GestureDetector(
                       onTap: () => context.push(
                         ProfileScreen.location,
-                        extra: _postInfo.account.accountId,
+                        extra: _postInfo.account?.accountId,
                       ),
-                      child: MimaText(
-                        text: _postInfo.account.username,
-                        style: context.appTextTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                      child: Column(
+                        children: [
+                          MimaText(
+                            text: _postInfo.account?.displayName ??
+                                AppStrings.unknownUser,
+                            style: context.appTextTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          MimaText(
+                            text:
+                                '@${_postInfo.account?.username ?? AppStrings.unknownUsername}',
+                            style: context.appTextTheme.titleSmall
+                                ?.copyWith(color: AppColor.grey),
+                          ),
+                        ],
                       ),
                     ),
                     Expanded(
@@ -107,11 +121,11 @@ class _PostCardState extends State<PostCard> {
             ],
           ),
           MimaText(
-            text: widget.postInfo.content,
+            text: widget.postInfo.content ?? '',
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
-          widget.postInfo.imageUrl.isNotEmpty
+          widget.postInfo.imageUrl?.isNotEmpty == true
               ? GestureDetector(
                   onTap: () => context.push(
                     ViewFullImageScreen.location,
@@ -127,7 +141,7 @@ class _PostCardState extends State<PostCard> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12.r),
                         image: DecorationImage(
-                          image: NetworkImage(widget.postInfo.imageUrl),
+                          image: NetworkImage(widget.postInfo.imageUrl!),
                           fit: BoxFit.cover,
                         ),
                       ),
