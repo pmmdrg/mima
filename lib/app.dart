@@ -5,7 +5,7 @@ import 'package:mima_flutter/core/configs/providers.dart';
 import 'package:mima_flutter/core/configs/themes.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
-import 'package:mima_flutter/presentation/cubit/chat_cubit/chat_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/message_cubit/message_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
 import 'package:mima_flutter/routes/routes.dart';
 import 'package:provider/provider.dart';
@@ -24,6 +24,7 @@ class _MyAppState extends State<MyApp> {
   final ListRoomCubit _listRoomCubit = ListRoomCubit();
   final SocketEventCubit _socketEventCubit = SocketEventCubit();
   final SocketService _socketService = SocketService();
+  final MessageCubit _messageCubit = MessageCubit();
 
   @override
   void initState() {
@@ -35,6 +36,7 @@ class _MyAppState extends State<MyApp> {
       _chatCubit,
       _listRoomCubit,
       _socketEventCubit,
+      _messageCubit,
     );
   }
 

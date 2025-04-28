@@ -54,7 +54,8 @@ class ListRoomCubit extends BaseCubit<BaseState<List<Room>>>
     cubitHandler(_getRoomUseCase.execute(page));
   }
 
-  void getRoomByAccountId({required String accountId, int page = 1}) {
-    cubitHandler(_getRoomByAccountIdUseCase.execute(accountId, page));
+  Future<void> getRoomByAccountId(
+      {required String accountId, int page = 1}) async {
+    await cubitHandler(_getRoomByAccountIdUseCase.execute(accountId, page));
   }
 }

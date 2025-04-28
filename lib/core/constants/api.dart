@@ -13,6 +13,7 @@ class ApiEndpoint {
   static const String account = '/accounts';
   static const String message = '/messages';
   static const String room = '/rooms';
+  static const String upload = '/upload';
 }
 
 class ApiMimaCode {
@@ -48,4 +49,5 @@ class ApiMimaCode {
   static const canNotFindAccount = 'CAN_NOT_FIND_ACCOUNT';
   static const invalidCredentials = 'INVALID_CREDENTIALS';
   static const invalidToken = 'INVALID_TOKEN';
+  static const noFile = 'NO_FILE';
 }

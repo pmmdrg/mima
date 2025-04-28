@@ -14,28 +14,9 @@ class MimaMessage extends StatelessWidget {
   final int index;
 
   Message get currentMessage => data[index];
-  bool get isSelfMessage =>
-      currentMessage.sender?.accountId == SocketService().currentAccountId;
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        if (currentMessage.text?.isNotEmpty == true)
-          Row(
-            spacing: 10.w,
-            mainAxisAlignment:
-                isSelfMessage ? MainAxisAlignment.end : MainAxisAlignment.start,
-            children: currentMessage.text?.isEmpty == true &&
-                    currentMessage.createdAt == null
-                ? []
-                : isSelfMessage
-                    ? _buildMessageAndSentTime(context).reversed.toList()
-                    : _buildMessageAndSentTime(context),
-          ),
-      ],
-    );
-  }
+  bool _isSelfMessage() =>
+      currentMessage.sender?.accountId == SocketService().currentAccountId;
 
   List<Widget> _buildMessageAndSentTime(BuildContext context) {
     return [
@@ -45,7 +26,7 @@ class MimaMessage extends StatelessWidget {
           vertical: 5.w,
           horizontal: 8.h,
         ),
-        decoration: !isSelfMessage
+        decoration: !_isSelfMessage()
             ? BoxDecoration(
                 color: context.primary,
                 border: Border.all(
@@ -60,8 +41,8 @@ class MimaMessage extends StatelessWidget {
               ),
         child: MimaText(
           text: data[index].text!,
-          style: context.appTextTheme.bodySmall?.copyWith(
-            color: !isSelfMessage ? context.secondary : context.primary,
+          style: context.appTextTheme.bodyMedium?.copyWith(
+            color: !_isSelfMessage() ? context.secondary : context.primary,
           ),
         ),
       ),
@@ -75,7 +56,7 @@ class MimaMessage extends StatelessWidget {
   BorderRadius _getBorderRadius() {
     BorderRadius borderRadius = BorderRadius.circular(10.r);
 
-    if (!isSelfMessage) {
+    if (!_isSelfMessage()) {
       borderRadius = borderRadius.copyWith(
         topLeft: Radius.circular(2.r),
         bottomLeft: Radius.circular(2.r),
@@ -87,20 +68,20 @@ class MimaMessage extends StatelessWidget {
           index > 0 &&
           data[index - 1].sender?.accountId ==
               SocketService().currentAccountId) {
-        return borderRadius.copyWith(
+        borderRadius = borderRadius.copyWith(
           topLeft: Radius.circular(10.r),
           bottomLeft: Radius.circular(10.r),
         );
       } else if (index < data.length - 1 &&
           data[index + 1].sender?.accountId ==
               SocketService().currentAccountId) {
-        return borderRadius.copyWith(
+        borderRadius = borderRadius.copyWith(
           topLeft: Radius.circular(10.r),
         );
       } else if (index > 0 &&
           data[index - 1].sender?.accountId ==
               SocketService().currentAccountId) {
-        return borderRadius.copyWith(
+        borderRadius = borderRadius.copyWith(
           bottomLeft: Radius.circular(10.r),
         );
       }
@@ -160,5 +141,26 @@ class MimaMessage extends StatelessWidget {
     }
 
     return borderRadius;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        if (currentMessage.text?.isNotEmpty == true)
+          Row(
+            spacing: 10.w,
+            mainAxisAlignment: _isSelfMessage()
+                ? MainAxisAlignment.end
+                : MainAxisAlignment.start,
+            children: currentMessage.text?.isEmpty == true &&
+                    currentMessage.createdAt == null
+                ? []
+                : _isSelfMessage()
+                    ? _buildMessageAndSentTime(context).reversed.toList()
+                    : _buildMessageAndSentTime(context),
+          ),
+      ],
+    );
   }
 }

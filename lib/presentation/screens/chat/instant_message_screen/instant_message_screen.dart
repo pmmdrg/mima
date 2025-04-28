@@ -160,7 +160,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                                             ? const SizedBox()
                                             : MimaText(
                                                 text: room.lastMessage!.sender
-                                                            ?.accountId ==
+                                                            ?.accountId !=
                                                         SocketService()
                                                             .currentAccountId
                                                     ? room.lastMessage!.text!

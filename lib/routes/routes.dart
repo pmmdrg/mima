@@ -164,6 +164,7 @@ class Routes {
                 BlocProvider(create: (_) => RoomCubit()),
                 BlocProvider.value(value: SocketService().chatCubit),
                 BlocProvider.value(value: SocketService().socketEventCubit),
+                BlocProvider.value(value: SocketService().messageCubit),
               ],
               child: DetailChatScreen(
                 roomId: roomId,

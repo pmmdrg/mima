@@ -1,5 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mima_flutter/core/configs/socket_events.dart';
-import 'package:mima_flutter/core/mixins/cubit_mixin.dart';
 import 'package:mima_flutter/core/networks/services/chat_api_service.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/data/models/message_model.dart';
@@ -10,14 +12,13 @@ import 'package:mima_flutter/domain/usecases/chat_usecase.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
-class ChatCubit extends BaseCubit<BaseState<List<Message>>>
-    with ListCubitMixin<List<Message>> {
-  ChatCubit() : super(BaseState(value: [], status: StateStatus.initial));
+class MessageCubit extends Cubit<Stream<Message>> {
+  MessageCubit() : super(const Stream.empty()) {
+    emit(messageController.stream);
+  }
 
-  static final ChatRepo _chatRepo = ChatRepo(ChatApiService());
-
-  final GetChatHistoryUseCase _getChatHistoryUseCase =
-      GetChatHistoryUseCase(_chatRepo);
+  final StreamController<Message> messageController =
+      StreamController<Message>.broadcast();
 
   final SocketService _socketService = SocketService();
 
@@ -39,18 +40,46 @@ class ChatCubit extends BaseCubit<BaseState<List<Message>>>
   }
 
   void receiveMimaMessageHandler(dynamic data) {
-    safeEmit(state.copyWith(status: StateStatus.loading));
-
     final Message message = MessageModel.fromJson(data).toEntity();
 
-    safeEmit(state.copyWith(
-      newValue: [...state.value, message],
-      status: StateStatus.success,
-    ));
+    messageController.add(message);
   }
 
-  void getChatHistory({int page = 1, required String roomId}) {
-    cubitHandler(_getChatHistoryUseCase.execute(page, roomId));
+  @override
+  Future<void> close() {
+    messageController.close();
+
+    return super.close();
+  }
+}
+
+class ChatCubit extends Cubit<Stream<List<Message>>> {
+  ChatCubit() : super(const Stream.empty()) {
+    emit(_messageController.stream);
+  }
+
+  static final ChatRepo _chatRepo = ChatRepo(ChatApiService());
+  static final StreamController<List<Message>> _messageController =
+      StreamController<List<Message>>.broadcast();
+
+  final GetChatHistoryUseCase _getChatHistoryUseCase =
+      GetChatHistoryUseCase(_chatRepo);
+  final List<Message> _listMessage = [];
+
+  Future<void> getChatHistory({int page = 1, required String roomId}) async {
+    final List<Message> chatHistory =
+        await _getChatHistoryUseCase.execute(page, roomId);
+
+    _listMessage.clear();
+    _listMessage.addAll(chatHistory);
+    _messageController.add(List<Message>.from(_listMessage));
+  }
+
+  @override
+  Future<void> close() {
+    _messageController.close();
+
+    return super.close();
   }
 }
 

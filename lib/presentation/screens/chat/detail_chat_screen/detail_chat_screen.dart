@@ -14,11 +14,12 @@ import 'package:mima_flutter/domain/entities/account/account.dart';
 import 'package:mima_flutter/domain/entities/message/message.dart';
 import 'package:mima_flutter/domain/entities/room/room.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
-import 'package:mima_flutter/presentation/cubit/chat_cubit/chat_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/message_cubit/message_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
 import 'package:mima_flutter/presentation/widgets/mima_avatar/mima_avatar.dart';
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_icon_button/mima_icon_button.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
+import 'package:mima_flutter/presentation/widgets/mima_loading/mima_loading.dart';
 import 'package:mima_flutter/presentation/widgets/mima_message/mima_message.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text_field/mima_text_field.dart';
@@ -36,13 +37,21 @@ class DetailChatScreen extends StatefulWidget {
 }
 
 class _DetailChatScreenState extends State<DetailChatScreen> {
+  final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
   final double _appbarHeight = 100.h;
+  final List<Message> _reversedListMessage = [];
+
+  int _page = 1;
 
   late ScrollController _scrollController;
   late TextEditingController _messageController;
+  late MessageCubit _messageCubit;
+  late ChatCubit _chatCubit;
+
   Timer? _typingTimer;
   Account? _selfAccount;
   Account? _opponentAccount;
+  StreamSubscription<Message>? _messageSubscription;
 
   void _onTextChanged(String value) {
     if (_typingTimer?.isActive ?? false) _typingTimer?.cancel();
@@ -56,14 +65,28 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
     });
   }
 
-  void _onScroll() {}
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.minScrollExtent + 50) {
+      context
+          .read<ChatCubit>()
+          .getChatHistory(page: _page, roomId: widget.roomId);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
 
+    _chatCubit = SocketService().chatCubit;
+    _messageCubit = SocketService().messageCubit;
     _messageController = TextEditingController();
     _scrollController = ScrollController();
+    _messageSubscription =
+        _messageCubit.messageController.stream.listen((message) {
+      _reversedListMessage.add(message);
+      _listKey.currentState?.insertItem(0);
+    });
 
     _scrollController.addListener(_onScroll);
 
@@ -146,102 +169,114 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
             ),
           ),
         ),
-        body: BlocBuilder<ChatCubit, BaseState<List<Message>>>(
-          builder: (context, state) {
-            final List<Message> reversedListMessage =
-                state.value.reversed.toList();
+        body: StreamBuilder<List<Message>>(
+            stream: _chatCubit.state,
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return const Center(
+                  child: MimaLoading(),
+                );
+              }
 
-            return Column(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding:
-                        EdgeInsets.only(left: 8.w, right: 8.w, bottom: 4.h),
-                    child: ListView.builder(
-                      reverse: true,
-                      itemBuilder: (context, index) {
-                        return MimaMessage(
-                          data: reversedListMessage,
-                          index: index,
-                        );
-                      },
-                      itemCount: state.value.length,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: EdgeInsets.only(
-                    bottom: 20.h,
-                    left: 12.w,
-                    right: 12.w,
-                    top: 5.h,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(
-                        width: 1.0,
-                        color: context.secondary,
-                      ),
-                    ),
-                  ),
-                  child: Row(
-                    spacing: 10.w,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      MimaIconButton(
-                        onPressed: null,
-                        icon: MimaIcon(
-                          svgIcon: AppIcons.getIcon(AppIcons.addIcon),
-                        ),
-                      ),
-                      MimaIconButton(
-                        onPressed: null,
-                        icon: MimaIcon(
-                          svgIcon: AppIcons.getIcon(AppIcons.photoIcon),
-                        ),
-                      ),
-                      Expanded(
-                        child: MimaTextField(
-                          controller: _messageController,
-                          isDense: true,
-                          style: context.appTextTheme.bodySmall,
-                          hintText: 'Aa',
-                          minLines: 1,
-                          maxLines: 5,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 7.h,
-                          ),
-                          onChanged: _onTextChanged,
-                        ),
-                      ),
-                      MimaIconButton(
-                        onPressed: () {
-                          if (_messageController.text.isNotEmpty) {
-                            context.read<ChatCubit>().sendMessage(
-                                roomId: widget.roomId,
-                                sender: _selfAccount ?? const Account(),
-                                text: _messageController.text,
-                                files: [],
-                                mentionIds: [],
-                                accountSeenIds: _selfAccount?.accountId != null
-                                    ? [_selfAccount!.accountId!]
-                                    : []);
+              _reversedListMessage.addAll(snapshot.data!);
 
-                            _messageController.clear();
-                          }
+              return Column(
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding:
+                          EdgeInsets.only(left: 8.w, right: 8.w, bottom: 6.h),
+                      child: AnimatedList(
+                        key: _listKey,
+                        controller: _scrollController,
+                        reverse: true,
+                        itemBuilder: (context, index, animation) {
+                          return SizeTransition(
+                            sizeFactor: animation,
+                            axisAlignment: -1,
+                            child: MimaMessage(
+                              data: _reversedListMessage.reversed.toList(),
+                              index: index,
+                            ),
+                          );
                         },
-                        icon: MimaIcon(
-                          svgIcon: AppIcons.getIcon(AppIcons.sendIcon),
+                        initialItemCount: _reversedListMessage.length,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.only(
+                      bottom: 20.h,
+                      left: 12.w,
+                      right: 12.w,
+                      top: 5.h,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(
+                          width: 1.0,
+                          color: context.secondary,
                         ),
                       ),
-                    ],
+                    ),
+                    child: Row(
+                      spacing: 10.w,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        MimaIconButton(
+                          onPressed: null,
+                          icon: MimaIcon(
+                            svgIcon: AppIcons.getIcon(AppIcons.addIcon),
+                          ),
+                        ),
+                        MimaIconButton(
+                          onPressed: null,
+                          icon: MimaIcon(
+                            svgIcon: AppIcons.getIcon(AppIcons.photoIcon),
+                          ),
+                        ),
+                        Expanded(
+                          child: MimaTextField(
+                            controller: _messageController,
+                            isDense: true,
+                            style: context.appTextTheme.bodySmall,
+                            hintText: 'Aa',
+                            minLines: 1,
+                            maxLines: 5,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12.w,
+                              vertical: 7.h,
+                            ),
+                            onChanged: _onTextChanged,
+                          ),
+                        ),
+                        MimaIconButton(
+                          onPressed: () {
+                            if (_messageController.text.isNotEmpty) {
+                              context.read<MessageCubit>().sendMessage(
+                                  roomId: widget.roomId,
+                                  sender: _selfAccount ?? const Account(),
+                                  text: _messageController.text,
+                                  files: [],
+                                  mentionIds: [],
+                                  accountSeenIds:
+                                      _selfAccount?.accountId != null
+                                          ? [_selfAccount!.accountId!]
+                                          : []);
+
+                              _messageController.clear();
+                            }
+                          },
+                          icon: MimaIcon(
+                            svgIcon: AppIcons.getIcon(AppIcons.sendIcon),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
-        ),
+                ],
+              );
+            }),
       );
     });
   }

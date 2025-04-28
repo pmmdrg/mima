@@ -117,7 +117,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             vertical: 5.h, horizontal: 15.w),
                         child: MimaIcon(
                           size: 24.0,
-                          svgIcon: AppIcons.getIcon(_showPassword
+                          svgIcon: AppIcons.getIcon(!_showPassword
                               ? AppIcons.showIcon
                               : AppIcons.hideIcon),
                         ),
@@ -143,7 +143,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             vertical: 5.h, horizontal: 15.w),
                         child: MimaIcon(
                           size: 24.0,
-                          svgIcon: AppIcons.getIcon(_showConfirmPassword
+                          svgIcon: AppIcons.getIcon(!_showConfirmPassword
                               ? AppIcons.showIcon
                               : AppIcons.hideIcon),
                         ),
