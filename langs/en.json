@@ -19,6 +19,7 @@
   "minute": {"one": "1 minute", "other":  "{} minutes"},
   "hour": {"one": "1 hour", "other":  "{} hours"},
   "day": {"one": "1 day", "other":  "{} days"},
+  "choose": {"one":  "Choose 1 file", "other": "Choose {} files"},
   "now": "now",
   "rememberMe": "Remember me",
   "search": "Search",
@@ -41,5 +42,6 @@
   "finish": "Finish",
   "nameForDisplayInMima": "Name for display in Mima",
   "username": "Username (unique)",
-  "canNotBeEmpty": "can not be empty"
+  "canNotBeEmpty": "can not be empty",
+  "chooseImage": "Choose image"
 }

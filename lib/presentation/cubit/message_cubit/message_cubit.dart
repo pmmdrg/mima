@@ -1,8 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mima_flutter/core/configs/socket_events.dart';
+import 'package:mima_flutter/core/configs/storage_keys.dart';
 import 'package:mima_flutter/core/networks/services/chat_api_service.dart';
+import 'package:mima_flutter/core/networks/services/file_service.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/data/models/message_model.dart';
 import 'package:mima_flutter/data/repositories/chat_repo.dart';
@@ -21,20 +25,31 @@ class MessageCubit extends Cubit<Stream<Message>> {
       StreamController<Message>.broadcast();
 
   final SocketService _socketService = SocketService();
+  final FileService _fileService = FileService();
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
-  void sendMessage({
+  Future<void> sendMessage({
     required String roomId,
     required Account sender,
     String text = '',
-    List<String> files = const [],
+    List<File> files = const [],
     List<String> mentionIds = const [],
     List<String> accountSeenIds = const [],
-  }) {
+  }) async {
+    List<String> fileUrls = [];
+
+    if (files.isNotEmpty) {
+      final String? accessToken =
+          await _secureStorage.read(key: StorageKeys.accessToken);
+
+      fileUrls = await _fileService.uploadFiles(files, accessToken ?? '');
+    }
+
     _socketService.sendMessage(
       roomId: roomId,
       mentionIds: mentionIds,
       text: text,
-      files: files,
+      files: fileUrls,
       accountSeenIds: accountSeenIds,
     );
   }

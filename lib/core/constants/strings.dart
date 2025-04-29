@@ -42,9 +42,11 @@ class AppStrings {
   static final String username = 'username'.tr();
   static final String canNotBeEmpty = 'canNotBeEmpty'.tr();
   static final String likedPosts = 'likedPosts'.tr();
+  static final String chooseImage = 'chooseImage'.tr();
 
   static String second(int second) => 'second'.plural(second);
   static String minute(int minute) => 'minute'.plural(minute);
   static String hour(int hour) => 'hour'.plural(hour);
   static String day(int day) => 'day'.plural(day);
+  static String choose(int file) => 'choose'.plural(file);
 }

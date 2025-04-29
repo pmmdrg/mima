@@ -30,21 +30,24 @@ class MimaButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Ink(
-      height: height?.h,
-      width: width?.w,
-      decoration: BoxDecoration(
-        color: variant == MimaButtonVariant.filled
-            ? backgroundColor ?? context.secondary
-            : AppColor.transparent,
-        border: Border.all(color: borderColor ?? context.secondary),
-        borderRadius: borderRadius ?? BorderRadius.circular(5.r),
-      ),
-      child: InkWell(
-        onTap: onPressed,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-          child: Center(child: child),
+    return Material(
+      color: AppColor.transparent,
+      child: Ink(
+        height: height?.h,
+        width: width?.w,
+        decoration: BoxDecoration(
+          color: variant == MimaButtonVariant.filled
+              ? backgroundColor ?? context.secondary
+              : AppColor.transparent,
+          border: Border.all(color: borderColor ?? context.secondary),
+          borderRadius: borderRadius ?? BorderRadius.circular(5.r),
+        ),
+        child: InkWell(
+          onTap: onPressed,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+            child: Center(child: child),
+          ),
         ),
       ),
     );

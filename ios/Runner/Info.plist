@@ -52,5 +52,9 @@
         	<string>en</string>
         	<string>nb</string>
         </array>
+        <key>NSAppleMusicUsageDescription</key>
+        <string>Mima need permission to read audios</string>
+        <key>NSPhotoLibraryUsageDescription</key>
+        <string>Mima need permission to read images and videos</string>
 	</dict>
 </plist>

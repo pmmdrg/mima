@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:mima_flutter/core/configs/env_configs.dart';
 import 'package:mima_flutter/core/constants/api.dart';
 import 'package:mima_flutter/core/errors/api_error.dart';
 
@@ -19,16 +22,22 @@ class FileService {
     }
   }
 
-  Future<List<String>> uploadFiles(List<PlatformFile> files) async {
-    final Dio dio = Dio();
+  Future<List<String>> uploadFiles(List<File> files, String accessToken) async {
+    final Dio dio = Dio(BaseOptions(
+      baseUrl: EnvConfigs.apiUrl,
+      connectTimeout: ApiConstant.connectTimeout,
+      receiveTimeout: ApiConstant.receiveTimeout,
+    ));
     final FormData formData = FormData();
 
     for (final file in files) {
+      final String fileName = file.path.split('/').last;
+
       formData.files.add(MapEntry(
         'files',
         await MultipartFile.fromFile(
-          file.path!,
-          filename: file.name,
+          file.path,
+          filename: fileName,
         ),
       ));
     }
@@ -36,9 +45,15 @@ class FileService {
     final Response response = await dio.post(
       ApiEndpoint.upload,
       data: formData,
-      onSendProgress: (count, total) {
+      options: Options(
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          'Authorization': 'Bearer $accessToken',
+        },
+      ),
+      onSendProgress: (sent, total) {
         if (kDebugMode) {
-          print('Uploading: ${(count / total * 100).toStringAsFixed(0)}%');
+          print('Uploading: ${(sent / total * 100).toStringAsFixed(0)}%');
         }
       },
     );

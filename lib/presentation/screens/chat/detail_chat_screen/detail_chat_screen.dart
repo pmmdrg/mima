@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
@@ -7,16 +8,20 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
+import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
+import 'package:mima_flutter/core/utils/app_utils.dart';
 import 'package:mima_flutter/domain/entities/account/account.dart';
 import 'package:mima_flutter/domain/entities/message/message.dart';
 import 'package:mima_flutter/domain/entities/room/room.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
+import 'package:mima_flutter/presentation/cubit/file_cubit/file_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/message_cubit/message_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
 import 'package:mima_flutter/presentation/widgets/mima_avatar/mima_avatar.dart';
+import 'package:mima_flutter/presentation/widgets/mima_bottom_sheet/mima_image_bottom_sheet.dart';
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_icon_button/mima_icon_button.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
 import 'package:mima_flutter/presentation/widgets/mima_loading/mima_loading.dart';
@@ -44,6 +49,8 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
   int _page = 1;
 
   late ScrollController _scrollController;
+  late ScrollController _bottomScrollController;
+  late DraggableScrollableController _dragController;
   late TextEditingController _messageController;
   late MessageCubit _messageCubit;
   late ChatCubit _chatCubit;
@@ -51,7 +58,6 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
   Timer? _typingTimer;
   Account? _selfAccount;
   Account? _opponentAccount;
-  StreamSubscription<Message>? _messageSubscription;
 
   void _onTextChanged(String value) {
     if (_typingTimer?.isActive ?? false) _typingTimer?.cancel();
@@ -82,10 +88,13 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
     _messageCubit = SocketService().messageCubit;
     _messageController = TextEditingController();
     _scrollController = ScrollController();
-    _messageSubscription =
-        _messageCubit.messageController.stream.listen((message) {
+    _bottomScrollController = ScrollController();
+    _dragController = DraggableScrollableController();
+
+    _messageCubit.messageController.stream.listen((message) {
       _reversedListMessage.add(message);
-      _listKey.currentState?.insertItem(0);
+      _listKey.currentState
+          ?.insertItem(0, duration: AppConstants.messageDuration);
     });
 
     _scrollController.addListener(_onScroll);
@@ -96,6 +105,8 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
 
   @override
   void dispose() {
+    _bottomScrollController.dispose();
+    _dragController.dispose();
     _messageController.dispose();
     _scrollController.dispose();
 
@@ -230,7 +241,12 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
                           ),
                         ),
                         MimaIconButton(
-                          onPressed: null,
+                          onPressed: () => AppUtils.showChooseImageBottomSheet(
+                            context,
+                            title: AppStrings.chooseImage,
+                            dragController: _dragController,
+                            child: const MimaImageBottomSheet(),
+                          ),
                           icon: MimaIcon(
                             svgIcon: AppIcons.getIcon(AppIcons.photoIcon),
                           ),
@@ -250,25 +266,34 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
                             onChanged: _onTextChanged,
                           ),
                         ),
-                        MimaIconButton(
-                          onPressed: () {
-                            if (_messageController.text.isNotEmpty) {
-                              context.read<MessageCubit>().sendMessage(
-                                  roomId: widget.roomId,
-                                  sender: _selfAccount ?? const Account(),
-                                  text: _messageController.text,
-                                  files: [],
-                                  mentionIds: [],
-                                  accountSeenIds:
-                                      _selfAccount?.accountId != null
-                                          ? [_selfAccount!.accountId!]
-                                          : []);
+                        BlocProvider(
+                          create: (_) => ConvertToFileCubit(),
+                          child: MimaIconButton(
+                            onPressed: () {
+                              final List<File> files = context
+                                  .read<ConvertToFileCubit>()
+                                  .state
+                                  .value;
 
-                              _messageController.clear();
-                            }
-                          },
-                          icon: MimaIcon(
-                            svgIcon: AppIcons.getIcon(AppIcons.sendIcon),
+                              if (_messageController.text.isNotEmpty ||
+                                  files.isNotEmpty) {
+                                context.read<MessageCubit>().sendMessage(
+                                    roomId: widget.roomId,
+                                    sender: _selfAccount ?? const Account(),
+                                    text: _messageController.text,
+                                    files: files,
+                                    mentionIds: [],
+                                    accountSeenIds:
+                                        _selfAccount?.accountId != null
+                                            ? [_selfAccount!.accountId!]
+                                            : []);
+
+                                _messageController.clear();
+                              }
+                            },
+                            icon: MimaIcon(
+                              svgIcon: AppIcons.getIcon(AppIcons.sendIcon),
+                            ),
                           ),
                         ),
                       ],
