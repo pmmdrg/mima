@@ -48,7 +48,10 @@ class MimaMessage extends StatelessWidget {
       ),
       MimaText(
         text: data[index].createdAt.formatMessageTime(),
-        style: context.appTextTheme.labelSmall?.copyWith(color: AppColor.grey),
+        style: context.appTextTheme.labelSmall?.copyWith(
+          fontSize: 10.sp,
+          color: AppColor.grey,
+        ),
       )
     ];
   }
@@ -150,6 +153,7 @@ class MimaMessage extends StatelessWidget {
         if (currentMessage.text?.isNotEmpty == true)
           Row(
             spacing: 10.w,
+            crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisAlignment: _isSelfMessage()
                 ? MainAxisAlignment.end
                 : MainAxisAlignment.start,
