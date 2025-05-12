@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:mima_flutter/core/configs/env_configs.dart';
 import 'package:mima_flutter/core/constants/api.dart';
 import 'package:mima_flutter/core/errors/api_error.dart';
+import 'package:mima_flutter/core/networks/interceptors/base_interceptor.dart';
+import 'package:mime/mime.dart';
 
 class FileService {
   Future<List<PlatformFile>> pickMultiFiles() async {
@@ -22,22 +24,34 @@ class FileService {
     }
   }
 
-  Future<List<String>> uploadFiles(List<File> files, String accessToken) async {
+  Future<List<String>> uploadFiles(List<File> files) async {
     final Dio dio = Dio(BaseOptions(
       baseUrl: EnvConfigs.apiUrl,
       connectTimeout: ApiConstant.connectTimeout,
       receiveTimeout: ApiConstant.receiveTimeout,
     ));
+
+    dio.interceptors.add(BaseInterceptor(dio: dio));
+
     final FormData formData = FormData();
 
     for (final file in files) {
       final String fileName = file.path.split('/').last;
+      final String? mimeType = lookupMimeType(file.path);
+      DioMediaType? contentType;
+
+      if (mimeType != null) {
+        contentType = DioMediaType.parse(mimeType);
+      } else {
+        contentType = DioMediaType.parse('application/octet-stream');
+      }
 
       formData.files.add(MapEntry(
         'files',
         await MultipartFile.fromFile(
           file.path,
           filename: fileName,
+          contentType: contentType,
         ),
       ));
     }
@@ -45,12 +59,6 @@ class FileService {
     final Response response = await dio.post(
       ApiEndpoint.upload,
       data: formData,
-      options: Options(
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          'Authorization': 'Bearer $accessToken',
-        },
-      ),
       onSendProgress: (sent, total) {
         if (kDebugMode) {
           print('Uploading: ${(sent / total * 100).toStringAsFixed(0)}%');
@@ -58,7 +66,7 @@ class FileService {
       },
     );
 
-    if (response.statusCode == 200) {
+    if (response.statusCode == 201) {
       List<String> urls = List<String>.from(response.data['urls']);
 
       return urls;

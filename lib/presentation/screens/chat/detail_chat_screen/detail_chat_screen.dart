@@ -16,8 +16,8 @@ import 'package:mima_flutter/core/utils/app_utils.dart';
 import 'package:mima_flutter/domain/entities/account/account.dart';
 import 'package:mima_flutter/domain/entities/message/message.dart';
 import 'package:mima_flutter/domain/entities/room/room.dart';
+import 'package:mima_flutter/presentation/cubit/app_cubits.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
-import 'package:mima_flutter/presentation/cubit/file_cubit/file_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/message_cubit/message_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
 import 'package:mima_flutter/presentation/widgets/mima_avatar/mima_avatar.dart';
@@ -52,8 +52,6 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
   late ScrollController _bottomScrollController;
   late DraggableScrollableController _dragController;
   late TextEditingController _messageController;
-  late MessageCubit _messageCubit;
-  late ChatCubit _chatCubit;
 
   Timer? _typingTimer;
   Account? _selfAccount;
@@ -84,14 +82,12 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
   void initState() {
     super.initState();
 
-    _chatCubit = SocketService().chatCubit;
-    _messageCubit = SocketService().messageCubit;
     _messageController = TextEditingController();
     _scrollController = ScrollController();
     _bottomScrollController = ScrollController();
     _dragController = DraggableScrollableController();
 
-    _messageCubit.messageController.stream.listen((message) {
+    AppCubits.messageCubit.messageController.stream.listen((message) {
       _reversedListMessage.add(message);
       _listKey.currentState
           ?.insertItem(0, duration: AppConstants.messageDuration);
@@ -181,7 +177,7 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
           ),
         ),
         body: StreamBuilder<List<Message>>(
-            stream: _chatCubit.state,
+            stream: AppCubits.chatCubit.state,
             builder: (context, snapshot) {
               if (!snapshot.hasData) {
                 return const Center(
@@ -266,34 +262,29 @@ class _DetailChatScreenState extends State<DetailChatScreen> {
                             onChanged: _onTextChanged,
                           ),
                         ),
-                        BlocProvider(
-                          create: (_) => ConvertToFileCubit(),
-                          child: MimaIconButton(
-                            onPressed: () {
-                              final List<File> files = context
-                                  .read<ConvertToFileCubit>()
-                                  .state
-                                  .value;
+                        MimaIconButton(
+                          onPressed: () {
+                            final List<File> files =
+                                AppCubits.convertToFileCubit.state.value;
 
-                              if (_messageController.text.isNotEmpty ||
-                                  files.isNotEmpty) {
-                                context.read<MessageCubit>().sendMessage(
-                                    roomId: widget.roomId,
-                                    sender: _selfAccount ?? const Account(),
-                                    text: _messageController.text,
-                                    files: files,
-                                    mentionIds: [],
-                                    accountSeenIds:
-                                        _selfAccount?.accountId != null
-                                            ? [_selfAccount!.accountId!]
-                                            : []);
+                            if (_messageController.text.isNotEmpty ||
+                                files.isNotEmpty) {
+                              context.read<MessageCubit>().sendMessage(
+                                  roomId: widget.roomId,
+                                  sender: _selfAccount ?? const Account(),
+                                  text: _messageController.text,
+                                  files: files,
+                                  mentionIds: [],
+                                  accountSeenIds:
+                                      _selfAccount?.accountId != null
+                                          ? [_selfAccount!.accountId!]
+                                          : []);
 
-                                _messageController.clear();
-                              }
-                            },
-                            icon: MimaIcon(
-                              svgIcon: AppIcons.getIcon(AppIcons.sendIcon),
-                            ),
+                              _messageController.clear();
+                            }
+                          },
+                          icon: MimaIcon(
+                            svgIcon: AppIcons.getIcon(AppIcons.sendIcon),
                           ),
                         ),
                       ],

@@ -3,25 +3,25 @@ import 'package:mima_flutter/presentation/cubit/message_cubit/message_cubit.dart
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
 
 class AppCubits {
-  static late final ChatCubit _chatCubit;
-  static late final ListRoomCubit _listRoomCubit;
-  static late final SocketEventCubit _socketEventCubit;
-  static late final MessageCubit _messageCubit;
-  static late final ConvertToFileCubit _convertToFileCubit;
+  static late final ChatCubit chatCubit;
+  static late final ListRoomCubit listRoomCubit;
+  static late final SocketEventCubit socketEventCubit;
+  static late final MessageCubit messageCubit;
+  static late final ConvertToFileCubit convertToFileCubit;
 
   static void init() {
-    _chatCubit = ChatCubit();
-    _listRoomCubit = ListRoomCubit();
-    _socketEventCubit = SocketEventCubit();
-    _messageCubit = MessageCubit();
-    _convertToFileCubit = ConvertToFileCubit();
+    chatCubit = ChatCubit();
+    listRoomCubit = ListRoomCubit();
+    socketEventCubit = SocketEventCubit();
+    messageCubit = MessageCubit();
+    convertToFileCubit = ConvertToFileCubit();
   }
 
   static void dispose() {
-    _chatCubit.close();
-    _listRoomCubit.close();
-    _socketEventCubit.close();
-    _messageCubit.close();
-    _convertToFileCubit.close();
+    chatCubit.close();
+    listRoomCubit.close();
+    socketEventCubit.close();
+    messageCubit.close();
+    convertToFileCubit.close();
   }
 }

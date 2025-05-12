@@ -9,6 +9,7 @@ import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
+import 'package:mima_flutter/presentation/cubit/app_cubits.dart';
 import 'package:mima_flutter/presentation/cubit/file_cubit/file_cubit.dart';
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_button/mima_button.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
@@ -47,6 +48,7 @@ class AppUtils {
         providers: [
           BlocProvider(create: (_) => ChooseFileCubit()),
           BlocProvider(create: (_) => FileCubit()),
+          BlocProvider.value(value: AppCubits.convertToFileCubit),
         ],
         child: DraggableScrollableSheet(
           controller: dragController,
@@ -95,25 +97,20 @@ class AppUtils {
                   ),
                   Padding(
                     padding: EdgeInsets.only(top: 8.h, bottom: 20.h),
-                    child: BlocProvider(
-                      create: (_) => ConvertToFileCubit(),
-                      child: MimaButton(
-                        onPressed: () {
-                          context.pop();
-                          context
-                              .read<ConvertToFileCubit>()
-                              .convert(chosenFiles);
-                        },
-                        backgroundColor: context.secondary,
-                        height: 50.h,
-                        width: 250.w,
-                        borderRadius: BorderRadius.circular(12.r),
-                        child: MimaText(
-                          text: AppStrings.choose(chosenFiles.length),
-                          style: context.appTextTheme.bodyLarge?.copyWith(
-                            color: context.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
+                    child: MimaButton(
+                      onPressed: () {
+                        context.pop();
+                        AppCubits.convertToFileCubit.convert(chosenFiles);
+                      },
+                      backgroundColor: context.secondary,
+                      height: 50.h,
+                      width: 250.w,
+                      borderRadius: BorderRadius.circular(12.r),
+                      child: MimaText(
+                        text: AppStrings.choose(chosenFiles.length),
+                        style: context.appTextTheme.bodyLarge?.copyWith(
+                          color: context.primary,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),

@@ -1,14 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mima_flutter/core/configs/env_configs.dart';
 import 'package:mima_flutter/core/constants/api.dart';
 import 'package:mima_flutter/core/errors/api_error.dart';
 import 'package:mima_flutter/core/networks/interceptors/base_interceptor.dart';
-import 'package:mima_flutter/core/networks/services/socket_service.dart';
-import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 
 class BaseApiService {
-  final FlutterSecureStorage secureStorage = const FlutterSecureStorage();
   final Dio _dio = Dio(BaseOptions(
     baseUrl: EnvConfigs.apiUrl,
     connectTimeout: ApiConstant.connectTimeout,
@@ -17,63 +13,7 @@ class BaseApiService {
   ));
 
   BaseApiService() {
-    _dio.interceptors.addAll([
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          final String? accessToken =
-              await secureStorage.read(key: 'accessToken');
-
-          if (accessToken != null) {
-            options.headers['Authorization'] = 'Bearer $accessToken';
-          }
-
-          return handler.next(options);
-        },
-        onResponse: (response, handler) {
-          return handler.next(response);
-        },
-        onError: (error, handler) async {
-          if (error.response?.statusCode == 401) {
-            final AuthCubit authCubit = AuthCubit();
-            const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-
-            try {
-              final String refreshToken =
-                  await secureStorage.read(key: 'refreshToken') ?? '';
-
-              if (refreshToken.isNotEmpty) {
-                await authCubit.refreshAccessToken(refreshToken);
-              }
-
-              final RequestOptions options = error.requestOptions;
-              final String? newAccessToken =
-                  await secureStorage.read(key: 'accessToken');
-
-              if (newAccessToken != null) {
-                options.headers['Authorization'] = 'Bearer $newAccessToken';
-
-                SocketService().reconnectSocket(newAccessToken);
-
-                final Response clonedRequest = await _dio.fetch(options);
-
-                return handler.resolve(clonedRequest);
-              }
-
-              await authCubit.logout();
-
-              return handler.reject(error);
-            } catch (_) {
-              await authCubit.logout();
-
-              return handler.reject(error);
-            }
-          }
-
-          return handler.next(error);
-        },
-      ),
-      BaseInterceptor(),
-    ]);
+    _dio.interceptors.add(BaseInterceptor(dio: _dio));
   }
 
   Future<T?> get<T>({

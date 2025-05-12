@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:mima_flutter/core/configs/env_configs.dart';
 import 'package:mima_flutter/core/configs/socket_events.dart';
-import 'package:mima_flutter/presentation/cubit/message_cubit/message_cubit.dart';
-import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/app_cubits.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
 class SocketService {
@@ -14,34 +13,10 @@ class SocketService {
 
   late Socket _socket;
   late String? _currentAccountId;
-  late ChatCubit _chatCubit;
-  late ListRoomCubit _listRoomCubit;
-  late SocketEventCubit _socketEventCubit;
-  late MessageCubit _messageCubit;
 
   Socket get socket => _socket;
 
   String get currentAccountId => _currentAccountId ?? '';
-
-  ChatCubit get chatCubit => _chatCubit;
-
-  ListRoomCubit get listRoomCubit => _listRoomCubit;
-
-  SocketEventCubit get socketEventCubit => _socketEventCubit;
-
-  MessageCubit get messageCubit => _messageCubit;
-
-  void setupCubit(
-    ChatCubit chatCubit,
-    ListRoomCubit listRoomCubit,
-    SocketEventCubit socketEventCubit,
-    MessageCubit messageCubit,
-  ) {
-    _chatCubit = chatCubit;
-    _listRoomCubit = listRoomCubit;
-    _socketEventCubit = socketEventCubit;
-    _messageCubit = messageCubit;
-  }
 
   void connectSocket(String accessToken, [String? accountId]) {
     _socket = io(
@@ -61,9 +36,10 @@ class SocketService {
         print('Socket Connected');
       }
 
-      await _listRoomCubit.getRoomByAccountId(accountId: currentAccountId);
+      await AppCubits.listRoomCubit
+          .getRoomByAccountId(accountId: currentAccountId);
 
-      for (final room in _listRoomCubit.state.value) {
+      for (final room in AppCubits.listRoomCubit.state.value) {
         if (room.roomId != null) {
           joinRoom(room.roomId!);
         }
@@ -116,7 +92,7 @@ class SocketService {
     };
 
     _socket.emit(SocketEvents.sendMimaMessage, data);
-    _listRoomCubit.getRoomByAccountId(accountId: currentAccountId);
+    AppCubits.listRoomCubit.getRoomByAccountId(accountId: currentAccountId);
   }
 
   void joinRoom(String roomId) {
@@ -148,16 +124,16 @@ class SocketService {
   }
 
   dynamic receiveMessageHandler(dynamic data) {
-    _messageCubit.receiveMimaMessageHandler(data);
-    _listRoomCubit.getRoomByAccountId(accountId: currentAccountId);
+    AppCubits.messageCubit.receiveMimaMessageHandler(data);
+    AppCubits.listRoomCubit.getRoomByAccountId(accountId: currentAccountId);
   }
 
   dynamic partnerTextingMessageHandler(dynamic data) {
-    _socketEventCubit.partnerTextingMessageHandler(data);
+    AppCubits.socketEventCubit.partnerTextingMessageHandler(data);
   }
 
   dynamic partnerSeenMessageHandler(dynamic data) {
-    _socketEventCubit.partnerSeenMessageHandler(data);
+    AppCubits.socketEventCubit.partnerSeenMessageHandler(data);
   }
 
   void onReceiveMessage() {

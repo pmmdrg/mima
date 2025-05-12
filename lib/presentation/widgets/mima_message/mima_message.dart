@@ -20,31 +20,46 @@ class MimaMessage extends StatelessWidget {
 
   List<Widget> _buildMessageAndSentTime(BuildContext context) {
     return [
-      Container(
-        margin: EdgeInsets.symmetric(vertical: 1.h),
-        padding: EdgeInsets.symmetric(
-          vertical: 5.w,
-          horizontal: 8.h,
-        ),
-        decoration: !_isSelfMessage()
-            ? BoxDecoration(
-                color: context.primary,
-                border: Border.all(
-                  color: context.secondary,
-                  width: 1.0,
-                ),
-                borderRadius: _getBorderRadius(),
-              )
-            : BoxDecoration(
-                color: context.secondary,
-                borderRadius: _getBorderRadius(),
+      Column(
+        children: [
+          if (currentMessage.text?.isNotEmpty == true)
+            Container(
+              margin: EdgeInsets.symmetric(vertical: 1.h),
+              padding: EdgeInsets.symmetric(
+                vertical: 5.w,
+                horizontal: 8.h,
               ),
-        child: MimaText(
-          text: data[index].text!,
-          style: context.appTextTheme.bodyMedium?.copyWith(
-            color: !_isSelfMessage() ? context.secondary : context.primary,
-          ),
-        ),
+              decoration: !_isSelfMessage()
+                  ? BoxDecoration(
+                      color: context.primary,
+                      border: Border.all(
+                        color: context.secondary,
+                        width: 1.0,
+                      ),
+                      borderRadius: _getBorderRadius(),
+                    )
+                  : BoxDecoration(
+                      color: context.secondary,
+                      borderRadius: _getBorderRadius(),
+                    ),
+              child: MimaText(
+                text: data[index].text!,
+                style: context.appTextTheme.bodyMedium?.copyWith(
+                  color:
+                      !_isSelfMessage() ? context.secondary : context.primary,
+                ),
+              ),
+            ),
+          if (currentMessage.files?.isNotEmpty == true)
+            Column(
+              children: currentMessage.files!.map((file) {
+                return Container(
+                  constraints: BoxConstraints(maxWidth: 500.w),
+                  child: Image.network(file),
+                );
+              }).toList(),
+            )
+        ],
       ),
       MimaText(
         text: data[index].createdAt.formatMessageTime(),
