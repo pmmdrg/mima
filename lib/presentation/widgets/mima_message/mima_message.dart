@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
+import 'package:mima_flutter/core/constants/hero_tags.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/core/extensions/date_time_extension.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/domain/entities/message/message.dart';
+import 'package:mima_flutter/presentation/screens/media/view_full_image_screen/view_full_image_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
 class MimaMessage extends StatelessWidget {
@@ -15,7 +18,7 @@ class MimaMessage extends StatelessWidget {
 
   Message get currentMessage => data[index];
 
-  bool _isSelfMessage() =>
+  bool get _isSelfMessage =>
       currentMessage.sender?.accountId == SocketService().currentAccountId;
 
   List<Widget> _buildMessageAndSentTime(BuildContext context) {
@@ -26,10 +29,10 @@ class MimaMessage extends StatelessWidget {
             Container(
               margin: EdgeInsets.symmetric(vertical: 1.h),
               padding: EdgeInsets.symmetric(
-                vertical: 5.w,
-                horizontal: 8.h,
+                vertical: 5.h,
+                horizontal: 8.w,
               ),
-              decoration: !_isSelfMessage()
+              decoration: !_isSelfMessage
                   ? BoxDecoration(
                       color: context.primary,
                       border: Border.all(
@@ -45,20 +48,40 @@ class MimaMessage extends StatelessWidget {
               child: MimaText(
                 text: data[index].text!,
                 style: context.appTextTheme.bodyMedium?.copyWith(
-                  color:
-                      !_isSelfMessage() ? context.secondary : context.primary,
+                  color: !_isSelfMessage ? context.secondary : context.primary,
                 ),
               ),
             ),
           if (currentMessage.files?.isNotEmpty == true)
-            Column(
-              children: currentMessage.files!.map((file) {
-                return Container(
-                  constraints: BoxConstraints(maxWidth: 500.w),
-                  child: Image.network(file),
-                );
-              }).toList(),
-            )
+            Container(
+              margin: EdgeInsets.symmetric(vertical: 1.h),
+              child: Column(
+                children: currentMessage.files!.map((file) {
+                  return GestureDetector(
+                    onTap: () => context.push(
+                      ViewFullImageScreen.location,
+                      extra: file,
+                    ),
+                    child: Hero(
+                      tag: '${HeroTags.fullImage}_$file',
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          maxHeight: 200.0,
+                          maxWidth: 200.0,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: _getBorderRadius(),
+                          image: DecorationImage(
+                            image: NetworkImage(file),
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
         ],
       ),
       MimaText(
@@ -74,7 +97,7 @@ class MimaMessage extends StatelessWidget {
   BorderRadius _getBorderRadius() {
     BorderRadius borderRadius = BorderRadius.circular(10.r);
 
-    if (!_isSelfMessage()) {
+    if (!_isSelfMessage) {
       borderRadius = borderRadius.copyWith(
         topLeft: Radius.circular(2.r),
         bottomLeft: Radius.circular(2.r),
@@ -163,24 +186,18 @@ class MimaMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        if (currentMessage.text?.isNotEmpty == true)
-          Row(
+    return currentMessage.text?.isNotEmpty == true ||
+            currentMessage.files?.isNotEmpty == true
+        ? Row(
             spacing: 10.w,
             crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisAlignment: _isSelfMessage()
+            mainAxisAlignment: _isSelfMessage
                 ? MainAxisAlignment.end
                 : MainAxisAlignment.start,
-            children: currentMessage.text?.isEmpty == true &&
-                    currentMessage.files?.isEmpty == true &&
-                    currentMessage.createdAt == null
-                ? []
-                : _isSelfMessage()
-                    ? _buildMessageAndSentTime(context).reversed.toList()
-                    : _buildMessageAndSentTime(context),
-          ),
-      ],
-    );
+            children: _isSelfMessage
+                ? _buildMessageAndSentTime(context).reversed.toList()
+                : _buildMessageAndSentTime(context),
+          )
+        : const SizedBox();
   }
 }

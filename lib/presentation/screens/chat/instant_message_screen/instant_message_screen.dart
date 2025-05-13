@@ -53,16 +53,23 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
   }
 
   bool _checkSeen(Room room) {
-    return room.lastMessage?.accountSeens
-            ?.contains(context.read<AccountCubit>().state.value) ==
-        true;
+    if (room.lastMessage?.accountSeens == null) {
+      return false;
+    }
+
+    for (final account in room.lastMessage!.accountSeens!) {
+      if (account.accountId == SocketService().currentAccountId) {
+        return true;
+      }
+    }
+    return false;
   }
 
   Widget _buildConversationName(Room room) {
     return MimaText(
       text: room.getConversationName(SocketService().currentAccountId) ??
           AppStrings.unknownConversation,
-      style: context.appTextTheme.bodyMedium?.copyWith(
+      style: context.appTextTheme.bodySmall?.copyWith(
         fontWeight: FontWeight.w600,
       ),
     );

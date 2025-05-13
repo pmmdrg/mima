@@ -28,6 +28,14 @@ class ConvertToFileCubit extends BaseCubit<BaseState<List<File>>> {
       status: StateStatus.success,
     ));
   }
+
+  void clear() {
+    _convertedFile.clear();
+    safeEmit(state.copyWith(
+      newValue: _convertedFile,
+      status: StateStatus.success,
+    ));
+  }
 }
 
 class FileCubit extends BaseCubit<BaseState<List<AssetEntity>>>

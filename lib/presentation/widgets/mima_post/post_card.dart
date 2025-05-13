@@ -132,7 +132,7 @@ class _PostCardState extends State<PostCard> {
                     extra: widget.postInfo.imageUrl,
                   ),
                   child: Hero(
-                    tag: HeroTags.fullImage,
+                    tag: '${HeroTags.fullImage}_${widget.postInfo.postId}',
                     child: Container(
                       constraints: BoxConstraints(
                         maxHeight: context.screenHeight / 2.4,
