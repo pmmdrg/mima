@@ -15,11 +15,26 @@
   "emailAndPasswordCanNotBeEmpty": "Email và mật khẩu không được để trống",
   "canNotLogin": "Không thể đăng nhập",
   "somethingWentWrong": "Xảy ra lỗi",
-  "second": {"one": "1 giây", "other":  "{} giây"},
-  "minute": {"one": "1 phút", "other":  "{} phút"},
-  "hour": {"one": "1 giờ", "other":  "{} giờ"},
-  "day": {"one": "1 ngày", "other":  "{} ngày"},
-  "choose": {"one":  "Chọn 1 tệp", "other": "Chọn {} tệp"},
+  "second": {
+    "one": "1 giây",
+    "other": "{} giây"
+  },
+  "minute": {
+    "one": "1 phút",
+    "other": "{} phút"
+  },
+  "hour": {
+    "one": "1 giờ",
+    "other": "{} giờ"
+  },
+  "day": {
+    "one": "1 ngày",
+    "other": "{} ngày"
+  },
+  "choose": {
+    "one": "Chọn 1 tệp",
+    "other": "Chọn {} tệp"
+  },
   "now": "bây giờ",
   "rememberMe": "Ghi nhớ tôi",
   "search": "Tìm kiếm",
@@ -43,5 +58,6 @@
   "nameForDisplayInMima": "Tên hiển thị trong Mima",
   "username": "Tên người dùng (duy nhất)",
   "canNotBeEmpty": "không được để trống",
-  "chooseImage": "Chọn ảnh"
+  "chooseImage": "Chọn ảnh",
+  "sentFile": "đã gửi tệp đính kèm"
 }

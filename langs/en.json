@@ -15,11 +15,26 @@
   "emailAndPasswordCanNotBeEmpty": "Email and password can not be empty",
   "canNotLogin": "Can not login",
   "somethingWentWrong": "Something went wrong",
-  "second": {"one": "1 second", "other":  "{} seconds"},
-  "minute": {"one": "1 minute", "other":  "{} minutes"},
-  "hour": {"one": "1 hour", "other":  "{} hours"},
-  "day": {"one": "1 day", "other":  "{} days"},
-  "choose": {"one":  "Choose 1 file", "other": "Choose {} files"},
+  "second": {
+    "one": "1 second",
+    "other": "{} seconds"
+  },
+  "minute": {
+    "one": "1 minute",
+    "other": "{} minutes"
+  },
+  "hour": {
+    "one": "1 hour",
+    "other": "{} hours"
+  },
+  "day": {
+    "one": "1 day",
+    "other": "{} days"
+  },
+  "choose": {
+    "one": "Choose 1 file",
+    "other": "Choose {} files"
+  },
   "now": "now",
   "rememberMe": "Remember me",
   "search": "Search",
@@ -43,5 +58,6 @@
   "nameForDisplayInMima": "Name for display in Mima",
   "username": "Username (unique)",
   "canNotBeEmpty": "can not be empty",
-  "chooseImage": "Choose image"
+  "chooseImage": "Choose image",
+  "sentFile": "sent file"
 }

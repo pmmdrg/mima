@@ -30,6 +30,123 @@ class InstantMessageScreen extends StatefulWidget {
 
 class _InstantMessageScreenState extends State<InstantMessageScreen>
     with AutomaticKeepAliveClientMixin {
+  void _onlineAccountListener(BuildContext context, BaseState<Room?> state) {
+    if (state.status == StateStatus.success && state.value?.roomId != null) {
+      context.push(DetailChatScreen.location, extra: state.value!.roomId);
+    }
+  }
+
+  void _onTapOnlineAccount(BaseState<List<Account>> state, int index) {
+    if (state.value[index].accountId != null) {
+      context.read<RoomCubit>().getOrCreateRoom(
+          SocketService().currentAccountId, state.value[index].accountId!);
+    }
+  }
+
+  void _onTapChattedAccount(Room room) {
+    context.push(DetailChatScreen.location, extra: room.roomId);
+  }
+
+  bool _checkSelfSent(Room room) {
+    return room.lastMessage?.sender?.accountId ==
+        SocketService().currentAccountId;
+  }
+
+  bool _checkSeen(Room room) {
+    return room.lastMessage?.accountSeens
+            ?.contains(context.read<AccountCubit>().state.value) ==
+        true;
+  }
+
+  Widget _buildConversationName(Room room) {
+    return MimaText(
+      text: room.getConversationName(SocketService().currentAccountId) ??
+          AppStrings.unknownConversation,
+      style: context.appTextTheme.bodyMedium?.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+
+  Widget _buildLastMessage(Room room) {
+    bool isNotEmptyText = room.lastMessage?.text?.isNotEmpty == true;
+    bool isNotEmptyFile = room.lastMessage?.files?.isNotEmpty == true;
+
+    if (isNotEmptyText) {
+      return MimaText(
+        text: !_checkSelfSent(room)
+            ? room.lastMessage!.text!
+            : '${AppStrings.you}: ${room.lastMessage!.text}',
+        style: _checkSeen(room)
+            ? context.appTextTheme.bodySmall
+            : context.appTextTheme.bodySmall
+                ?.copyWith(fontWeight: FontWeight.w600),
+        overflow: TextOverflow.ellipsis,
+      );
+    } else if (isNotEmptyFile) {
+      return MimaText(
+        text: !_checkSelfSent(room)
+            ? '${room.getConversationName(SocketService().currentAccountId) ?? AppStrings.unknownConversation} ${AppStrings.sentFile}'
+            : '${AppStrings.you} ${AppStrings.sentFile}',
+        style: _checkSeen(room)
+            ? context.appTextTheme.bodySmall
+            : context.appTextTheme.bodySmall
+                ?.copyWith(fontWeight: FontWeight.w600),
+        overflow: TextOverflow.ellipsis,
+      );
+    } else {
+      return const SizedBox();
+    }
+  }
+
+  Widget _buildSeenIcon(Room room) {
+    return _checkSeen(room)
+        ? const SizedBox()
+        : MimaIcon(
+            size: 20.0,
+            svgIcon: AppIcons.getIcon(AppIcons.fireIcon),
+          );
+  }
+
+  Widget _buildSentTime(Room room) {
+    return room.lastMessage == null
+        ? const SizedBox()
+        : MimaText(
+            text: room.lastMessage!.createdAt.formatMessageTime(),
+            style: context.appTextTheme.bodySmall,
+          );
+  }
+
+  List<Widget> _buildListChatted(List<Room> chattedAccount) {
+    return chattedAccount
+        .map((room) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _onTapChattedAccount(room),
+              child: Row(
+                spacing: 10.w,
+                children: [
+                  MimaAvatar(
+                    avatarUrl: room.getConversationAvatarUrl(
+                        SocketService().currentAccountId),
+                  ),
+                  Expanded(
+                    child: Column(
+                      spacing: 4.h,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildConversationName(room),
+                        _buildLastMessage(room),
+                      ],
+                    ),
+                  ),
+                  _buildSeenIcon(room),
+                  _buildSentTime(room),
+                ],
+              ),
+            ))
+        .toList();
+  }
+
   @override
   bool get wantKeepAlive => true;
 
@@ -72,13 +189,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                 margin: EdgeInsets.symmetric(vertical: 12.h),
                 height: 75.h,
                 child: BlocListener<RoomCubit, BaseState<Room?>>(
-                  listener: (context, state) {
-                    if (state.status == StateStatus.success &&
-                        state.value?.roomId != null) {
-                      context.push(DetailChatScreen.location,
-                          extra: state.value!.roomId);
-                    }
-                  },
+                  listener: _onlineAccountListener,
                   child:
                       BlocBuilder<ListAccountCubit, BaseState<List<Account>>>(
                     builder: (context, state) {
@@ -86,13 +197,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                         scrollDirection: Axis.horizontal,
                         itemBuilder: (context, index) {
                           return GestureDetector(
-                            onTap: () {
-                              if (state.value[index].accountId != null) {
-                                context.read<RoomCubit>().getOrCreateRoom(
-                                    SocketService().currentAccountId,
-                                    state.value[index].accountId!);
-                              }
-                            },
+                            onTap: () => _onTapOnlineAccount(state, index),
                             child: Padding(
                               padding: EdgeInsets.symmetric(horizontal: 5.w),
                               child: Column(
@@ -126,89 +231,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                 builder: (context, state) {
                   return Column(
                     spacing: 15.h,
-                    children: state.value
-                        .map((room) => GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
-                                context.push(DetailChatScreen.location,
-                                    extra: room.roomId);
-                              },
-                              child: Row(
-                                spacing: 10.w,
-                                children: [
-                                  MimaAvatar(
-                                    avatarUrl: room.getConversationAvatarUrl(
-                                        SocketService().currentAccountId),
-                                  ),
-                                  Expanded(
-                                    child: Column(
-                                      spacing: 4.h,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        MimaText(
-                                          text: room.getConversationName(
-                                                  SocketService()
-                                                      .currentAccountId) ??
-                                              AppStrings.unknownConversation,
-                                          style: context.appTextTheme.bodyMedium
-                                              ?.copyWith(
-                                                  fontWeight: FontWeight.w600),
-                                        ),
-                                        room.lastMessage == null ||
-                                                room.lastMessage?.text == null
-                                            ? const SizedBox()
-                                            : MimaText(
-                                                text: room.lastMessage!.sender
-                                                            ?.accountId !=
-                                                        SocketService()
-                                                            .currentAccountId
-                                                    ? room.lastMessage!.text!
-                                                    : '${AppStrings.you}: ${room.lastMessage!.text}',
-                                                style: room.lastMessage!
-                                                            .accountSeens
-                                                            ?.contains(context
-                                                                .read<
-                                                                    AccountCubit>()
-                                                                .state
-                                                                .value) ==
-                                                        true
-                                                    ? context
-                                                        .appTextTheme.bodySmall
-                                                    : context
-                                                        .appTextTheme.bodySmall
-                                                        ?.copyWith(
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .w600),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                      ],
-                                    ),
-                                  ),
-                                  room.lastMessage?.accountSeens?.contains(
-                                              context
-                                                  .read<AccountCubit>()
-                                                  .state
-                                                  .value) ==
-                                          true
-                                      ? const SizedBox()
-                                      : MimaIcon(
-                                          size: 20.0,
-                                          svgIcon: AppIcons.getIcon(
-                                              AppIcons.fireIcon),
-                                        ),
-                                  room.lastMessage == null
-                                      ? const SizedBox()
-                                      : MimaText(
-                                          text: room.lastMessage!.createdAt
-                                              .formatMessageTime(),
-                                          style: context.appTextTheme.bodySmall,
-                                        ),
-                                ],
-                              ),
-                            ))
-                        .toList(),
+                    children: _buildListChatted(state.value),
                   );
                 },
               )

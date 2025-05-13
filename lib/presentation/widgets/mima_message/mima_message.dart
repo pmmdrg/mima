@@ -173,6 +173,7 @@ class MimaMessage extends StatelessWidget {
                 ? MainAxisAlignment.end
                 : MainAxisAlignment.start,
             children: currentMessage.text?.isEmpty == true &&
+                    currentMessage.files?.isEmpty == true &&
                     currentMessage.createdAt == null
                 ? []
                 : _isSelfMessage()

@@ -51,6 +51,7 @@ class _MimaTextFieldState extends State<MimaTextField> {
       controller: widget.controller,
       maxLines: widget.obscureText == true ? 1 : widget.maxLines,
       minLines: widget.minLines,
+      textCapitalization: TextCapitalization.sentences,
       decoration: InputDecoration(
         isDense: widget.isDense,
         prefixIcon: widget.prefixIcon,
