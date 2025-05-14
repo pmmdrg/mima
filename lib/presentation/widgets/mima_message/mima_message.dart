@@ -24,6 +24,8 @@ class MimaMessage extends StatelessWidget {
   List<Widget> _buildMessageAndSentTime(BuildContext context) {
     return [
       Column(
+        crossAxisAlignment:
+            _isSelfMessage ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
           if (currentMessage.text?.isNotEmpty == true)
             Container(
@@ -67,7 +69,7 @@ class MimaMessage extends StatelessWidget {
                       child: Container(
                         constraints: const BoxConstraints(
                           maxHeight: 200.0,
-                          maxWidth: 200.0,
+                          maxWidth: 300.0,
                         ),
                         decoration: BoxDecoration(
                           borderRadius: _getBorderRadius(),
@@ -138,6 +140,12 @@ class MimaMessage extends StatelessWidget {
           topLeft: Radius.circular(10.r),
         );
       }
+
+      if (currentMessage.files?.isNotEmpty == true) {
+        borderRadius = borderRadius.copyWith(
+          bottomLeft: Radius.circular(2.r),
+        );
+      }
     } else {
       borderRadius = borderRadius.copyWith(
         topRight: Radius.circular(2.r),
@@ -177,6 +185,12 @@ class MimaMessage extends StatelessWidget {
       if (index == data.length - 1) {
         borderRadius = borderRadius.copyWith(
           topRight: Radius.circular(10.r),
+        );
+      }
+
+      if (currentMessage.files?.isNotEmpty == true) {
+        borderRadius = borderRadius.copyWith(
+          bottomRight: Radius.circular(2.r),
         );
       }
     }

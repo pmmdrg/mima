@@ -7,6 +7,7 @@ class Account extends Equatable {
     this.displayName,
     this.avatarUrl,
     this.biography,
+    this.deviceTokens,
   });
 
   final String? accountId;
@@ -14,13 +15,9 @@ class Account extends Equatable {
   final String? displayName;
   final String? avatarUrl;
   final String? biography;
+  final List<String>? deviceTokens;
 
   @override
-  List<Object?> get props => [
-        accountId,
-        username,
-        displayName,
-        avatarUrl,
-        biography,
-      ];
+  List<Object?> get props =>
+      [accountId, username, displayName, avatarUrl, biography, deviceTokens];
 }

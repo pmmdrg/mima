@@ -7,6 +7,7 @@ class AccountModel {
     this._displayName,
     this._avatarUrl,
     this._biography,
+    this._deviceTokens,
   );
 
   AccountModel.fromJson(Map<String, dynamic> json) {
@@ -15,6 +16,8 @@ class AccountModel {
     _displayName = json['displayName'];
     _avatarUrl = json['avatarUrl'];
     _biography = json['biography'];
+    _deviceTokens =
+        json['deviceTokens']?.map<String>((token) => token.toString()).toList();
   }
 
   AccountModel.fromEntity(Account entity) {
@@ -23,6 +26,7 @@ class AccountModel {
     _displayName = entity.displayName;
     _avatarUrl = entity.avatarUrl;
     _biography = entity.biography;
+    _deviceTokens = entity.deviceTokens;
   }
 
   String? _accountId;
@@ -30,12 +34,14 @@ class AccountModel {
   String? _displayName;
   String? _avatarUrl;
   String? _biography;
+  List<String>? _deviceTokens;
 
   Map<String, dynamic> toJson() => {
         'username': _username,
         'displayName': _displayName,
         'avatarUrl': _avatarUrl,
         'biography': _biography,
+        'deviceTokens': _deviceTokens,
       };
 
   Account toEntity() => Account(
@@ -44,5 +50,6 @@ class AccountModel {
         displayName: _displayName,
         avatarUrl: _avatarUrl,
         biography: _biography,
+        deviceTokens: _deviceTokens,
       );
 }

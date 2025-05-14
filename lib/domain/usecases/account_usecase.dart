@@ -41,6 +41,16 @@ class UpdateAccountUseCase {
   }
 }
 
+class UpdateAccountDeviceTokenUseCase {
+  const UpdateAccountDeviceTokenUseCase(this._accountRepo);
+
+  final AccountRepo _accountRepo;
+
+  Future<Account?> execute(String deviceToken, String accountId) async {
+    return await _accountRepo.updateDeviceToken(deviceToken, accountId);
+  }
+}
+
 class DeleteAccountUseCase {
   const DeleteAccountUseCase(this._accountRepo);
 

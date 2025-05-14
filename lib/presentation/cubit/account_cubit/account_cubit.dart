@@ -18,6 +18,8 @@ class AccountCubit extends BaseCubit<BaseState<Account?>>
       CreateAccountUseCase(_accountRepo);
   final UpdateAccountUseCase _updateAccountUseCase =
       UpdateAccountUseCase(_accountRepo);
+  final UpdateAccountDeviceTokenUseCase _updateAccountDeviceTokenUseCase =
+      UpdateAccountDeviceTokenUseCase(_accountRepo);
   final DeleteAccountUseCase _deleteAccountUseCase =
       DeleteAccountUseCase(_accountRepo);
 
@@ -31,6 +33,11 @@ class AccountCubit extends BaseCubit<BaseState<Account?>>
 
   void updateAccount(Account entity, String accountId) {
     cubitHandler(_updateAccountUseCase.execute(entity, accountId));
+  }
+
+  void updateAccountDeviceToken(String deviceToken, String accountId) {
+    cubitHandler(
+        _updateAccountDeviceTokenUseCase.execute(deviceToken, accountId));
   }
 
   void deleteAccount(String accountId) {

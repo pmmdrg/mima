@@ -38,6 +38,16 @@ class AccountApiService extends BaseApiService {
     );
   }
 
+  Future<AccountModel?> editAccountDeviceToken(
+      String accountId, String deviceToken) async {
+    return await update(
+      endpoint: '${ApiEndpoint.account}/device-token',
+      params: accountId,
+      body: {'deviceToken': deviceToken},
+      fromJson: (json) => AccountModel.fromJson(json),
+    );
+  }
+
   Future<AccountModel?> deleteAccount(String accountId) async {
     return await delete(
       endpoint: ApiEndpoint.account,

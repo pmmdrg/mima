@@ -46,4 +46,12 @@ class AccountRepo extends BaseRepo<Account> {
 
     return data?.toEntity();
   }
+
+  Future<Account?> updateDeviceToken(
+      String deviceToken, String accountId) async {
+    final AccountModel? data =
+        await _accountApiService.editAccountDeviceToken(accountId, deviceToken);
+
+    return data?.toEntity();
+  }
 }
