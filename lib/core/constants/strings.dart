@@ -44,6 +44,9 @@ class AppStrings {
   static final String likedPosts = 'likedPosts'.tr();
   static final String chooseImage = 'chooseImage'.tr();
   static final String sentFile = 'sentFile'.tr();
+  static final String thisUserDoesNotHaveAccount =
+      'thisUserDoesNotHaveAccount'.tr();
+  static final String isTyping = 'isTyping'.tr();
 
   static String second(int second) => 'second'.plural(second);
 

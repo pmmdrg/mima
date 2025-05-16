@@ -59,5 +59,7 @@
   "username": "Tên người dùng (duy nhất)",
   "canNotBeEmpty": "không được để trống",
   "chooseImage": "Chọn ảnh",
-  "sentFile": "đã gửi một tệp đính kèm"
+  "sentFile": "đã gửi một tệp đính kèm",
+  "thisUserDoesNotHaveAccount": "Người dùng này chưa có tài khoản",
+  "isTyping": "đang nhập..."
 }

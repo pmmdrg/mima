@@ -5,6 +5,13 @@ extension DateTimeExtension on DateTime? {
   DateTime? get localTime => this?.toLocal();
 
   String formatDate() {
+    final Duration difference =
+        DateTime.now().difference(localTime ?? DateTime.now());
+
+    if (difference.inDays < 365) {
+      return '${localTime?.day.formatDateTimeUnit() ?? '-'}/${localTime?.month.formatDateTimeUnit() ?? '-'}';
+    }
+
     return '${localTime?.day.formatDateTimeUnit() ?? '-'}/${localTime?.month.formatDateTimeUnit() ?? '-'}/${localTime?.year.formatDateTimeUnit() ?? '-'}';
   }
 

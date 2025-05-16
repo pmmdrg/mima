@@ -76,26 +76,35 @@ class _ChatLayoutState extends State<ChatLayout> {
             padding: EdgeInsets.zero,
             height: _bottomAppBarHeight,
             color: context.primary,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                MimaIconButton(
-                  onPressed: () => context.go(InstantMessageScreen.location),
-                  icon: MimaIcon(
-                    svgIcon: AppIcons.getIcon(AppIcons.instantMessageIcon),
-                    color: isInstantMessageRoute
-                        ? context.secondary
-                        : AppColor.grey,
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: context.secondary,
                   ),
                 ),
-                MimaIconButton(
-                  onPressed: () => context.go(ContactScreen.location),
-                  icon: MimaIcon(
-                    svgIcon: AppIcons.getIcon(AppIcons.userIcon),
-                    color: isContactRoute ? context.secondary : AppColor.grey,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  MimaIconButton(
+                    onPressed: () => context.go(InstantMessageScreen.location),
+                    icon: MimaIcon(
+                      svgIcon: AppIcons.getIcon(AppIcons.instantMessageIcon),
+                      color: isInstantMessageRoute
+                          ? context.secondary
+                          : AppColor.grey,
+                    ),
                   ),
-                ),
-              ],
+                  MimaIconButton(
+                    onPressed: () => context.go(ContactScreen.location),
+                    icon: MimaIcon(
+                      svgIcon: AppIcons.getIcon(AppIcons.userIcon),
+                      color: isContactRoute ? context.secondary : AppColor.grey,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

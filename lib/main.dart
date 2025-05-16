@@ -11,7 +11,7 @@ import 'package:provider/provider.dart';
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
 
-  // TODO: Xử lý logic background của bạn tại đây
+  print(message);
 }
 
 Future<void> main() async {
@@ -26,17 +26,6 @@ Future<void> main() async {
     alert: true,
     sound: true,
     badge: true,
-  );
-
-  NotificationSettings notificationSettings =
-      await FirebaseMessaging.instance.requestPermission(
-    alert: true,
-    announcement: false,
-    badge: true,
-    carPlay: false,
-    criticalAlert: false,
-    sound: true,
-    provisional: false,
   );
 
   runApp(EasyLocalization(

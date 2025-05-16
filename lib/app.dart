@@ -19,32 +19,19 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  RemoteMessage? _initialMessage;
-
   late final AuthCubit _authCubit;
   late final Routes _routes;
 
   final AccountCubit _accountCubit = AccountCubit();
 
-  Future<void> _getToken() async {
-    String? token = await FirebaseMessaging.instance.getToken();
-
-    if (token != null) {
-      _accountCubit.updateAccountDeviceToken(
-        token,
-        SocketService().currentAccountId,
-      );
-    }
-  }
-
-  Future<void> _getApnsToken() async {
-    String? token = await FirebaseMessaging.instance.getAPNSToken();
-
-    if (token != null) {
-      _accountCubit.updateAccountDeviceToken(
-        token,
-        SocketService().currentAccountId,
-      );
+  void _onTapPushNotification(RemoteMessage remoteMessage) {
+    if (remoteMessage.data['url'].toString().isNotEmpty) {
+      if (remoteMessage.data['extraUrlInfo'].toString().isNotEmpty) {
+        _routes.router.go(remoteMessage.data['url'].toString(),
+            extra: remoteMessage.data['extraUrlInfo'].toString());
+      } else {
+        _routes.router.go(remoteMessage.data['url'].toString());
+      }
     }
   }
 
@@ -57,20 +44,11 @@ class _MyAppState extends State<MyApp> {
 
     FirebaseMessaging.instance.getInitialMessage().then((remoteMessage) {
       if (remoteMessage != null) {
-        setState(() {
-          _initialMessage = remoteMessage;
-        });
+        _onTapPushNotification(remoteMessage);
       }
     });
 
-    FirebaseMessaging.onMessageOpenedApp.listen((remoteMessage) {});
-
-    _authCubit.stream.listen((authState) {
-      if (authState.value.isLoggedIn ?? false) {
-        _getToken();
-        _getApnsToken();
-      }
-    });
+    FirebaseMessaging.onMessageOpenedApp.listen(_onTapPushNotification);
 
     FirebaseMessaging.instance.onTokenRefresh.listen((token) {
       _accountCubit.updateAccountDeviceToken(

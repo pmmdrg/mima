@@ -64,11 +64,11 @@ class MessageCubit extends Cubit<Stream<Message>> {
 
 class ChatCubit extends Cubit<Stream<List<Message>>> {
   ChatCubit() : super(const Stream.empty()) {
-    emit(_messageController.stream);
+    emit(messageController.stream);
   }
 
   static final ChatRepo _chatRepo = ChatRepo(ChatApiService());
-  static final StreamController<List<Message>> _messageController =
+  static final StreamController<List<Message>> messageController =
       StreamController<List<Message>>.broadcast();
 
   final GetChatHistoryUseCase _getChatHistoryUseCase =
@@ -81,12 +81,12 @@ class ChatCubit extends Cubit<Stream<List<Message>>> {
 
     _listMessage.clear();
     _listMessage.addAll(chatHistory);
-    _messageController.add(List<Message>.from(_listMessage));
+    messageController.add(List<Message>.from(_listMessage));
   }
 
   @override
   Future<void> close() {
-    _messageController.close();
+    messageController.close();
 
     return super.close();
   }
@@ -95,11 +95,11 @@ class ChatCubit extends Cubit<Stream<List<Message>>> {
 class SocketEventCubit extends BaseCubit<BaseState<Map<String, String>>> {
   SocketEventCubit() : super(BaseState(value: {}));
 
-  void partnerTextingMessageHandler(dynamic data) {
+  Future<void> partnerTextingMessageHandler(dynamic data) async {
     safeEmit(state.copyWith(status: StateStatus.loading));
 
     final Map<String, String> fromPartner = {
-      'fromPartner': data['from'] ?? '',
+      'fromPartner': data['from'].toString(),
       'event': SocketEvents.partnerTextingMessage,
     };
 
@@ -114,7 +114,7 @@ class SocketEventCubit extends BaseCubit<BaseState<Map<String, String>>> {
 
     final Map<String, String> seenInfo = {
       'fromPartner': data['accountSeenId'] ?? '',
-      'messageId': data['messageId'] ?? '',
+      'partnerName': data['accountSeenDisplayName'],
       'event': SocketEvents.partnerSeenMessage,
     };
 

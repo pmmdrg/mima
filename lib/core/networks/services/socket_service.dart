@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:mima_flutter/core/configs/env_configs.dart';
 import 'package:mima_flutter/core/configs/socket_events.dart';
 import 'package:mima_flutter/presentation/cubit/app_cubits.dart';
+import 'package:mima_flutter/presentation/screens/chat/detail_chat_screen/detail_chat_screen.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
 class SocketService {
@@ -89,6 +90,8 @@ class SocketService {
       'text': text,
       'files': files,
       'accountSeenIds': accountSeenIds,
+      'url': DetailChatScreen.location,
+      'extraUrlInfo': roomId,
     };
 
     _socket.emit(SocketEvents.sendMimaMessage, data);
@@ -109,18 +112,23 @@ class SocketService {
     });
   }
 
-  void textingMessage(String roomId) {
+  void textingMessage(String roomId, String? textingDisplayName) {
     _socket.emit(SocketEvents.textingMessage, {
       'roomId': roomId,
-      'textingAccount': _currentAccountId,
+      'textingDisplayName': textingDisplayName,
     });
   }
 
-  void seenMessage(String roomId) {
+  void seenMessage(String roomId, String accountDisplayName) {
     _socket.emit(SocketEvents.seenMimaMessage, {
       'roomId': roomId,
-      'seenAccount': _currentAccountId,
+      'accountSeenId': _currentAccountId,
+      'accountSeenDisplayName': accountDisplayName,
     });
+
+    AppCubits.listRoomCubit.getRoomByAccountId(
+      accountId: SocketService().currentAccountId,
+    );
   }
 
   dynamic receiveMessageHandler(dynamic data) {
@@ -134,6 +142,7 @@ class SocketService {
 
   dynamic partnerSeenMessageHandler(dynamic data) {
     AppCubits.socketEventCubit.partnerSeenMessageHandler(data);
+    AppCubits.listRoomCubit.getRoomByAccountId(accountId: currentAccountId);
   }
 
   void onReceiveMessage() {

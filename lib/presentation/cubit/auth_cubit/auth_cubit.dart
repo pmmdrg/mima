@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
@@ -13,6 +15,7 @@ import 'package:mima_flutter/data/repositories/user_repo.dart';
 import 'package:mima_flutter/domain/entities/auth/auth.dart';
 import 'package:mima_flutter/domain/entities/user/user.dart';
 import 'package:mima_flutter/domain/usecases/auth_usecase.dart';
+import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
@@ -32,6 +35,18 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
       RefreshAccessTokenUseCase(_authRepo);
   final LogoutUseCase _logoutUseCase = LogoutUseCase(_authRepo);
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  final AccountCubit _accountCubit = AccountCubit();
+
+  Future<void> _getToken() async {
+    String? token = await FirebaseMessaging.instance.getToken();
+
+    if (token != null && SocketService().currentAccountId.isNotEmpty) {
+      _accountCubit.updateAccountDeviceToken(
+        token,
+        SocketService().currentAccountId,
+      );
+    }
+  }
 
   Future<void> login(String email, String password) async {
     if (email.isEmpty || password.isEmpty) {
@@ -54,13 +69,37 @@ class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
         final User? user = await _userRepo.getById(userData['userId']);
 
         if (user?.accountId?.isNotEmpty == true) {
+          SocketService().connectSocket(accessToken, user!.accountId);
+
+          if (Platform.isIOS) {
+            NotificationSettings notificationSettings =
+                await FirebaseMessaging.instance.requestPermission(
+              alert: true,
+              announcement: false,
+              badge: true,
+              carPlay: false,
+              criticalAlert: false,
+              sound: true,
+              provisional: false,
+            );
+
+            if (notificationSettings.alert ==
+                    AppleNotificationSetting.enabled &&
+                notificationSettings.sound ==
+                    AppleNotificationSetting.enabled &&
+                notificationSettings.badge ==
+                    AppleNotificationSetting.enabled) {
+              // await _getToken();
+            }
+          } else {
+            await _getToken();
+          }
+
           final Auth newAuthState = Auth(
             isLoggedIn: true,
-            accountId: user!.accountId,
+            accountId: user.accountId,
             role: userData['role'] == 'admin' ? Role.admin : Role.user,
           );
-
-          SocketService().connectSocket(accessToken, user.accountId);
 
           safeEmit(state.copyWith(
             newValue: newAuthState,

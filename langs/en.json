@@ -59,5 +59,7 @@
   "username": "Username (unique)",
   "canNotBeEmpty": "can not be empty",
   "chooseImage": "Choose image",
-  "sentFile": "sent a file"
+  "sentFile": "sent a file",
+  "thisUserDoesNotHaveAccount": "This user does not have account",
+  "isTyping": "is typing..."
 }
