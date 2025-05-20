@@ -6,7 +6,7 @@ import 'package:mima_flutter/domain/usecases/room_usecase.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
-class RoomCubit extends BaseCubit<BaseState<Room?>> with CubitMixin<Room?> {
+class RoomCubit extends BaseCubit<Room?> with CubitMixin<Room?> {
   RoomCubit() : super(BaseState(value: null, status: StateStatus.initial));
 
   static final RoomRepo _roomRepo = RoomRepo(RoomApiService());
@@ -40,7 +40,7 @@ class RoomCubit extends BaseCubit<BaseState<Room?>> with CubitMixin<Room?> {
   }
 }
 
-class ListRoomCubit extends BaseCubit<BaseState<List<Room>>>
+class ListRoomCubit extends BaseCubit<List<Room>>
     with ListCubitMixin<List<Room>> {
   ListRoomCubit() : super(BaseState(value: [], status: StateStatus.initial));
 
@@ -50,12 +50,23 @@ class ListRoomCubit extends BaseCubit<BaseState<List<Room>>>
   final GetRoomByAccountIdUseCase _getRoomByAccountIdUseCase =
       GetRoomByAccountIdUseCase(_roomRepo);
 
-  void getAllRoom({int page = 1}) {
-    cubitHandler(_getRoomUseCase.execute(page));
+  void getAllRoom() {
+    cubitHandler(_getRoomUseCase.execute(1));
   }
 
-  Future<void> getRoomByAccountId(
-      {required String accountId, int page = 1}) async {
-    await cubitHandler(_getRoomByAccountIdUseCase.execute(accountId, page));
+  Future<void> getRoomByAccountId({required String accountId}) async {
+    await cubitHandler(_getRoomByAccountIdUseCase.execute(accountId, 1));
+  }
+
+  @override
+  void loadMore() {
+    cubitHandler(_getRoomUseCase.execute(state.page), addToPrevState: true);
+  }
+
+  void loadMoreRoomByAccountId({required String accountId}) {
+    cubitHandler(
+      _getRoomByAccountIdUseCase.execute(accountId, state.page),
+      addToPrevState: true,
+    );
   }
 }

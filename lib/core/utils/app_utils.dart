@@ -124,7 +124,7 @@ class AppUtils {
     );
   }
 
-  static Future<List<AssetEntity>> loadGalleryImage() async {
+  static Future<List<AssetEntity>> loadGalleryImage({int page = 1}) async {
     final PermissionState permissionState =
         await PhotoManager.requestPermissionExtend();
 
@@ -138,7 +138,7 @@ class AppUtils {
 
       if (albums.isNotEmpty) {
         final List<AssetEntity> media =
-            await albums.first.getAssetListPaged(page: 0, size: 1000);
+            await albums.first.getAssetListPaged(page: page, size: 30);
 
         return media;
       }

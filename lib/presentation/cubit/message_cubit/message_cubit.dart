@@ -68,18 +68,32 @@ class ChatCubit extends Cubit<Stream<List<Message>>> {
   }
 
   static final ChatRepo _chatRepo = ChatRepo(ChatApiService());
-  static final StreamController<List<Message>> messageController =
+  final StreamController<List<Message>> messageController =
       StreamController<List<Message>>.broadcast();
 
   final GetChatHistoryUseCase _getChatHistoryUseCase =
       GetChatHistoryUseCase(_chatRepo);
   final List<Message> _listMessage = [];
+  int _page = 1;
+  bool _hasMore = true;
 
-  Future<void> getChatHistory({int page = 1, required String roomId}) async {
+  Future<void> getChatHistory({required String roomId}) async {
     final List<Message> chatHistory =
-        await _getChatHistoryUseCase.execute(page, roomId);
+        await _getChatHistoryUseCase.execute(1, roomId);
 
     _listMessage.clear();
+    _listMessage.addAll(chatHistory);
+    messageController.add(List<Message>.from(_listMessage));
+  }
+
+  Future<void> loadMoreChatHistory({required String roomId}) async {
+    if (!_hasMore) return;
+
+    _page++;
+
+    final List<Message> chatHistory =
+        await _getChatHistoryUseCase.execute(_page, roomId);
+
     _listMessage.addAll(chatHistory);
     messageController.add(List<Message>.from(_listMessage));
   }
@@ -92,7 +106,7 @@ class ChatCubit extends Cubit<Stream<List<Message>>> {
   }
 }
 
-class SocketEventCubit extends BaseCubit<BaseState<Map<String, String>>> {
+class SocketEventCubit extends BaseCubit<Map<String, String>> {
   SocketEventCubit() : super(BaseState(value: {}));
 
   Future<void> partnerTextingMessageHandler(dynamic data) async {

@@ -6,7 +6,7 @@ import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:photo_manager/photo_manager.dart';
 
-class ConvertToFileCubit extends BaseCubit<BaseState<List<File>>> {
+class ConvertToFileCubit extends BaseCubit<List<File>> {
   ConvertToFileCubit()
       : super(BaseState(value: [], status: StateStatus.initial));
 
@@ -38,16 +38,24 @@ class ConvertToFileCubit extends BaseCubit<BaseState<List<File>>> {
   }
 }
 
-class FileCubit extends BaseCubit<BaseState<List<AssetEntity>>>
+class FileCubit extends BaseCubit<List<AssetEntity>>
     with ListCubitMixin<List<AssetEntity>> {
   FileCubit() : super(BaseState(value: [], status: StateStatus.initial));
 
   void loadGalleryImage() {
     cubitHandler(AppUtils.loadGalleryImage());
   }
+
+  @override
+  void loadMore() {
+    cubitHandler(
+      AppUtils.loadGalleryImage(page: state.page),
+      addToPrevState: true,
+    );
+  }
 }
 
-class ChooseFileCubit extends BaseCubit<BaseState<List<AssetEntity>>> {
+class ChooseFileCubit extends BaseCubit<List<AssetEntity>> {
   ChooseFileCubit() : super(BaseState(value: [], status: StateStatus.initial));
 
   void chooseFile(AssetEntity file) {

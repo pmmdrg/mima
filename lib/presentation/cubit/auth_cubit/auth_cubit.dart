@@ -19,7 +19,7 @@ import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
-class AuthCubit extends BaseCubit<BaseState<Auth>> with CubitMixin<Auth> {
+class AuthCubit extends BaseCubit<Auth> with CubitMixin<Auth> {
   AuthCubit()
       : super(BaseState(
           value: const Auth(),

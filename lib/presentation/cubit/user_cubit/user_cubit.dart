@@ -6,7 +6,7 @@ import 'package:mima_flutter/domain/usecases/user_usecase.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
-class UserCubit extends BaseCubit<BaseState<User?>> with CubitMixin<User?> {
+class UserCubit extends BaseCubit<User?> with CubitMixin<User?> {
   UserCubit() : super(BaseState(value: null, status: StateStatus.initial));
 
   static final UserRepo _userRepo = UserRepo(UserApiService());
@@ -40,7 +40,7 @@ class UserCubit extends BaseCubit<BaseState<User?>> with CubitMixin<User?> {
   }
 }
 
-class ListUserCubit extends BaseCubit<BaseState<List<User>>>
+class ListUserCubit extends BaseCubit<List<User>>
     with ListCubitMixin<List<User>> {
   ListUserCubit() : super(BaseState(value: []));
 
@@ -48,7 +48,12 @@ class ListUserCubit extends BaseCubit<BaseState<List<User>>>
 
   final GetUserUseCase _getUserUseCase = GetUserUseCase(_userRepo);
 
-  void getAllUser({int page = 1}) {
-    cubitHandler(_getUserUseCase.execute(page));
+  void getAllUser() {
+    cubitHandler(_getUserUseCase.execute(1));
+  }
+
+  @override
+  void loadMore() {
+    cubitHandler(_getUserUseCase.execute(state.page), addToPrevState: true);
   }
 }

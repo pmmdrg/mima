@@ -6,8 +6,7 @@ import 'package:mima_flutter/domain/usecases/account_usecase.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
-class AccountCubit extends BaseCubit<BaseState<Account?>>
-    with CubitMixin<Account?> {
+class AccountCubit extends BaseCubit<Account?> with CubitMixin<Account?> {
   AccountCubit() : super(BaseState(value: null, status: StateStatus.initial));
 
   static final AccountRepo _accountRepo = AccountRepo(AccountApiService());
@@ -45,7 +44,7 @@ class AccountCubit extends BaseCubit<BaseState<Account?>>
   }
 }
 
-class ListAccountCubit extends BaseCubit<BaseState<List<Account>>>
+class ListAccountCubit extends BaseCubit<List<Account>>
     with ListCubitMixin<List<Account>> {
   ListAccountCubit() : super(BaseState(value: [], status: StateStatus.initial));
 
@@ -53,7 +52,12 @@ class ListAccountCubit extends BaseCubit<BaseState<List<Account>>>
 
   final GetAccountUseCase _getAccountUseCase = GetAccountUseCase(_accountRepo);
 
-  void getAllAccount({int page = 1}) {
-    cubitHandler(_getAccountUseCase.execute(page));
+  void getAllAccount() {
+    cubitHandler(_getAccountUseCase.execute(1));
+  }
+
+  @override
+  void loadMore() {
+    cubitHandler(_getAccountUseCase.execute(state.page), addToPrevState: true);
   }
 }

@@ -6,7 +6,7 @@ import 'package:mima_flutter/domain/usecases/post_usecase.dart';
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
-class PostCubit extends BaseCubit<BaseState<Post?>> with CubitMixin<Post?> {
+class PostCubit extends BaseCubit<Post?> with CubitMixin<Post?> {
   PostCubit() : super(BaseState(value: null, status: StateStatus.initial));
 
   static final PostRepo _postRepo = PostRepo(PostApiService());
@@ -33,7 +33,7 @@ class PostCubit extends BaseCubit<BaseState<Post?>> with CubitMixin<Post?> {
   }
 }
 
-class ListPostCubit extends BaseCubit<BaseState<List<Post>>>
+class ListPostCubit extends BaseCubit<List<Post>>
     with ListCubitMixin<List<Post>> {
   ListPostCubit() : super(BaseState(value: [], status: StateStatus.initial));
 
@@ -41,7 +41,12 @@ class ListPostCubit extends BaseCubit<BaseState<List<Post>>>
 
   final GetPostUseCase _getPostUseCase = GetPostUseCase(_postRepo);
 
-  void getAllPost({int page = 1}) {
-    cubitHandler(_getPostUseCase.execute(page));
+  void getAllPost() {
+    cubitHandler(_getPostUseCase.execute(1));
+  }
+
+  @override
+  void loadMore() {
+    cubitHandler(_getPostUseCase.execute(state.page), addToPrevState: true);
   }
 }

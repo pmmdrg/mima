@@ -10,27 +10,32 @@ import 'package:mima_flutter/domain/entities/message/message.dart';
 import 'package:mima_flutter/presentation/screens/media/view_full_image_screen/view_full_image_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
-class MimaMessage extends StatelessWidget {
+class MimaMessage extends StatefulWidget {
   const MimaMessage({
     super.key,
     required this.currentMessage,
     this.previousMessage,
     this.nextMessage,
-    this.showTime = false,
   });
 
   final Message currentMessage;
   final Message? previousMessage, nextMessage;
-  final bool showTime;
+
+  @override
+  State<MimaMessage> createState() => _MimaMessageState();
+}
+
+class _MimaMessageState extends State<MimaMessage> {
+  bool showTime = false;
 
   bool _isSelfMessage(Message? message) =>
       message?.sender?.accountId == SocketService().currentAccountId;
 
-  int differenceInMinute() {
-    if (currentMessage.createdAt != null &&
-        previousMessage?.createdAt != null) {
-      return currentMessage.createdAt!
-          .difference(previousMessage!.createdAt!)
+  int _differenceInMinute() {
+    if (widget.currentMessage.createdAt != null &&
+        widget.nextMessage?.createdAt != null) {
+      return widget.currentMessage.createdAt!
+          .difference(widget.nextMessage!.createdAt!)
           .inMinutes;
     }
 
@@ -40,44 +45,44 @@ class MimaMessage extends StatelessWidget {
   List<Widget> _buildMessageAndSentTime(BuildContext context) {
     return [
       Column(
-        crossAxisAlignment: _isSelfMessage(currentMessage)
+        crossAxisAlignment: _isSelfMessage(widget.currentMessage)
             ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,
         children: [
-          if (currentMessage.text?.isNotEmpty == true)
+          if (widget.currentMessage.text?.isNotEmpty == true)
             Container(
               margin: EdgeInsets.symmetric(vertical: 1.h),
               padding: EdgeInsets.symmetric(
                 vertical: 5.h,
                 horizontal: 8.w,
               ),
-              decoration: !_isSelfMessage(currentMessage)
-                  ? BoxDecoration(
-                      color: context.primary,
-                      border: Border.all(
+              decoration: BoxDecoration(
+                color: !_isSelfMessage(widget.currentMessage)
+                    ? context.primary
+                    : context.secondary,
+                border: !_isSelfMessage(widget.currentMessage)
+                    ? Border.all(
                         color: context.secondary,
                         width: 1.0,
-                      ),
-                      borderRadius: _getBorderRadius(),
-                    )
-                  : BoxDecoration(
-                      color: context.secondary,
-                      borderRadius: _getBorderRadius(),
-                    ),
+                      )
+                    : null,
+                borderRadius: _getBorderRadius(),
+              ),
               child: MimaText(
-                text: currentMessage.text!,
+                text: widget.currentMessage.text!,
                 style: context.appTextTheme.bodyMedium?.copyWith(
-                  color: !_isSelfMessage(currentMessage)
+                  color: !_isSelfMessage(widget.currentMessage)
                       ? context.secondary
                       : context.primary,
                 ),
               ),
             ),
-          if (currentMessage.files?.isNotEmpty == true)
+          if (widget.currentMessage.files?.isNotEmpty == true)
             Container(
               margin: EdgeInsets.symmetric(vertical: 1.h),
               child: Column(
-                children: currentMessage.files!.map((file) {
+                spacing: 2.h,
+                children: widget.currentMessage.files!.map((file) {
                   return GestureDetector(
                     onTap: () => context.push(
                       ViewFullImageScreen.location,
@@ -105,9 +110,9 @@ class MimaMessage extends StatelessWidget {
             ),
         ],
       ),
-      differenceInMinute() > 5
+      _differenceInMinute() > 5 || showTime
           ? MimaText(
-              text: currentMessage.createdAt.formatMessageTime(),
+              text: widget.currentMessage.createdAt.formatMessageTime(),
               style: context.appTextTheme.labelSmall?.copyWith(
                 fontSize: 10.sp,
                 color: AppColor.grey,
@@ -117,40 +122,64 @@ class MimaMessage extends StatelessWidget {
     ];
   }
 
+  EdgeInsetsGeometry _getPadding() {
+    EdgeInsets padding = EdgeInsets.zero;
+
+    if (_isSelfMessage(widget.currentMessage)) {
+      if (!_isSelfMessage(widget.nextMessage)) {
+        padding = padding.copyWith(top: 4.0);
+      }
+
+      if (!_isSelfMessage(widget.previousMessage)) {
+        padding = padding.copyWith(bottom: 4.0);
+      }
+    } else {
+      if (_isSelfMessage(widget.nextMessage)) {
+        padding = padding.copyWith(top: 4.0);
+      }
+
+      if (_isSelfMessage(widget.previousMessage)) {
+        padding = padding.copyWith(bottom: 4.0);
+      }
+    }
+
+    return padding;
+  }
+
   BorderRadius _getBorderRadius() {
     BorderRadius borderRadius = BorderRadius.circular(10.r);
 
-    if (!_isSelfMessage(currentMessage)) {
+    if (!_isSelfMessage(widget.currentMessage)) {
       borderRadius = borderRadius.copyWith(
         topLeft: Radius.circular(2.r),
         bottomLeft: Radius.circular(2.r),
       );
 
-      if (_isSelfMessage(nextMessage)) {
+      if (_isSelfMessage(widget.nextMessage)) {
         borderRadius = borderRadius.copyWith(
           topLeft: Radius.circular(10.r),
         );
       }
 
-      if (_isSelfMessage(previousMessage)) {
+      if (_isSelfMessage(widget.previousMessage)) {
         borderRadius = borderRadius.copyWith(
           bottomLeft: Radius.circular(10.r),
         );
       }
 
-      if (previousMessage == null) {
+      if (widget.previousMessage == null) {
         borderRadius = borderRadius.copyWith(
           bottomLeft: Radius.circular(10.r),
         );
       }
 
-      if (nextMessage == null) {
+      if (widget.nextMessage == null) {
         borderRadius = borderRadius.copyWith(
           topLeft: Radius.circular(10.r),
         );
       }
 
-      if (currentMessage.files?.isNotEmpty == true) {
+      if (widget.currentMessage.files?.isNotEmpty == true) {
         borderRadius = borderRadius.copyWith(
           bottomLeft: Radius.circular(2.r),
         );
@@ -161,31 +190,31 @@ class MimaMessage extends StatelessWidget {
         bottomRight: Radius.circular(2.r),
       );
 
-      if (!_isSelfMessage(nextMessage)) {
+      if (!_isSelfMessage(widget.nextMessage)) {
         borderRadius = borderRadius.copyWith(
           topRight: Radius.circular(10.r),
         );
       }
 
-      if (!_isSelfMessage(previousMessage)) {
+      if (!_isSelfMessage(widget.previousMessage)) {
         borderRadius = borderRadius.copyWith(
           bottomRight: Radius.circular(10.r),
         );
       }
 
-      if (previousMessage == null) {
+      if (widget.previousMessage == null) {
         borderRadius = borderRadius.copyWith(
           bottomRight: Radius.circular(10.r),
         );
       }
 
-      if (nextMessage == null) {
+      if (widget.nextMessage == null) {
         borderRadius = borderRadius.copyWith(
           topRight: Radius.circular(10.r),
         );
       }
 
-      if (currentMessage.files?.isNotEmpty == true) {
+      if (widget.currentMessage.files?.isNotEmpty == true) {
         borderRadius = borderRadius.copyWith(
           bottomRight: Radius.circular(2.r),
         );
@@ -197,17 +226,26 @@ class MimaMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return currentMessage.text?.isNotEmpty == true ||
-            currentMessage.files?.isNotEmpty == true
-        ? Row(
-            spacing: 10.w,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisAlignment: _isSelfMessage(currentMessage)
-                ? MainAxisAlignment.end
-                : MainAxisAlignment.start,
-            children: _isSelfMessage(currentMessage)
-                ? _buildMessageAndSentTime(context).reversed.toList()
-                : _buildMessageAndSentTime(context),
+    return widget.currentMessage.text?.isNotEmpty == true ||
+            widget.currentMessage.files?.isNotEmpty == true
+        ? GestureDetector(
+            onTap: () => setState(() {
+              showTime = !showTime;
+            }),
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: _getPadding(),
+              child: Row(
+                spacing: 10.w,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: _isSelfMessage(widget.currentMessage)
+                    ? MainAxisAlignment.end
+                    : MainAxisAlignment.start,
+                children: _isSelfMessage(widget.currentMessage)
+                    ? _buildMessageAndSentTime(context).reversed.toList()
+                    : _buildMessageAndSentTime(context),
+              ),
+            ),
           )
         : const SizedBox();
   }

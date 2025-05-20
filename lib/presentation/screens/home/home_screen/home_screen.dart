@@ -19,7 +19,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen>
     with AutomaticKeepAliveClientMixin {
-  int page = 1;
   int currentPostIndex = 0;
   List<Post> listPost = [];
 
@@ -30,7 +29,7 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
 
-    context.read<ListPostCubit>().getAllPost(page: page);
+    context.read<ListPostCubit>().getAllPost();
   }
 
   @override
@@ -55,11 +54,7 @@ class _HomeScreenState extends State<HomeScreen>
                     listPost: state.value,
                     currPostIndex: currentPostIndex,
                     onNextPost: () {
-                      if (currentPostIndex >= state.value.length - 3) {
-                        page = page + 1;
-
-                        context.read<ListPostCubit>().getAllPost(page: page);
-                      }
+                      context.read<ListPostCubit>().loadMore();
 
                       setState(() {
                         currentPostIndex++;
