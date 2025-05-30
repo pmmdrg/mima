@@ -62,10 +62,12 @@ class MessageCubit extends Cubit<Stream<Message>> {
   }
 }
 
-class ChatCubit extends Cubit<Stream<List<Message>>> {
-  ChatCubit() : super(const Stream.empty()) {
-    emit(messageController.stream);
-  }
+class ChatCubit extends BaseCubit<Stream<List<Message>>> {
+  ChatCubit()
+      : super(BaseState(
+          value: const Stream.empty(),
+          status: StateStatus.initial,
+        ));
 
   static final ChatRepo _chatRepo = ChatRepo(ChatApiService());
   final StreamController<List<Message>> messageController =
@@ -75,27 +77,38 @@ class ChatCubit extends Cubit<Stream<List<Message>>> {
       GetChatHistoryUseCase(_chatRepo);
   final List<Message> _listMessage = [];
   int _page = 1;
-  bool _hasMore = true;
 
   Future<void> getChatHistory({required String roomId}) async {
+    safeEmit(state.copyWith(
+      newValue: messageController.stream,
+      status: StateStatus.loading,
+    ));
+
     final List<Message> chatHistory =
         await _getChatHistoryUseCase.execute(1, roomId);
 
     _listMessage.clear();
     _listMessage.addAll(chatHistory);
     messageController.add(List<Message>.from(_listMessage));
+
+    safeEmit(state.copyWith(status: StateStatus.success));
   }
 
   Future<void> loadMoreChatHistory({required String roomId}) async {
-    if (!_hasMore) return;
-
+    safeEmit(state.copyWith(status: StateStatus.loading));
     _page++;
 
     final List<Message> chatHistory =
         await _getChatHistoryUseCase.execute(_page, roomId);
 
-    _listMessage.addAll(chatHistory);
-    messageController.add(List<Message>.from(_listMessage));
+    if (chatHistory.isNotEmpty) {
+      _listMessage.addAll(chatHistory);
+      messageController.add(List<Message>.from(_listMessage));
+
+      safeEmit(state.copyWith(status: StateStatus.success));
+    } else {
+      state.copyWith(status: StateStatus.success, hasMore: false);
+    }
   }
 
   @override

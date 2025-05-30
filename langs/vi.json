@@ -61,5 +61,9 @@
   "chooseImage": "Chọn ảnh",
   "sentFile": "đã gửi một tệp đính kèm",
   "thisUserDoesNotHaveAccount": "Người dùng này chưa có tài khoản",
-  "isTyping": "đang nhập..."
+  "isTyping": "đang nhập...",
+  "content": "Nội dung",
+  "post": "Đăng bài",
+  "addNewPost": "Thêm bài viết mới",
+  "writeYourContentHere": "Viết nội dung của bạn ở đây"
 }

@@ -26,8 +26,9 @@ class CreatePostUseCase {
 
   final PostRepo _postRepo;
 
-  Future<Post?> execute(Post entity) async {
-    return await _postRepo.create(entity);
+  Future<Post?> execute(
+      String accountId, String content, String? imageUrl) async {
+    return await _postRepo.createPost(accountId, content, imageUrl);
   }
 }
 

@@ -5,7 +5,7 @@ import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/hero_tags.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
 import 'package:mima_flutter/core/extensions/date_time_extension.dart';
-import 'package:mima_flutter/core/networks/services/socket_service.dart';
+import 'package:mima_flutter/core/mixins/app_mixin.dart';
 import 'package:mima_flutter/domain/entities/message/message.dart';
 import 'package:mima_flutter/presentation/screens/media/view_full_image_screen/view_full_image_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
@@ -25,11 +25,11 @@ class MimaMessage extends StatefulWidget {
   State<MimaMessage> createState() => _MimaMessageState();
 }
 
-class _MimaMessageState extends State<MimaMessage> {
+class _MimaMessageState extends State<MimaMessage> with AppMixin {
   bool showTime = false;
 
   bool _isSelfMessage(Message? message) =>
-      message?.sender?.accountId == SocketService().currentAccountId;
+      message?.sender?.accountId == currentAccountId;
 
   int _differenceInMinute() {
     if (widget.currentMessage.createdAt != null &&

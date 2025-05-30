@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
-import 'package:mima_flutter/domain/entities/account/account.dart';
+import 'package:mima_flutter/core/extensions/cubit_extension.dart';
+import 'package:mima_flutter/core/mixins/app_mixin.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
-import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
-import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
+import 'package:mima_flutter/presentation/screens/profile/edit_profile_screen/edit_profile_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_avatar/mima_avatar.dart';
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_button/mima_button.dart';
 import 'package:mima_flutter/presentation/widgets/mima_card/mima_card.dart';
@@ -28,8 +27,12 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen>
-    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+    with
+        SingleTickerProviderStateMixin,
+        AutomaticKeepAliveClientMixin,
+        AppMixin {
   late TabController _tabController;
+  late AccountCubit _accountCubit;
 
   @override
   bool get wantKeepAlive => true;
@@ -39,13 +42,15 @@ class _ProfileScreenState extends State<ProfileScreen>
     super.initState();
 
     _tabController = TabController(length: 2, vsync: this);
+    _accountCubit = AccountCubit();
 
-    context.read<AccountCubit>().getAccountByAccountId(widget.accountId);
+    _accountCubit.getAccountByAccountId(widget.accountId);
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _accountCubit.close();
 
     super.dispose();
   }
@@ -62,7 +67,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             automaticallyImplyLeading: false,
             collapsedHeight: 200.h,
             expandedHeight: 200.h,
-            flexibleSpace: BlocBuilder<AccountCubit, BaseState<Account?>>(
+            flexibleSpace: _accountCubit.blocBuilder(
               builder: (context, state) {
                 return MimaCard(
                   height: 200.h,
@@ -107,15 +112,11 @@ class _ProfileScreenState extends State<ProfileScreen>
                       Row(
                         spacing: 10.w,
                         children: [
-                          state.value?.accountId ==
-                                  context
-                                      .read<AuthCubit>()
-                                      .state
-                                      .value
-                                      .accountId
+                          state.value?.accountId == currentAccountId
                               ? MimaButton(
                                   variant: MimaButtonVariant.outlined,
-                                  onPressed: () {},
+                                  onPressed: () =>
+                                      context.push(EditProfileScreen.location),
                                   child: MimaText(text: AppStrings.editProfile),
                                 )
                               : MimaButton(

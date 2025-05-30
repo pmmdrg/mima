@@ -7,7 +7,6 @@ import 'package:mima_flutter/core/configs/themes.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/app_cubits.dart';
-import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/routes/routes.dart';
 import 'package:provider/provider.dart';
 
@@ -19,10 +18,8 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  late final AuthCubit _authCubit;
   late final Routes _routes;
-
-  final AccountCubit _accountCubit = AccountCubit();
+  late AccountCubit _accountCubit;
 
   void _onTapPushNotification(RemoteMessage remoteMessage) {
     if (remoteMessage.data['url'].toString().isNotEmpty) {
@@ -39,8 +36,10 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
 
-    _authCubit = AuthCubit();
-    _routes = Routes(_authCubit);
+    AppCubits.init();
+
+    _routes = Routes(AppCubits.authCubit);
+    _accountCubit = AccountCubit();
 
     FirebaseMessaging.instance.getInitialMessage().then((remoteMessage) {
       if (remoteMessage != null) {
@@ -56,8 +55,13 @@ class _MyAppState extends State<MyApp> {
         SocketService().currentAccountId,
       );
     });
+  }
 
-    AppCubits.init();
+  @override
+  void dispose() {
+    AppCubits.dispose();
+    _accountCubit.close();
+    super.dispose();
   }
 
   @override
@@ -65,7 +69,7 @@ class _MyAppState extends State<MyApp> {
     final ThemeProvider themeProvider = Provider.of<ThemeProvider>(context);
 
     return BlocProvider.value(
-      value: _authCubit,
+      value: AppCubits.authCubit,
       child: GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: MaterialApp.router(

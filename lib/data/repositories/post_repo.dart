@@ -8,10 +8,10 @@ class PostRepo extends BaseRepo<Post> {
 
   final PostApiService _postApiService;
 
-  @override
-  Future<Post?> create(Post entity) async {
+  Future<Post?> createPost(
+      String accountId, String content, String? imageUrl) async {
     final PostModel? data =
-        await _postApiService.createPost(PostModel.fromEntity(entity));
+        await _postApiService.createPost(accountId, content, imageUrl);
 
     return data?.toEntity();
   }
@@ -43,5 +43,11 @@ class PostRepo extends BaseRepo<Post> {
         await _postApiService.editPost(postId, PostModel.fromEntity(entity));
 
     return data?.toEntity();
+  }
+
+  @override
+  Future<Post?> create(Post entity) {
+    // TODO: implement create
+    throw UnimplementedError();
   }
 }

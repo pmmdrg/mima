@@ -13,7 +13,6 @@ import 'package:mima_flutter/domain/entities/auth/auth.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/screens/auth/register_screen.dart';
-import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_buttons/mima_button/mima_button.dart';
 import 'package:mima_flutter/presentation/widgets/mima_check_box/mima_check_box.dart';
 import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
@@ -91,10 +90,6 @@ class _LoginScreenState extends State<LoginScreen> {
               if (state.status == StateStatus.error &&
                   state.message?.isNotEmpty == true) {
                 AppUtils.showOverlayEntry(context, state.message!);
-              } else if (state.status == StateStatus.success &&
-                  state.value.isLoggedIn == true &&
-                  state.value.accountId?.isNotEmpty == true) {
-                context.go(HomeScreen.location);
               }
             },
             builder: (context, state) {
@@ -117,17 +112,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: context.appTextTheme.bodyMedium
                         ?.copyWith(color: AppColor.grey),
                   ),
-                  SizedBox(
-                    height: 20.h,
-                  ),
+                  20.verticalSpace,
                   MimaTextField(
                     controller: _emailController,
                     borderRadius: BorderRadius.circular(12.r),
                     hintText: AppStrings.email,
                   ),
-                  SizedBox(
-                    height: 5.h,
-                  ),
+                  5.verticalSpace,
                   MimaTextField(
                     obscureText: !_showPassword,
                     controller: _passwordController,
@@ -151,9 +142,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  SizedBox(
-                    height: 5.h,
-                  ),
+                  5.verticalSpace,
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8.w),
                     child: Row(
@@ -171,9 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                   ),
-                  SizedBox(
-                    height: 20.h,
-                  ),
+                  20.verticalSpace,
                   MimaButton(
                     height: 40.h,
                     width: 100.w,
@@ -207,9 +194,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       }
                     },
                   ),
-                  SizedBox(
-                    height: 40.h,
-                  ),
+                  40.verticalSpace,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     spacing: 5.w,

@@ -33,7 +33,8 @@ class BaseApiService {
 
       return _handleResponse(response, fromJson);
     } catch (error) {
-      throw Exception(error);
+      print(error);
+      return null;
     }
   }
 
@@ -46,7 +47,8 @@ class BaseApiService {
       final response = await _dio.post(endpoint, data: body);
       return _handleResponse(response, fromJson);
     } catch (error) {
-      throw Exception(error);
+      print(error);
+      return null;
     }
   }
 
@@ -61,7 +63,8 @@ class BaseApiService {
           .put(params.isNotEmpty ? '$endpoint/$params' : endpoint, data: body);
       return _handleResponse(response, fromJson);
     } catch (error) {
-      throw Exception(error);
+      print(error);
+      return null;
     }
   }
 
@@ -75,7 +78,8 @@ class BaseApiService {
           await _dio.delete(params.isNotEmpty ? '$endpoint/$params' : endpoint);
       return _handleResponse(response, fromJson);
     } catch (error) {
-      throw Exception(error);
+      print(error);
+      return null;
     }
   }
 

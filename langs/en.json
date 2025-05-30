@@ -61,5 +61,9 @@
   "chooseImage": "Choose image",
   "sentFile": "sent a file",
   "thisUserDoesNotHaveAccount": "This user does not have account",
-  "isTyping": "is typing..."
+  "isTyping": "is typing...",
+  "content": "Content",
+  "post": "Post",
+  "addNewPost": "Add New Post",
+  "writeYourContentHere": "Write your content here"
 }

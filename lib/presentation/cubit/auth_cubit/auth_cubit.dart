@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
+import 'package:mima_flutter/core/mixins/app_mixin.dart';
 import 'package:mima_flutter/core/mixins/cubit_mixin.dart';
 import 'package:mima_flutter/core/networks/services/auth_api_service.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
@@ -19,12 +19,14 @@ import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart
 import 'package:mima_flutter/presentation/cubit/base_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 
-class AuthCubit extends BaseCubit<Auth> with CubitMixin<Auth> {
+class AuthCubit extends BaseCubit<Auth> with CubitMixin<Auth>, AppMixin {
   AuthCubit()
       : super(BaseState(
-          value: const Auth(),
+          value: const Auth(isLoggedIn: true),
           status: StateStatus.initial,
-        ));
+        )) {
+    _onAppStarted();
+  }
 
   static final AuthRepo _authRepo = AuthRepo(AuthApiService());
   static final UserRepo _userRepo = UserRepo(UserApiService());
@@ -34,16 +36,36 @@ class AuthCubit extends BaseCubit<Auth> with CubitMixin<Auth> {
   final RefreshAccessTokenUseCase _refreshAccessTokenUseCase =
       RefreshAccessTokenUseCase(_authRepo);
   final LogoutUseCase _logoutUseCase = LogoutUseCase(_authRepo);
-  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  final VerifyTokenUseCase _verifyTokenUseCase = VerifyTokenUseCase(_authRepo);
+
   final AccountCubit _accountCubit = AccountCubit();
 
-  Future<void> _getToken() async {
+  Future<void> _onAppStarted() async {
+    final String accountId = await getAccountId();
+    final bool isValidAccessToken = await _verifyTokenUseCase.execute();
+
+    if (accountId.isNotEmpty && isValidAccessToken) {
+      final String accessToken = await getAccessToken();
+
+      SocketService().connectSocket(accessToken);
+
+      safeEmit(state.copyWith(
+        newValue: Auth(
+          isLoggedIn: true,
+          accountId: accountId,
+        ),
+        status: StateStatus.success,
+      ));
+    }
+  }
+
+  Future<void> _getDeviceToken() async {
     String? token = await FirebaseMessaging.instance.getToken();
 
-    if (token != null && SocketService().currentAccountId.isNotEmpty) {
+    if (token != null && currentAccountId.isNotEmpty) {
       _accountCubit.updateAccountDeviceToken(
         token,
-        SocketService().currentAccountId,
+        currentAccountId,
       );
     }
   }
@@ -62,14 +84,13 @@ class AuthCubit extends BaseCubit<Auth> with CubitMixin<Auth> {
       try {
         await _loginUseCase.execute(email, password);
 
-        final String accessToken =
-            await _secureStorage.read(key: 'accessToken') ?? '';
+        final String accessToken = await getAccessToken();
         final Map<String, dynamic> userData =
             AppUtils.extractUserData(accessToken);
         final User? user = await _userRepo.getById(userData['userId']);
 
         if (user?.accountId?.isNotEmpty == true) {
-          SocketService().connectSocket(accessToken, user!.accountId);
+          saveAccountId(user!.accountId!);
 
           if (Platform.isIOS) {
             NotificationSettings notificationSettings =
@@ -92,7 +113,7 @@ class AuthCubit extends BaseCubit<Auth> with CubitMixin<Auth> {
               // await _getToken();
             }
           } else {
-            await _getToken();
+            await _getDeviceToken();
           }
 
           final Auth newAuthState = Auth(
@@ -105,6 +126,8 @@ class AuthCubit extends BaseCubit<Auth> with CubitMixin<Auth> {
             newValue: newAuthState,
             status: StateStatus.success,
           ));
+
+          SocketService().connectSocket(accessToken);
         } else {
           safeEmit(state.copyWith(
             status: StateStatus.error,
@@ -136,8 +159,7 @@ class AuthCubit extends BaseCubit<Auth> with CubitMixin<Auth> {
       try {
         await _registerUseCase.execute(email, password, confirmPassword);
 
-        final String accessToken =
-            await _secureStorage.read(key: 'accessToken') ?? '';
+        final String accessToken = await getAccessToken();
         final Map<String, dynamic> userData =
             AppUtils.extractUserData(accessToken);
 
@@ -169,11 +191,13 @@ class AuthCubit extends BaseCubit<Auth> with CubitMixin<Auth> {
       safeEmit(state.copyWith(
         newValue: state.value.copyWith(
           isLoggedIn: true,
+          accountId: currentAccountId,
         ),
         status: StateStatus.success,
       ));
     } catch (error) {
       safeEmit(state.copyWith(
+        newValue: const Auth(),
         status: StateStatus.error,
         message: error.toString(),
       ));

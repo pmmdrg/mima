@@ -2,6 +2,16 @@ import 'package:mima_flutter/core/constants/api.dart';
 import 'package:mima_flutter/core/networks/services/base_api_service.dart';
 
 class AuthApiService extends BaseApiService {
+  Future<Map<String, dynamic>?> verifyToken() async {
+    return await get(
+      endpoint: '${ApiEndpoint.auth}/verify-token',
+      fromJson: (json) => {
+        'success': json['success'],
+        'user': json['user'],
+      },
+    );
+  }
+
   Future<Map<String, dynamic>?> login(String email, String password) async {
     return await post(
       endpoint: '${ApiEndpoint.auth}/login',

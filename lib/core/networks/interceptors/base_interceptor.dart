@@ -1,10 +1,12 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mima_flutter/core/mixins/app_mixin.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
-import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/app_cubits.dart';
 
-class BaseInterceptor extends Interceptor {
+class BaseInterceptor extends Interceptor with AppMixin {
   BaseInterceptor({required this.dio});
 
   final Dio dio;
@@ -15,8 +17,9 @@ class BaseInterceptor extends Interceptor {
 
     options.headers.forEach((key, value) => buffer.write(" -H '$key: $value'"));
 
-    if (options.data != null) {
-      buffer.write(" --data '${options.data}'");
+    if (options.data != null && options.data is Map<String, dynamic>) {
+      buffer.write(
+          " --data '${jsonEncode(options.data as Map<String, dynamic>)}'");
     }
 
     return buffer.toString();
@@ -25,11 +28,9 @@ class BaseInterceptor extends Interceptor {
   @override
   void onRequest(
       RequestOptions options, RequestInterceptorHandler handler) async {
-    const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+    final String accessToken = await getAccessToken();
 
-    final String? accessToken = await secureStorage.read(key: 'accessToken');
-
-    if (accessToken != null) {
+    if (accessToken.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $accessToken';
     }
 
@@ -50,22 +51,17 @@ class BaseInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
     if (err.response?.statusCode == 401) {
-      final AuthCubit authCubit = AuthCubit();
-      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-
       try {
-        final String refreshToken =
-            await secureStorage.read(key: 'refreshToken') ?? '';
+        final String refreshToken = await getRefreshToken();
 
         if (refreshToken.isNotEmpty) {
-          await authCubit.refreshAccessToken(refreshToken);
+          await AppCubits.authCubit.refreshAccessToken(refreshToken);
         }
 
         final RequestOptions options = err.requestOptions;
-        final String? newAccessToken =
-            await secureStorage.read(key: 'accessToken');
+        final String newAccessToken = await getAccessToken();
 
-        if (newAccessToken != null) {
+        if (newAccessToken.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $newAccessToken';
 
           SocketService().reconnectSocket(newAccessToken);
@@ -75,11 +71,11 @@ class BaseInterceptor extends Interceptor {
           return handler.resolve(clonedRequest);
         }
 
-        await authCubit.logout();
+        await AppCubits.authCubit.logout();
 
         return handler.reject(err);
       } catch (_) {
-        await authCubit.logout();
+        await AppCubits.authCubit.logout();
 
         return handler.reject(err);
       }

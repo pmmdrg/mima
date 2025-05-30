@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
+import 'package:mima_flutter/core/extensions/cubit_extension.dart';
+import 'package:mima_flutter/core/mixins/app_mixin.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/core/utils/app_utils.dart';
 import 'package:mima_flutter/domain/entities/account/account.dart';
@@ -29,18 +29,28 @@ class AddAccountScreen extends StatefulWidget {
   State<AddAccountScreen> createState() => _AddAccountScreenState();
 }
 
-class _AddAccountScreenState extends State<AddAccountScreen> {
+class _AddAccountScreenState extends State<AddAccountScreen> with AppMixin {
   late TextEditingController _displayNameController;
   late TextEditingController _usernameController;
+  late UserCubit _userCubit;
+  late AccountCubit _accountCubit;
 
-  Future<void> getUser() async {
-    const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-    final String accessToken =
-        await secureStorage.read(key: 'accessToken') ?? '';
+  Future<void> _getUser() async {
+    final String accessToken = await getAccessToken();
     final Map<String, dynamic> userData = AppUtils.extractUserData(accessToken);
 
-    if (mounted) {
-      context.read<UserCubit>().getUserById(userData['userId']);
+    _userCubit.getUserById(userData['userId']);
+  }
+
+  Future<void> _userCubitListener(BaseState<User?> state) async {
+    if (state.status == StateStatus.success) {
+      final String accessToken = await getAccessToken();
+
+      SocketService().connectSocket(accessToken);
+
+      if (mounted) {
+        context.go(HomeScreen.location);
+      }
     }
   }
 
@@ -51,13 +61,17 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
     _displayNameController = TextEditingController();
     _usernameController = TextEditingController();
 
-    getUser();
+    _getUser();
+
+    _userCubit.stream.listen(_userCubitListener);
   }
 
   @override
   void dispose() {
     _displayNameController.dispose();
     _usernameController.dispose();
+    _userCubit.close();
+    _accountCubit.close();
 
     super.dispose();
   }
@@ -66,37 +80,20 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: BlocBuilder<UserCubit, BaseState<User?>>(
+      body: _userCubit.blocBuilder(
         builder: (context, userState) {
-          return BlocConsumer<AccountCubit, BaseState<Account?>>(
-              listener: (context, accountState) async {
+          return _accountCubit.blocBuilder(builder: (context, accountState) {
             String? accountId = accountState.value?.accountId;
             String? userId = userState.value?.userId;
 
             if (accountId?.isNotEmpty == true && userId?.isNotEmpty == true) {
-              context.read<UserCubit>().updateUserAccountId(
+              _userCubit.updateUserAccountId(
                   userId!,
                   userState.value!.copyWith(
                     accountId: accountId,
                   ));
-
-              if (userState.status == StateStatus.success) {
-                const FlutterSecureStorage secureStorage =
-                    FlutterSecureStorage();
-                final String accessToken =
-                    await secureStorage.read(key: 'accessToken') ?? '';
-
-                if (accountState.value!.accountId!.isNotEmpty) {
-                  SocketService().connectSocket(
-                      accessToken, accountState.value!.accountId);
-
-                  if (context.mounted) {
-                    context.go(HomeScreen.location);
-                  }
-                }
-              }
             }
-          }, builder: (context, accountState) {
+
             return Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 50.h),
@@ -109,26 +106,22 @@ class _AddAccountScreenState extends State<AddAccountScreen> {
                       controller: _displayNameController,
                       hintText: AppStrings.nameForDisplayInMima,
                     ),
-                    SizedBox(
-                      height: 20.h,
-                    ),
+                    20.verticalSpace,
                     MimaText(text: AppStrings.howPeopleCanFindYou),
                     MimaTextField(
                       controller: _usernameController,
                       hintText: AppStrings.username,
                     ),
-                    SizedBox(
-                      height: 20.h,
-                    ),
+                    20.verticalSpace,
                     MimaButton(
                       onPressed: () {
                         if (_displayNameController.text.isNotEmpty &&
                             _usernameController.text.isNotEmpty) {
-                          context.read<AccountCubit>().createAccount(Account(
-                                displayName: _displayNameController.text,
-                                username: _usernameController.text,
-                                avatarUrl: '',
-                              ));
+                          _accountCubit.createAccount(Account(
+                            displayName: _displayNameController.text,
+                            username: _usernameController.text,
+                            avatarUrl: '',
+                          ));
                         }
                       },
                       height: 40.h,

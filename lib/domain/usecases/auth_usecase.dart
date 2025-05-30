@@ -43,3 +43,13 @@ class LogoutUseCase {
     await _authRepo.logout();
   }
 }
+
+class VerifyTokenUseCase {
+  const VerifyTokenUseCase(this._authRepo);
+
+  final AuthRepo _authRepo;
+
+  Future<bool> execute() async {
+    return await _authRepo.verifyToken();
+  }
+}

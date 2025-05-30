@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/colors.dart';
@@ -8,7 +7,8 @@ import 'package:mima_flutter/core/constants/images.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
-import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
+import 'package:mima_flutter/core/mixins/app_mixin.dart';
+import 'package:mima_flutter/presentation/cubit/app_cubits.dart';
 import 'package:mima_flutter/presentation/layouts/bottom_appbar_painter.dart';
 import 'package:mima_flutter/presentation/screens/chat/instant_message_screen/instant_message_screen.dart';
 import 'package:mima_flutter/presentation/screens/home/home_screen/home_screen.dart';
@@ -30,16 +30,13 @@ class MainLayout extends StatefulWidget {
   State<MainLayout> createState() => _MainLayoutState();
 }
 
-class _MainLayoutState extends State<MainLayout> {
+class _MainLayoutState extends State<MainLayout> with AppMixin {
   final double _bottomAppBarHeight = 60.h;
   final double _appbarHeight = 100.h;
-  late String accountId;
 
   @override
   void initState() {
     super.initState();
-
-    accountId = context.read<AuthCubit>().state.value.accountId ?? '';
   }
 
   @override
@@ -141,7 +138,15 @@ class _MainLayoutState extends State<MainLayout> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 MimaIconButton(
-                  onPressed: () => context.go(HomeScreen.location),
+                  onPressed: () {
+                    if (isHomeRoute) {
+                      AppCubits.listPostCubit.getAllPost();
+
+                      AppCubits.currentPostIndex.add(0);
+                    }
+
+                    context.go(HomeScreen.location);
+                  },
                   icon: MimaIcon(
                     svgIcon: AppIcons.getIcon(AppIcons.homeIcon),
                     color: isHomeRoute ? context.secondary : AppColor.grey,
@@ -154,7 +159,7 @@ class _MainLayoutState extends State<MainLayout> {
                     color: isSavedPostRoute ? context.secondary : AppColor.grey,
                   ),
                 ),
-                SizedBox(width: 48.w),
+                48.horizontalSpace,
                 MimaIconButton(
                   onPressed: () => context.go(NotificationScreen.location),
                   icon: MimaIcon(
@@ -167,7 +172,7 @@ class _MainLayoutState extends State<MainLayout> {
                   onPressed: () {
                     context.go(
                       ProfileScreen.location,
-                      extra: accountId,
+                      extra: currentAccountId,
                     );
                   },
                   icon: MimaIcon(

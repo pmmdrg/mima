@@ -1,11 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:mima_flutter/core/configs/env_configs.dart';
 import 'package:mima_flutter/core/configs/socket_events.dart';
+import 'package:mima_flutter/core/mixins/app_mixin.dart';
 import 'package:mima_flutter/presentation/cubit/app_cubits.dart';
 import 'package:mima_flutter/presentation/screens/chat/detail_chat_screen/detail_chat_screen.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
-class SocketService {
+class SocketService with AppMixin {
   static final SocketService _instance = SocketService._internal();
 
   SocketService._internal();
@@ -13,13 +14,10 @@ class SocketService {
   factory SocketService() => _instance;
 
   late Socket _socket;
-  late String? _currentAccountId;
 
   Socket get socket => _socket;
 
-  String get currentAccountId => _currentAccountId ?? '';
-
-  void connectSocket(String accessToken, [String? accountId]) {
+  void connectSocket(String accessToken) {
     _socket = io(
       EnvConfigs.apiUrl,
       OptionBuilder()
@@ -29,7 +27,6 @@ class SocketService {
           .setQuery({'token': 'Bearer $accessToken'})
           .build(),
     );
-    _currentAccountId = accountId ?? _currentAccountId;
 
     _socket.connect();
     _socket.onConnect((_) async {
@@ -61,14 +58,14 @@ class SocketService {
     });
   }
 
-  void reconnectSocket(String accessToken, [String? currentAccountId]) {
+  void reconnectSocket(String accessToken) {
     if (_socket.connected) {
       disconnectSocket();
     }
 
     _socket.dispose();
 
-    connectSocket(accessToken, currentAccountId);
+    connectSocket(accessToken);
   }
 
   void disconnectSocket() {
@@ -101,14 +98,14 @@ class SocketService {
   void joinRoom(String roomId) {
     _socket.emit(SocketEvents.joinMimaRoom, {
       'roomId': roomId,
-      'joinedAccount': _currentAccountId,
+      'joinedAccount': currentAccountId,
     });
   }
 
   void leaveRoom(String roomId) {
     _socket.emit(SocketEvents.leaveMimaRoom, {
       'roomId': roomId,
-      'leftAccount': _currentAccountId,
+      'leftAccount': currentAccountId,
     });
   }
 
@@ -122,7 +119,7 @@ class SocketService {
   void seenMessage(String roomId, String accountDisplayName) {
     _socket.emit(SocketEvents.seenMimaMessage, {
       'roomId': roomId,
-      'accountSeenId': _currentAccountId,
+      'accountSeenId': currentAccountId,
       'accountSeenDisplayName': accountDisplayName,
     });
 

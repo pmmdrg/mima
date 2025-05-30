@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mima_flutter/core/extensions/cubit_extension.dart';
 import 'package:mima_flutter/core/utils/app_utils.dart';
 import 'package:mima_flutter/domain/entities/post/post.dart';
+import 'package:mima_flutter/presentation/cubit/app_cubits.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
-import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
 import 'package:mima_flutter/presentation/widgets/mima_post/mima_post.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -19,7 +19,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen>
     with AutomaticKeepAliveClientMixin {
-  int currentPostIndex = 0;
   List<Post> listPost = [];
 
   @override
@@ -29,7 +28,7 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
 
-    context.read<ListPostCubit>().getAllPost();
+    AppCubits.listPostCubit.getAllPost();
   }
 
   @override
@@ -38,31 +37,32 @@ class _HomeScreenState extends State<HomeScreen>
 
     return PopScope(
       onPopInvokedWithResult: (_, __) => SystemNavigator.pop(),
-      child: BlocConsumer<ListPostCubit, BaseState<List<Post>>>(
-        listener: (context, state) {
+      child: AppCubits.listPostCubit.blocBuilder(
+        builder: (_, state) {
           if (state.status == StateStatus.error &&
               state.message?.isNotEmpty == true) {
             AppUtils.showOverlayEntry(context, state.message!);
           }
 
           listPost = state.value;
-        },
-        builder: (_, state) {
+
           return Center(
             child: state.value.isNotEmpty == true
                 ? MimaPost(
                     listPost: state.value,
-                    currPostIndex: currentPostIndex,
                     onNextPost: () {
-                      context.read<ListPostCubit>().loadMore();
+                      AppCubits.currentPostIndex
+                          .add(AppCubits.currentPostIndex.value + 1);
 
-                      setState(() {
-                        currentPostIndex++;
-                      });
+                      if (AppCubits.currentPostIndex.value <=
+                          state.value.length - 3) {
+                        return;
+                      }
+
+                      AppCubits.listPostCubit.loadMore();
                     },
-                    onPrevPost: () => setState(() {
-                      currentPostIndex--;
-                    }),
+                    onPrevPost: () => AppCubits.currentPostIndex
+                        .add(AppCubits.currentPostIndex.value - 1),
                   )
                 : const SizedBox(),
           );

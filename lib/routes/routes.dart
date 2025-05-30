@@ -1,14 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
-import 'package:mima_flutter/presentation/cubit/app_cubits.dart';
 import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_cubit.dart';
-import 'package:mima_flutter/presentation/cubit/base_state.dart';
-import 'package:mima_flutter/presentation/cubit/post_cubit/post_cubit.dart';
-import 'package:mima_flutter/presentation/cubit/refresh_stream_cubit/refresh_stream_cubit.dart';
-import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
-import 'package:mima_flutter/presentation/cubit/user_cubit/user_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/auth_cubit/auth_notifier.dart';
 import 'package:mima_flutter/presentation/layouts/chat_layout.dart';
 import 'package:mima_flutter/presentation/layouts/main_layout.dart';
 import 'package:mima_flutter/presentation/screens/auth/add_account_screen.dart';
@@ -24,6 +17,7 @@ import 'package:mima_flutter/presentation/screens/media/view_full_image_screen/v
 import 'package:mima_flutter/presentation/screens/notification/notification_screen/notification_screen.dart';
 import 'package:mima_flutter/presentation/screens/post/add_post_screen/add_post_screen.dart';
 import 'package:mima_flutter/presentation/screens/post/saved_post_screen/saved_post_screen.dart';
+import 'package:mima_flutter/presentation/screens/profile/edit_profile_screen/edit_profile_screen.dart';
 import 'package:mima_flutter/presentation/screens/profile/profile_screen/profile_screen.dart';
 
 class Routes {
@@ -36,13 +30,19 @@ class Routes {
   final AuthCubit authCubit;
 
   Routes(this.authCubit) {
+    final AuthNotifier authNotifier = AuthNotifier(authCubit);
+
     router = GoRouter(
-      refreshListenable: RefreshStreamCubit(authCubit.stream),
+      refreshListenable: authNotifier,
       redirect: (context, state) {
-        if (!(authCubit.state.value.isLoggedIn ?? false) &&
-            state.matchedLocation != RegisterScreen.location &&
-            authCubit.state.status != StateStatus.loading) {
+        if (!authNotifier.isLoggedIn &&
+            state.matchedLocation != RegisterScreen.location) {
           return LoginScreen.location;
+        }
+
+        if (authNotifier.isLoggedIn &&
+            state.matchedLocation == LoginScreen.location) {
+          return HomeScreen.location;
         }
 
         return null;
@@ -68,13 +68,7 @@ class Routes {
           routes: [
             GoRoute(
               path: AddAccountScreen.path,
-              builder: (_, __) => MultiBlocProvider(
-                providers: [
-                  BlocProvider(create: (_) => AccountCubit()),
-                  BlocProvider(create: (_) => UserCubit()),
-                ],
-                child: const AddAccountScreen(),
-              ),
+              builder: (_, __) => const AddAccountScreen(),
             ),
           ],
         ),
@@ -83,10 +77,7 @@ class Routes {
           routes: <RouteBase>[
             GoRoute(
               path: HomeScreen.path,
-              builder: (_, __) => BlocProvider(
-                create: (_) => ListPostCubit(),
-                child: const HomeScreen(),
-              ),
+              builder: (_, __) => const HomeScreen(),
             ),
             GoRoute(
               path: NotificationScreen.path,
@@ -97,12 +88,7 @@ class Routes {
               builder: (_, state) {
                 String accountId = state.extra.toString();
 
-                return BlocProvider(
-                  create: (_) => AccountCubit(),
-                  child: ProfileScreen(
-                    accountId: accountId,
-                  ),
-                );
+                return ProfileScreen(accountId: accountId);
               },
             ),
             GoRoute(
@@ -116,33 +102,18 @@ class Routes {
           builder: (_, __) => const SearchScreen(),
         ),
         ShellRoute(
-            builder: (_, __, child) => ChatLayout(child: child),
-            routes: [
-              GoRoute(
-                path: InstantMessageScreen.path,
-                builder: (_, __) => MultiBlocProvider(
-                  providers: [
-                    BlocProvider.value(
-                      value: AppCubits.listRoomCubit,
-                    ),
-                    BlocProvider(create: (_) => ListAccountCubit()),
-                    BlocProvider(create: (_) => RoomCubit()),
-                    BlocProvider(create: (_) => AccountCubit()),
-                  ],
-                  child: const InstantMessageScreen(),
-                ),
-              ),
-              GoRoute(
-                path: ContactScreen.path,
-                builder: (_, __) => MultiBlocProvider(
-                  providers: [
-                    BlocProvider(create: (_) => ListAccountCubit()),
-                    BlocProvider(create: (_) => RoomCubit())
-                  ],
-                  child: const ContactScreen(),
-                ),
-              ),
-            ]),
+          builder: (_, __, child) => ChatLayout(child: child),
+          routes: [
+            GoRoute(
+              path: InstantMessageScreen.path,
+              builder: (_, __) => const InstantMessageScreen(),
+            ),
+            GoRoute(
+              path: ContactScreen.path,
+              builder: (_, __) => const ContactScreen(),
+            ),
+          ],
+        ),
         GoRoute(
           path: AddPostScreen.path,
           builder: (_, __) => const AddPostScreen(),
@@ -155,23 +126,16 @@ class Routes {
         ),
         GoRoute(
           path: DetailChatScreen.path,
-          builder: (context, state) {
+          builder: (_, state) {
             final String roomId =
                 state.extra is String ? state.extra.toString() : '';
 
-            return MultiBlocProvider(
-              providers: [
-                BlocProvider(create: (_) => RoomCubit()),
-                BlocProvider.value(value: AppCubits.chatCubit),
-                BlocProvider.value(value: AppCubits.socketEventCubit),
-                BlocProvider.value(value: AppCubits.messageCubit),
-                BlocProvider.value(value: AppCubits.convertToFileCubit),
-              ],
-              child: DetailChatScreen(
-                roomId: roomId,
-              ),
-            );
+            return DetailChatScreen(roomId: roomId);
           },
+        ),
+        GoRoute(
+          path: EditProfileScreen.path,
+          builder: (_, __) => const EditProfileScreen(),
         ),
       ],
     );

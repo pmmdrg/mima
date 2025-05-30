@@ -1,7 +1,7 @@
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mima_flutter/core/mixins/app_mixin.dart';
 import 'package:mima_flutter/core/networks/services/auth_api_service.dart';
 
-class AuthRepo {
+class AuthRepo with AppMixin {
   AuthRepo(this._authApiService);
 
   final AuthApiService _authApiService;
@@ -11,12 +11,9 @@ class AuthRepo {
         await _authApiService.login(email, password);
 
     if (data != null) {
-      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-
-      await secureStorage.deleteAll();
-      await secureStorage.write(key: 'accessToken', value: data['accessToken']);
-      await secureStorage.write(
-          key: 'refreshToken', value: data['refreshToken']);
+      await clearStorage();
+      await saveAccessToken(data['accessToken']);
+      await saveRefreshToken(data['refreshToken']);
     }
   }
 
@@ -29,29 +26,27 @@ class AuthRepo {
         await _authApiService.register(email, password, confirmPassword);
 
     if (data != null) {
-      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-
-      await secureStorage.deleteAll();
-      await secureStorage.write(key: 'accessToken', value: data['accessToken']);
-      await secureStorage.write(
-          key: 'refreshToken', value: data['refreshToken']);
+      await clearStorage();
+      await saveAccessToken(data['accessToken']);
+      await saveRefreshToken(data['refreshToken']);
     }
   }
 
   Future<void> refreshAccessToken(String refreshToken) async {
     final String? data = await _authApiService.refreshAccessToken(refreshToken);
 
-    if (data != null && data.isNotEmpty) {
-      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
-
-      await secureStorage.delete(key: 'accessToken');
-      await secureStorage.write(key: 'accessToken', value: data);
+    if (data?.isNotEmpty == true) {
+      await saveAccessToken(data!);
     }
   }
 
   Future<void> logout() async {
-    const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+    await clearStorage();
+  }
 
-    await secureStorage.deleteAll();
+  Future<bool> verifyToken() async {
+    final Map<String, dynamic>? data = await _authApiService.verifyToken();
+
+    return data?['success'] ?? false;
   }
 }

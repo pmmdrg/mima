@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/configs/socket_events.dart';
@@ -12,6 +11,8 @@ import 'package:mima_flutter/core/constants/icons.dart';
 import 'package:mima_flutter/core/constants/other_constants.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
+import 'package:mima_flutter/core/extensions/cubit_extension.dart';
+import 'package:mima_flutter/core/mixins/app_mixin.dart';
 import 'package:mima_flutter/core/networks/services/socket_service.dart';
 import 'package:mima_flutter/core/utils/app_utils.dart';
 import 'package:mima_flutter/domain/entities/account/account.dart';
@@ -19,7 +20,6 @@ import 'package:mima_flutter/domain/entities/message/message.dart';
 import 'package:mima_flutter/domain/entities/room/room.dart';
 import 'package:mima_flutter/presentation/cubit/app_cubits.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
-import 'package:mima_flutter/presentation/cubit/message_cubit/message_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
 import 'package:mima_flutter/presentation/screens/chat/instant_message_screen/instant_message_screen.dart';
 import 'package:mima_flutter/presentation/widgets/mima_avatar/mima_avatar.dart';
@@ -45,18 +45,17 @@ class DetailChatScreen extends StatefulWidget {
 }
 
 class _DetailChatScreenState extends State<DetailChatScreen>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, AppMixin {
   final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
   final double _appbarHeight = 100.h;
   final List<Message> _reversedListMessage = [];
-
-  int _page = 1;
 
   late ScrollController _scrollController;
   late ScrollController _bottomScrollController;
   late DraggableScrollableController _dragController;
   late TextEditingController _messageController;
   late AnimationController _partnerTextingAnimationController;
+  late RoomCubit _roomCubit;
 
   Timer? _typingTimer;
   Timer? _stopTypingTimer;
@@ -65,11 +64,11 @@ class _DetailChatScreenState extends State<DetailChatScreen>
 
   void _detailChatListener(BuildContext context, BaseState<Room?> roomState) {
     if (roomState.value != null) {
-      _selfAccount = roomState.value!.members?.firstWhereOrNull((member) =>
-              member.accountId == SocketService().currentAccountId) ??
+      _selfAccount = roomState.value!.members?.firstWhereOrNull(
+              (member) => member.accountId == currentAccountId) ??
           const Account();
-      _opponentAccount = roomState.value!.members?.firstWhereOrNull((member) =>
-              member.accountId != SocketService().currentAccountId) ??
+      _opponentAccount = roomState.value!.members?.firstWhereOrNull(
+              (member) => member.accountId != currentAccountId) ??
           const Account();
 
       if (_selfAccount!.displayName != null) {
@@ -79,10 +78,15 @@ class _DetailChatScreenState extends State<DetailChatScreen>
   }
 
   void _onScroll() {
-    // if (_scrollController.position.pixels >=
-    //     _scrollController.position.minScrollExtent + 50) {
-    //   AppCubits.chatCubit.getChatHistory(page: _page, roomId: widget.roomId);
-    // }
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200.0) {
+      if (AppCubits.chatCubit.state.isLoading ||
+          AppCubits.chatCubit.state.hasMore == false) {
+        return;
+      }
+
+      AppCubits.chatCubit.loadMoreChatHistory(roomId: widget.roomId);
+    }
   }
 
   void _onTapImageButton() {
@@ -240,7 +244,10 @@ class _DetailChatScreenState extends State<DetailChatScreen>
   }
 
   Widget _buildTextingWidget(
-      bool hasData, bool isTextingEvent, String displayName) {
+    bool hasData,
+    bool isTextingEvent,
+    String displayName,
+  ) {
     return MimaShimmer(
       child: Padding(
         padding: EdgeInsets.symmetric(
@@ -280,15 +287,17 @@ class _DetailChatScreenState extends State<DetailChatScreen>
       vsync: this,
       duration: const Duration(milliseconds: 200),
     );
+    _roomCubit = RoomCubit();
 
-    context.read<RoomCubit>().getRoomByRoomId(widget.roomId);
-    context.read<ChatCubit>().getChatHistory(roomId: widget.roomId);
+    _roomCubit.getRoomByRoomId(widget.roomId);
+    AppCubits.chatCubit.getChatHistory(roomId: widget.roomId);
 
     _scrollController.addListener(_onScroll);
   }
 
   @override
   void dispose() {
+    _roomCubit.close();
     _bottomScrollController.dispose();
     _dragController.dispose();
     _messageController.dispose();
@@ -302,127 +311,130 @@ class _DetailChatScreenState extends State<DetailChatScreen>
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<RoomCubit, BaseState<Room?>>(
+    return _roomCubit.blocListener(
       listener: _detailChatListener,
-      builder: (context, roomState) => Scaffold(
-        appBar: PreferredSize(
-          preferredSize: Size.fromHeight(_appbarHeight),
-          child: Container(
-            padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
-            height: _appbarHeight,
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(color: context.secondary),
+      child: _roomCubit.blocBuilder(
+        builder: (context, roomState) => Scaffold(
+          appBar: PreferredSize(
+            preferredSize: Size.fromHeight(_appbarHeight),
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
+              height: _appbarHeight,
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: context.secondary),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: 10.w,
+                children: [
+                  MimaIconButton(
+                    onPressed: () => context.go(InstantMessageScreen.location),
+                    icon: MimaIcon(
+                      svgIcon: AppIcons.getIcon(AppIcons.backIcon),
+                    ),
+                  ),
+                  MimaAvatar(
+                    avatarUrl: _opponentAccount?.avatarUrl,
+                  ),
+                  _buildOpponentName(),
+                  MimaIconButton(
+                    onPressed: () => context.go(InstantMessageScreen.location),
+                    icon: MimaIcon(
+                      svgIcon: AppIcons.getIcon(AppIcons.optionIcon),
+                    ),
+                  ),
+                ],
               ),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: 10.w,
-              children: [
-                MimaIconButton(
-                  onPressed: () => context.go(InstantMessageScreen.location),
-                  icon: MimaIcon(
-                    svgIcon: AppIcons.getIcon(AppIcons.backIcon),
-                  ),
-                ),
-                MimaAvatar(
-                  avatarUrl: _opponentAccount?.avatarUrl,
-                ),
-                _buildOpponentName(),
-                MimaIconButton(
-                  onPressed: () => context.go(InstantMessageScreen.location),
-                  icon: MimaIcon(
-                    svgIcon: AppIcons.getIcon(AppIcons.optionIcon),
-                  ),
-                ),
-              ],
-            ),
           ),
-        ),
-        body: StreamBuilder<List<Message>>(
-          stream: AppCubits.chatCubit.messageController.stream,
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return const Center(
-                child: MimaLoading(),
-              );
-            }
+          body: StreamBuilder<List<Message>>(
+            stream: AppCubits.chatCubit.messageController.stream,
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return const Center(
+                  child: MimaLoading(),
+                );
+              }
 
-            _reversedListMessage.addAll(snapshot.data!);
+              _reversedListMessage.addAll(snapshot.data!);
 
-            return Column(
-              children: [
-                Expanded(
-                  child: Padding(
+              return Column(
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        left: 8.w,
+                        right: 8.w,
+                      ),
+                      child: StreamBuilder<Message>(
+                        stream: AppCubits.messageCubit.messageController.stream,
+                        builder: (context, snapshot) {
+                          if (snapshot.hasData) {
+                            _reversedListMessage.insert(0, snapshot.data!);
+                            _listKey.currentState?.insertItem(
+                              0,
+                              duration: AppConstants.messageDuration,
+                            );
+                          }
+
+                          return _buildMessageList();
+                        },
+                      ),
+                    ),
+                  ),
+                  StreamBuilder<BaseState<Map<String, String>>>(
+                    stream: AppCubits.socketEventCubit.stream,
+                    builder: (context, snapshot) {
+                      bool hasData =
+                          snapshot.data?.value['fromPartner']?.isNotEmpty ==
+                              true;
+                      bool isTextingEvent = snapshot.data?.value['event'] ==
+                          SocketEvents.partnerTextingMessage;
+                      bool isSeenEvent = snapshot.data?.value['event'] ==
+                          SocketEvents.partnerSeenMessage;
+
+                      if (hasData && isTextingEvent) {
+                        _partnerTextingAnimationController.forward();
+                      } else {
+                        _partnerTextingAnimationController.reverse();
+                      }
+
+                      return SizeTransition(
+                        sizeFactor: CurvedAnimation(
+                          parent: _partnerTextingAnimationController,
+                          curve: AppConstants.mainAppAnimationCurve,
+                        ),
+                        child: _buildTextingWidget(
+                          hasData,
+                          isTextingEvent,
+                          snapshot.data?.value['fromPartner'].toString() ?? '',
+                        ),
+                      );
+                    },
+                  ),
+                  Container(
                     padding: EdgeInsets.only(
-                      left: 8.w,
-                      right: 8.w,
+                      bottom: 20.h,
+                      left: 12.w,
+                      right: 12.w,
+                      top: 5.h,
                     ),
-                    child: StreamBuilder<Message>(
-                      stream: AppCubits.messageCubit.messageController.stream,
-                      builder: (context, snapshot) {
-                        if (snapshot.hasData) {
-                          _reversedListMessage.insert(0, snapshot.data!);
-                          _listKey.currentState?.insertItem(
-                            0,
-                            duration: AppConstants.messageDuration,
-                          );
-                        }
-
-                        return _buildMessageList();
-                      },
-                    ),
-                  ),
-                ),
-                StreamBuilder<BaseState<Map<String, String>>>(
-                  stream: AppCubits.socketEventCubit.stream,
-                  builder: (context, snapshot) {
-                    bool hasData =
-                        snapshot.data?.value['fromPartner']?.isNotEmpty == true;
-                    bool isTextingEvent = snapshot.data?.value['event'] ==
-                        SocketEvents.partnerTextingMessage;
-                    bool isSeenEvent = snapshot.data?.value['event'] ==
-                        SocketEvents.partnerSeenMessage;
-
-                    if (hasData && isTextingEvent) {
-                      _partnerTextingAnimationController.forward();
-                    } else {
-                      _partnerTextingAnimationController.reverse();
-                    }
-
-                    return SizeTransition(
-                      sizeFactor: CurvedAnimation(
-                        parent: _partnerTextingAnimationController,
-                        curve: AppConstants.mainAppAnimationCurve,
-                      ),
-                      child: _buildTextingWidget(
-                        hasData,
-                        isTextingEvent,
-                        snapshot.data?.value['fromPartner'].toString() ?? '',
-                      ),
-                    );
-                  },
-                ),
-                Container(
-                  padding: EdgeInsets.only(
-                    bottom: 20.h,
-                    left: 12.w,
-                    right: 12.w,
-                    top: 5.h,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(
-                        width: 1.0,
-                        color: context.secondary,
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(
+                          width: 1.0,
+                          color: context.secondary,
+                        ),
                       ),
                     ),
+                    child: _buildBottomBar(),
                   ),
-                  child: _buildBottomBar(),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

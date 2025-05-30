@@ -47,6 +47,10 @@ class AppStrings {
   static final String thisUserDoesNotHaveAccount =
       'thisUserDoesNotHaveAccount'.tr();
   static final String isTyping = 'isTyping'.tr();
+  static final String content = 'content'.tr();
+  static final String post = 'post'.tr();
+  static final String addNewPost = 'addNewPost'.tr();
+  static final String writeYourContentHere = 'writeYourContentHere'.tr();
 
   static String second(int second) => 'second'.plural(second);
 

@@ -20,8 +20,8 @@ class PostCubit extends BaseCubit<Post?> with CubitMixin<Post?> {
     cubitHandler(_getPostByIdUseCase.execute(postId));
   }
 
-  void createPost(Post entity) {
-    cubitHandler(_createPostUseCase.execute(entity));
+  void createPost(String accountId, String content, String? imageUrl) {
+    cubitHandler(_createPostUseCase.execute(accountId, content, imageUrl));
   }
 
   void updatePost(String postId, Post entity) {

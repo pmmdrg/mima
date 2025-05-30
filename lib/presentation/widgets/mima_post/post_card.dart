@@ -15,9 +15,10 @@ import 'package:mima_flutter/presentation/widgets/mima_icon/mima_icon.dart';
 import 'package:mima_flutter/presentation/widgets/mima_text/mima_text.dart';
 
 class PostCard extends StatefulWidget {
-  const PostCard({super.key, required this.postInfo});
+  const PostCard({super.key, required this.postInfo, this.collapsed});
 
   final Post postInfo;
+  final bool? collapsed;
 
   @override
   State<PostCard> createState() => _PostCardState();
@@ -86,6 +87,7 @@ class _PostCardState extends State<PostCard> {
                         extra: _postInfo.account?.accountId,
                       ),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           MimaText(
                             text: _postInfo.account?.displayName ??
@@ -96,7 +98,7 @@ class _PostCardState extends State<PostCard> {
                           MimaText(
                             text:
                                 '@${_postInfo.account?.username ?? AppStrings.unknownUsername}',
-                            style: context.appTextTheme.titleSmall
+                            style: context.appTextTheme.bodySmall
                                 ?.copyWith(color: AppColor.grey),
                           ),
                         ],
@@ -120,11 +122,19 @@ class _PostCardState extends State<PostCard> {
               ),
             ],
           ),
-          MimaText(
-            text: widget.postInfo.content ?? '',
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
+          widget.collapsed ?? true
+              ? MimaText(
+                  textAlign: TextAlign.start,
+                  text: widget.postInfo.content ?? '',
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                )
+              : SingleChildScrollView(
+                  child: MimaText(
+                    textAlign: TextAlign.start,
+                    text: widget.postInfo.content ?? '',
+                  ),
+                ),
           widget.postInfo.imageUrl?.isNotEmpty == true
               ? GestureDetector(
                   onTap: () => context.push(
@@ -162,45 +172,45 @@ class _PostCardState extends State<PostCard> {
                   Row(
                     spacing: 2.w,
                     children: [
-                      MimaText(
-                        text: _postInfo.repostCount.toString(),
-                        style: context.appTextTheme.labelSmall
-                            ?.copyWith(color: AppColor.grey),
-                      ),
                       MimaIconButton(
                         onPressed: () {},
                         icon: MimaIcon(
                             svgIcon: AppIcons.getIcon(AppIcons.repostIcon)),
                       ),
+                      MimaText(
+                        text: _postInfo.repostCount.toString(),
+                        style: context.appTextTheme.labelSmall
+                            ?.copyWith(color: AppColor.grey),
+                      ),
                     ],
                   ),
                   Row(
                     spacing: 2.w,
                     children: [
-                      MimaText(
-                        text: _postInfo.commentCount.toString(),
-                        style: context.appTextTheme.labelSmall
-                            ?.copyWith(color: AppColor.grey),
-                      ),
                       MimaIconButton(
                         onPressed: () {},
                         icon: MimaIcon(
                             svgIcon: AppIcons.getIcon(AppIcons.commentIcon)),
                       ),
+                      MimaText(
+                        text: _postInfo.commentCount.toString(),
+                        style: context.appTextTheme.labelSmall
+                            ?.copyWith(color: AppColor.grey),
+                      ),
                     ],
                   ),
                   Row(
                     spacing: 2.w,
                     children: [
-                      MimaText(
-                        text: _postInfo.likeCount.toString(),
-                        style: context.appTextTheme.labelSmall
-                            ?.copyWith(color: AppColor.grey),
-                      ),
                       MimaIconButton(
                         onPressed: () {},
                         icon: MimaIcon(
                             svgIcon: AppIcons.getIcon(AppIcons.heartIcon)),
+                      ),
+                      MimaText(
+                        text: _postInfo.likeCount.toString(),
+                        style: context.appTextTheme.labelSmall
+                            ?.copyWith(color: AppColor.grey),
                       ),
                     ],
                   ),

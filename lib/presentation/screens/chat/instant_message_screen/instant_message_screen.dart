@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/icons.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
+import 'package:mima_flutter/core/extensions/cubit_extension.dart';
 import 'package:mima_flutter/core/extensions/date_time_extension.dart';
-import 'package:mima_flutter/core/networks/services/socket_service.dart';
+import 'package:mima_flutter/core/mixins/app_mixin.dart';
 import 'package:mima_flutter/domain/entities/account/account.dart';
 import 'package:mima_flutter/domain/entities/room/room.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
+import 'package:mima_flutter/presentation/cubit/app_cubits.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
 import 'package:mima_flutter/presentation/screens/chat/detail_chat_screen/detail_chat_screen.dart';
@@ -29,7 +30,10 @@ class InstantMessageScreen extends StatefulWidget {
 }
 
 class _InstantMessageScreenState extends State<InstantMessageScreen>
-    with AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin, AppMixin {
+  late RoomCubit _roomCubit;
+  late ListAccountCubit _listAccountCubit;
+
   void _onlineAccountListener(BuildContext context, BaseState<Room?> state) {
     if (state.status == StateStatus.success && state.value?.roomId != null) {
       context.push(DetailChatScreen.location, extra: state.value!.roomId);
@@ -38,8 +42,8 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
 
   void _onTapOnlineAccount(BaseState<List<Account>> state, int index) {
     if (state.value[index].accountId != null) {
-      context.read<RoomCubit>().getOrCreateRoom(
-          SocketService().currentAccountId, state.value[index].accountId!);
+      _roomCubit.getOrCreateRoom(
+          currentAccountId, state.value[index].accountId!);
     }
   }
 
@@ -48,8 +52,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
   }
 
   bool _checkSelfSent(Room room) {
-    return room.lastMessage?.sender?.accountId ==
-        SocketService().currentAccountId;
+    return room.lastMessage?.sender?.accountId == currentAccountId;
   }
 
   bool _checkSeen(Room room) {
@@ -58,7 +61,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
     }
 
     for (final account in room.lastMessage!.accountSeens!) {
-      if (account.accountId == SocketService().currentAccountId) {
+      if (account.accountId == currentAccountId) {
         return true;
       }
     }
@@ -67,7 +70,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
 
   Widget _buildConversationName(Room room) {
     return MimaText(
-      text: room.getConversationName(SocketService().currentAccountId) ??
+      text: room.getConversationName(currentAccountId) ??
           AppStrings.unknownConversation,
       style: context.appTextTheme.bodySmall?.copyWith(
         fontWeight: FontWeight.w600,
@@ -93,7 +96,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
     } else if (isNotEmptyFile) {
       return MimaText(
         text: !_checkSelfSent(room)
-            ? '${room.getConversationName(SocketService().currentAccountId) ?? AppStrings.unknownConversation} ${AppStrings.sentFile}'
+            ? '${room.getConversationName(currentAccountId) ?? AppStrings.unknownConversation} ${AppStrings.sentFile}'
             : '${AppStrings.you} ${AppStrings.sentFile}',
         style: _checkSeen(room)
             ? context.appTextTheme.bodySmall
@@ -101,9 +104,9 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                 ?.copyWith(fontWeight: FontWeight.w600),
         overflow: TextOverflow.ellipsis,
       );
-    } else {
-      return const SizedBox();
     }
+
+    return const SizedBox();
   }
 
   Widget _buildSeenIcon(Room room) {
@@ -133,8 +136,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                 spacing: 10.w,
                 children: [
                   MimaAvatar(
-                    avatarUrl: room.getConversationAvatarUrl(
-                        SocketService().currentAccountId),
+                    avatarUrl: room.getConversationAvatarUrl(currentAccountId),
                   ),
                   Expanded(
                     child: Column(
@@ -161,10 +163,20 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
   void initState() {
     super.initState();
 
-    context.read<ListAccountCubit>().getAllAccount();
-    context
-        .read<ListRoomCubit>()
-        .getRoomByAccountId(accountId: SocketService().currentAccountId);
+    _roomCubit = RoomCubit();
+    _listAccountCubit = ListAccountCubit();
+
+    _listAccountCubit.getAllAccount();
+
+    AppCubits.listRoomCubit.getRoomByAccountId(accountId: currentAccountId);
+  }
+
+  @override
+  void dispose() {
+    _roomCubit.close();
+    _listAccountCubit.close();
+
+    super.dispose();
   }
 
   @override
@@ -195,10 +207,9 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
               Container(
                 margin: EdgeInsets.symmetric(vertical: 12.h),
                 height: 75.h,
-                child: BlocListener<RoomCubit, BaseState<Room?>>(
+                child: _roomCubit.blocListener(
                   listener: _onlineAccountListener,
-                  child:
-                      BlocBuilder<ListAccountCubit, BaseState<List<Account>>>(
+                  child: _listAccountCubit.blocBuilder(
                     builder: (context, state) {
                       return ListView.builder(
                         scrollDirection: Axis.horizontal,
@@ -234,7 +245,7 @@ class _InstantMessageScreenState extends State<InstantMessageScreen>
                   ),
                 ),
               ),
-              BlocBuilder<ListRoomCubit, BaseState<List<Room>>>(
+              AppCubits.listRoomCubit.blocBuilder(
                 builder: (context, state) {
                   return Column(
                     spacing: 15.h,

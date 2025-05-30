@@ -90,17 +90,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     style: context.appTextTheme.bodyMedium
                         ?.copyWith(color: AppColor.grey),
                   ),
-                  SizedBox(
-                    height: 20.h,
-                  ),
+                  20.verticalSpace,
                   MimaTextField(
                     controller: _emailController,
                     borderRadius: BorderRadius.circular(12.r),
                     hintText: AppStrings.email,
                   ),
-                  SizedBox(
-                    height: 5.h,
-                  ),
+                  5.verticalSpace,
                   MimaTextField(
                     obscureText: !_showPassword,
                     controller: _passwordController,
@@ -124,9 +120,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                   ),
-                  SizedBox(
-                    height: 5.h,
-                  ),
+                  5.verticalSpace,
                   MimaTextField(
                     obscureText: !_showConfirmPassword,
                     controller: _confirmPasswordController,
@@ -150,9 +144,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                   ),
-                  SizedBox(
-                    height: 20.h,
-                  ),
+                  20.verticalSpace,
                   MimaButton(
                     height: 40.h,
                     width: 100.w,
@@ -188,9 +180,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       }
                     },
                   ),
-                  SizedBox(
-                    height: 40.h,
-                  ),
+                  40.verticalSpace,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     spacing: 5.w,

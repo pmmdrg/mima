@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mima_flutter/core/constants/strings.dart';
 import 'package:mima_flutter/core/extensions/build_context_extension.dart';
-import 'package:mima_flutter/core/networks/services/socket_service.dart';
-import 'package:mima_flutter/domain/entities/account/account.dart';
-import 'package:mima_flutter/domain/entities/room/room.dart';
+import 'package:mima_flutter/core/extensions/cubit_extension.dart';
+import 'package:mima_flutter/core/mixins/app_mixin.dart';
 import 'package:mima_flutter/presentation/cubit/account_cubit/account_cubit.dart';
 import 'package:mima_flutter/presentation/cubit/base_state.dart';
 import 'package:mima_flutter/presentation/cubit/room_cubit/room_cubit.dart';
@@ -24,12 +22,25 @@ class ContactScreen extends StatefulWidget {
   State<ContactScreen> createState() => _ContactScreenState();
 }
 
-class _ContactScreenState extends State<ContactScreen> {
+class _ContactScreenState extends State<ContactScreen> with AppMixin {
+  late RoomCubit _roomCubit;
+  late ListAccountCubit _listAccountCubit;
+
   @override
   void initState() {
     super.initState();
 
-    context.read<ListAccountCubit>().getAllAccount();
+    _roomCubit = RoomCubit();
+    _listAccountCubit = ListAccountCubit();
+
+    _listAccountCubit.getAllAccount();
+  }
+
+  @override
+  void dispose() {
+    _roomCubit.close();
+    _listAccountCubit.close();
+    super.dispose();
   }
 
   @override
@@ -38,28 +49,29 @@ class _ContactScreenState extends State<ContactScreen> {
       body: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 8.w),
-          child: BlocBuilder<ListAccountCubit, BaseState<List<Account>>>(
+          child: _listAccountCubit.blocBuilder(
             builder: (context, listAccountState) {
               return Column(
                   spacing: 10.h,
                   children: listAccountState.value
-                      .map((account) =>
-                          BlocListener<RoomCubit, BaseState<Room?>>(
+                      .map((account) => _roomCubit.blocListener(
                             listener: (context, roomState) {
                               if (roomState.status == StateStatus.success &&
                                   roomState.value != null) {
-                                context.push(DetailChatScreen.location,
-                                    extra: roomState.value);
+                                context.push(
+                                  DetailChatScreen.location,
+                                  extra: roomState.value,
+                                );
                               }
                             },
                             child: GestureDetector(
                               behavior: HitTestBehavior.opaque,
                               onTap: () {
                                 if (account.accountId != null) {
-                                  context.read<RoomCubit>().getOrCreateRoom(
-                                        SocketService().currentAccountId,
-                                        account.accountId!,
-                                      );
+                                  _roomCubit.getOrCreateRoom(
+                                    currentAccountId,
+                                    account.accountId!,
+                                  );
                                 }
                               },
                               child: Row(
@@ -75,8 +87,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                       children: [
                                         MimaText(
                                           text: account.accountId ==
-                                                  SocketService()
-                                                      .currentAccountId
+                                                  currentAccountId
                                               ? '${account.displayName} (${AppStrings.you})'
                                               : account.displayName ??
                                                   AppStrings.unknownUser,
