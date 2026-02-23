@@ -7,7 +7,7 @@ import 'package:rxdart/rxdart.dart';
 
 class AppCubits {
   static final BehaviorSubject<int> currentPostIndex =
-      BehaviorSubject<int>.seeded(0);
+  BehaviorSubject<int>.seeded(0);
 
   static late final AuthCubit authCubit;
   static late final ChatCubit chatCubit;
